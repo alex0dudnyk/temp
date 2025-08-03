@@ -13,6 +13,7 @@ import {
   linkSalesChannelsToStockLocationWorkflow,
   updateStoresWorkflow,
 } from "@medusajs/core-flows";
+import { createCompaniesWorkflow } from "../workflows/company/workflows/create-companies";
 import {
   ExecArgs,
   IFulfillmentModuleService,
@@ -342,6 +343,18 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           name: "Monitors",
+          is_active: true,
+        },
+        {
+          name: "Gaming Coins",
+          is_active: true,
+        },
+        {
+          name: "WoW Coins",
+          is_active: true,
+        },
+        {
+          name: "Diablo Coins",
           is_active: true,
         },
       ],
@@ -969,4 +982,343 @@ export default async function seedDemoData({ container }: ExecArgs) {
   });
 
   logger.info("Finished seeding product data.");
+
+  // Seed gaming stores
+  logger.info("Seeding gaming stores...");
+  const { result: companies } = await createCompaniesWorkflow(container).run({
+    input: [
+      {
+        name: "AbiDu Gaming Store",
+        email: "contact@abidu.com",
+        currency_code: "usd",
+        phone: "+1-555-ABIDU",
+        address: "123 Gaming Street",
+        city: "Virtual City",
+        state: "CA",
+        zip: "12345",
+        country: "US",
+        logo_url: null,
+        spending_limit_reset_frequency: null,
+      },
+      {
+        name: "Jack's Multi-Game Coins",
+        email: "jack@multigamecoins.com",
+        currency_code: "usd",
+        phone: "+1-555-JACKS",
+        address: "456 Game Lane",
+        city: "Digital Town",
+        state: "NY",
+        zip: "67890",
+        country: "US",
+        logo_url: null,
+        spending_limit_reset_frequency: null,
+      },
+    ],
+  });
+
+  // Add gaming coin products
+  await createProductsWorkflow(container).run({
+    input: {
+      products: [
+        {
+          title: "World of Warcraft Gold - 1000 Coins",
+          category_ids: [
+            categoryResult.find((cat) => cat.name === "WoW Coins")?.id!,
+            categoryResult.find((cat) => cat.name === "Gaming Coins")?.id!,
+          ],
+          description:
+            "Premium World of Warcraft gold coins from AbiDu Gaming Store. Fast delivery, secure transactions, and 24/7 customer support. Perfect for enhancing your WoW gaming experience.",
+          weight: 0,
+          status: ProductStatus.PUBLISHED,
+          options: [
+            {
+              title: "Amount",
+              values: ["1000", "5000", "10000", "50000"],
+            },
+          ],
+          variants: [
+            {
+              title: "1000 WoW Gold",
+              sku: "ABIDU-WOW-1K",
+              options: {
+                Amount: "1000",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 1999,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 1999,
+                  currency_code: "eur",
+                },
+              ],
+            },
+            {
+              title: "5000 WoW Gold",
+              sku: "ABIDU-WOW-5K",
+              options: {
+                Amount: "5000",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 8999,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 8999,
+                  currency_code: "eur",
+                },
+              ],
+            },
+            {
+              title: "10000 WoW Gold",
+              sku: "ABIDU-WOW-10K",
+              options: {
+                Amount: "10000",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 15999,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 15999,
+                  currency_code: "eur",
+                },
+              ],
+            },
+            {
+              title: "50000 WoW Gold",
+              sku: "ABIDU-WOW-50K",
+              options: {
+                Amount: "50000",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 69999,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 69999,
+                  currency_code: "eur",
+                },
+              ],
+            },
+          ],
+          sales_channels: [
+            {
+              id: defaultSalesChannel[0].id,
+            },
+          ],
+        },
+      ],
+    },
+  });
+
+  // Jack's products - WoW and Diablo coins
+  await createProductsWorkflow(container).run({
+    input: {
+      products: [
+        {
+          title: "World of Warcraft Premium Gold Package",
+          category_ids: [
+            categoryResult.find((cat) => cat.name === "WoW Coins")?.id!,
+            categoryResult.find((cat) => cat.name === "Gaming Coins")?.id!,
+          ],
+          description:
+            "Jack's premium World of Warcraft gold packages. Trusted seller with over 10 years of experience. Safe, fast, and reliable delivery guaranteed.",
+          weight: 0,
+          status: ProductStatus.PUBLISHED,
+          options: [
+            {
+              title: "Package",
+              values: ["Starter", "Professional", "Elite", "Legendary"],
+            },
+          ],
+          variants: [
+            {
+              title: "Starter Package - 2000 Gold",
+              sku: "JACK-WOW-STARTER",
+              options: {
+                Package: "Starter",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 2999,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 2999,
+                  currency_code: "eur",
+                },
+              ],
+            },
+            {
+              title: "Professional Package - 10000 Gold",
+              sku: "JACK-WOW-PRO",
+              options: {
+                Package: "Professional",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 12999,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 12999,
+                  currency_code: "eur",
+                },
+              ],
+            },
+            {
+              title: "Elite Package - 25000 Gold",
+              sku: "JACK-WOW-ELITE",
+              options: {
+                Package: "Elite",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 29999,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 29999,
+                  currency_code: "eur",
+                },
+              ],
+            },
+            {
+              title: "Legendary Package - 100000 Gold",
+              sku: "JACK-WOW-LEGEND",
+              options: {
+                Package: "Legendary",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 99999,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 99999,
+                  currency_code: "eur",
+                },
+              ],
+            },
+          ],
+          sales_channels: [
+            {
+              id: defaultSalesChannel[0].id,
+            },
+          ],
+        },
+        {
+          title: "Diablo IV Platinum Currency",
+          category_ids: [
+            categoryResult.find((cat) => cat.name === "Diablo Coins")?.id!,
+            categoryResult.find((cat) => cat.name === "Gaming Coins")?.id!,
+          ],
+          description:
+            "Jack's Diablo IV platinum currency packages. Perfect for acquiring premium items, battle passes, and cosmetics. Instant delivery and secure transactions.",
+          weight: 0,
+          status: ProductStatus.PUBLISHED,
+          options: [
+            {
+              title: "Platinum Amount",
+              values: ["1000", "2500", "5000", "10000"],
+            },
+          ],
+          variants: [
+            {
+              title: "1000 Platinum",
+              sku: "JACK-DIABLO-1K",
+              options: {
+                "Platinum Amount": "1000",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 1499,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 1499,
+                  currency_code: "eur",
+                },
+              ],
+            },
+            {
+              title: "2500 Platinum",
+              sku: "JACK-DIABLO-2.5K",
+              options: {
+                "Platinum Amount": "2500",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 3499,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 3499,
+                  currency_code: "eur",
+                },
+              ],
+            },
+            {
+              title: "5000 Platinum",
+              sku: "JACK-DIABLO-5K",
+              options: {
+                "Platinum Amount": "5000",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 6499,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 6499,
+                  currency_code: "eur",
+                },
+              ],
+            },
+            {
+              title: "10000 Platinum",
+              sku: "JACK-DIABLO-10K",
+              options: {
+                "Platinum Amount": "10000",
+              },
+              manage_inventory: false,
+              prices: [
+                {
+                  amount: 11999,
+                  currency_code: "usd",
+                },
+                {
+                  amount: 11999,
+                  currency_code: "eur",
+                },
+              ],
+            },
+          ],
+          sales_channels: [
+            {
+              id: defaultSalesChannel[0].id,
+            },
+          ],
+        },
+      ],
+    },
+  });
+
+  logger.info("Finished seeding gaming stores and products.");
 }

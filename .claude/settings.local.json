@@ -5,7 +5,12 @@
       "Bash(mv:*)",
       "Bash(true)",
       "Bash(ls:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(find:*)",
+      "Bash(npm run seed:*)",
+      "Bash(npm install)",
+      "Bash(npx tsc:*)"
     ],
     "deny": []
   }
