@@ -1,0 +1,3 @@
+-- Create additional databases if needed
+-- CREATE DATABASE medusa_test;
+-- GRANT ALL PRIVILEGES ON DATABASE medusa_test TO medusa_user;

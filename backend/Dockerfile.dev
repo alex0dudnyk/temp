@@ -1,0 +1,44 @@
+FROM node:20-alpine
+
+# Install required system dependencies for Alpine Linux
+RUN apk add --no-cache \
+    python3 \
+    py3-pip \
+    make \
+    g++ \
+    cairo-dev \
+    jpeg-dev \
+    pango-dev \
+    giflib-dev \
+    build-base \
+    vips-dev \
+    pkgconfig
+
+# Enable corepack for yarn
+RUN corepack enable
+
+WORKDIR /app
+
+# Copy package files first for better layer caching
+COPY package.json ./
+COPY yarn.lock ./
+COPY .yarnrc.yml ./
+
+# Install dependencies
+RUN yarn install --immutable --network-timeout 100000
+
+# Copy source code
+COPY . .
+
+# Create uploads directory
+RUN mkdir -p static/uploads
+
+# Expose ports
+EXPOSE 9000 7001
+
+# Copy and set permissions for start script
+COPY start.sh ./
+RUN chmod +x start.sh
+
+# Development command
+CMD ["./start.sh"]
