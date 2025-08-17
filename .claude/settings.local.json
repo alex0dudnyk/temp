@@ -49,7 +49,8 @@
       "Bash(docker exec:*)",
       "Bash(docker system prune:*)",
       "Bash(docker volume prune:*)",
-      "Bash(docker restart:*)"
+      "Bash(docker restart:*)",
+      "Bash(yarn run:*)"
     ],
     "deny": []
   }

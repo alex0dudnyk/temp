@@ -90,7 +90,7 @@ services:
     environment:
       NODE_ENV: development
       NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://backend:9000
-      NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: apk_01K2T1GC8KSFH2WHBESRG55TYK
+      NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: pk_a1be14afa2332d4e4034ced03b70450b66bba5ec2dea0647d4960e235f8e43b4
       REVALIDATE_SECRET: your-revalidate-secret
     ports:
       - "8000:8000"

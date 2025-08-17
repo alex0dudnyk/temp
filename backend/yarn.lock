@@ -2839,6 +2839,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@medusajs/modules-sdk@npm:2.9.0":
+  version: 2.9.0
+  resolution: "@medusajs/modules-sdk@npm:2.9.0"
+  dependencies:
+    "@medusajs/orchestration": "npm:2.9.0"
+    "@medusajs/types": "npm:2.9.0"
+    "@medusajs/utils": "npm:2.9.0"
+  peerDependencies:
+    "@mikro-orm/core": 6.4.3
+    "@mikro-orm/knex": 6.4.3
+    "@mikro-orm/migrations": 6.4.3
+    "@mikro-orm/postgresql": 6.4.3
+    awilix: ^8.0.1
+    express: ^4.21.0
+    pg: ^8.13.0
+  checksum: 10c0/92abd4fe6eaf3949cfc90ff8b04c00d40a50d6ea153e632ac1ff1e1a38b470f70dc2c974160ea7ad268e54b8cdb1da28521edef9b855f701fdda8e056b556029
+  languageName: node
+  linkType: hard
+
 "@medusajs/notification-local@npm:2.8.4":
   version: 2.8.4
   resolution: "@medusajs/notification-local@npm:2.8.4"
@@ -2888,6 +2907,25 @@ __metadata:
     express: ^4.21.0
     pg: ^8.13.0
   checksum: 10c0/819d615488e81e495d104aa7d63744f1ea2244c4fbd347c78d5f91dd779d6364c0c49385a19bbc621a63875eda34d22b95e4f152a70bcdeb964d9c437b055776
+  languageName: node
+  linkType: hard
+
+"@medusajs/orchestration@npm:2.9.0":
+  version: 2.9.0
+  resolution: "@medusajs/orchestration@npm:2.9.0"
+  dependencies:
+    "@medusajs/types": "npm:2.9.0"
+    "@medusajs/utils": "npm:2.9.0"
+    ulid: "npm:^2.3.0"
+  peerDependencies:
+    "@mikro-orm/core": 6.4.3
+    "@mikro-orm/knex": 6.4.3
+    "@mikro-orm/migrations": 6.4.3
+    "@mikro-orm/postgresql": 6.4.3
+    awilix: ^8.0.1
+    express: ^4.21.0
+    pg: ^8.13.0
+  checksum: 10c0/a62da79e6a808a55b3cc2967391d438a17a1fb7e4ec8b5c9a660e0e1595fbb87d5f5ba32a9a51bbff16591af6ba652b6835e54fb6a40204c09a5b5565a190fda
   languageName: node
   linkType: hard
 
@@ -3090,6 +3128,24 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@medusajs/types@npm:2.9.0":
+  version: 2.9.0
+  resolution: "@medusajs/types@npm:2.9.0"
+  dependencies:
+    bignumber.js: "npm:^9.1.2"
+  peerDependencies:
+    awilix: ^8.0.1
+    ioredis: ^5.4.1
+    vite: ^5 || ^6
+  peerDependenciesMeta:
+    ioredis:
+      optional: true
+    vite:
+      optional: true
+  checksum: 10c0/d0ac1da11870e20883756d48aaf558a8ae88aa1b946ab0f6e7dba9acd3ca398bd926cd2ab0eb83a12cf2568fae2b4a8c30abe7fe1c88882ccfd36ad94d68d374
+  languageName: node
+  linkType: hard
+
 "@medusajs/ui-preset@npm:2.8.4":
   version: 2.8.4
   resolution: "@medusajs/ui-preset@npm:2.8.4"
@@ -3172,6 +3228,37 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@medusajs/utils@npm:2.9.0":
+  version: 2.9.0
+  resolution: "@medusajs/utils@npm:2.9.0"
+  dependencies:
+    "@graphql-codegen/core": "npm:^4.0.2"
+    "@graphql-codegen/typescript": "npm:^4.0.9"
+    "@graphql-tools/merge": "npm:^9.0.7"
+    "@graphql-tools/schema": "npm:^10.0.6"
+    "@medusajs/types": "npm:2.9.0"
+    "@types/pluralize": "npm:^0.0.33"
+    bignumber.js: "npm:^9.1.2"
+    dotenv: "npm:^16.4.5"
+    dotenv-expand: "npm:^11.0.6"
+    graphql: "npm:^16.9.0"
+    jsonwebtoken: "npm:^9.0.2"
+    pg-connection-string: "npm:^2.7.0"
+    pluralize: "npm:^8.0.0"
+    ulid: "npm:^2.3.0"
+    zod: "npm:3.25.76"
+  peerDependencies:
+    "@mikro-orm/core": 6.4.3
+    "@mikro-orm/knex": 6.4.3
+    "@mikro-orm/migrations": 6.4.3
+    "@mikro-orm/postgresql": 6.4.3
+    awilix: ^8.0.1
+    express: ^4.21.0
+    pg: ^8.13.0
+  checksum: 10c0/4878cb0e90254bf78a016ac09832de8262a620f404aca34233bb725a9c2bfd8aa0ea57099797f3392928bc52cc1fa0ea3e523117ba609cadf8b155efe5a2a1a8
+  languageName: node
+  linkType: hard
+
 "@medusajs/workflow-engine-inmemory@npm:2.8.4":
   version: 2.8.4
   resolution: "@medusajs/workflow-engine-inmemory@npm:2.8.4"
@@ -3224,6 +3311,27 @@ __metadata:
     pg: ^8.13.0
     zod: 3.22.4
   checksum: 10c0/946d0757dde7dc9b5125a6fe06aa218f975f9f88077527652d828bd000b3a96707fdcd394f00015a416fb1604752b34216254a21bec32e1e7c3c79090f1dd1b0
+  languageName: node
+  linkType: hard
+
+"@medusajs/workflows-sdk@npm:^2.9.0":
+  version: 2.9.0
+  resolution: "@medusajs/workflows-sdk@npm:2.9.0"
+  dependencies:
+    "@medusajs/modules-sdk": "npm:2.9.0"
+    "@medusajs/orchestration": "npm:2.9.0"
+    "@medusajs/types": "npm:2.9.0"
+    "@medusajs/utils": "npm:2.9.0"
+    ulid: "npm:^2.3.0"
+  peerDependencies:
+    "@mikro-orm/core": 6.4.3
+    "@mikro-orm/knex": 6.4.3
+    "@mikro-orm/migrations": 6.4.3
+    "@mikro-orm/postgresql": 6.4.3
+    awilix: ^8.0.1
+    express: ^4.21.0
+    pg: ^8.13.0
+  checksum: 10c0/fa2fa7fae50acf6158c293b5ca9d3e12b6fc2315b3c78103ffdefc018a95eecf2dc5d86cd7533335345145858b9892e8b870898b1ed93b84b81b27d68857ff82
   languageName: node
   linkType: hard
 
@@ -12182,6 +12290,7 @@ __metadata:
     "@medusajs/test-utils": "npm:2.8.4"
     "@medusajs/ui": "npm:4.0.14"
     "@medusajs/ui-preset": "npm:2.8.4"
+    "@medusajs/workflows-sdk": "npm:^2.9.0"
     "@mikro-orm/cli": "npm:6.4.3"
     "@mikro-orm/core": "npm:6.4.3"
     "@mikro-orm/knex": "npm:6.4.3"
