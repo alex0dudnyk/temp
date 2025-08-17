@@ -38,7 +38,18 @@
       "Bash(yarn medusa:*)",
       "Bash(timeout 30s yarn dev)",
       "Bash(docker compose:*)",
-      "Bash(DATABASE_URL=postgres://medusa_user:medusa_password@localhost:5432/medusa_db REDIS_URL=redis://localhost:6379 yarn dev)"
+      "Bash(DATABASE_URL=postgres://medusa_user:medusa_password@localhost:5432/medusa_db REDIS_URL=redis://localhost:6379 yarn dev)",
+      "Bash(yarn add:*)",
+      "Bash(yarn cache:*)",
+      "Bash(YARN_ENABLE_INLINE_BUILDS=1 yarn install)",
+      "WebFetch(domain:docs.medusajs.com)",
+      "Bash(./quick-reload.sh:*)",
+      "Bash(./reload-docker.sh:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker exec:*)",
+      "Bash(docker system prune:*)",
+      "Bash(docker volume prune:*)",
+      "Bash(docker restart:*)"
     ],
     "deny": []
   }

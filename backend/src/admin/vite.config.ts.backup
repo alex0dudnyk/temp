@@ -1,0 +1,39 @@
+import { defineConfig } from "vite"
+import { resolve } from "path"
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@": resolve(__dirname, "./"),
+      "src": resolve(__dirname, "../"),
+    },
+  },
+  root: resolve(__dirname, "./"),
+  build: {
+    outDir: resolve(__dirname, "../../dist/admin"),
+  },
+  server: {
+    fs: {
+      allow: ["../../../"],
+    },
+  },
+  plugins: [
+    {
+      name: "medusa-admin-path-resolver",
+      resolveId(id: string, importer?: string) {
+        // Handle virtual:medusa module imports
+        if (importer && importer.includes("virtual:medusa")) {
+          if (id.startsWith("/app/src/admin/")) {
+            const relativePath = id.replace("/app/src/admin/", "./")
+            return resolve(__dirname, relativePath)
+          }
+          if (id.startsWith("/src/admin/")) {
+            const relativePath = id.replace("/src/admin/", "./")
+            return resolve(__dirname, relativePath)
+          }
+        }
+        return null
+      },
+    },
+  ],
+})

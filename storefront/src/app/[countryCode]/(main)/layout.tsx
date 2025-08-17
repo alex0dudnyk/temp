@@ -16,11 +16,16 @@ export const metadata: Metadata = {
 
 export default async function PageLayout(props: { children: React.ReactNode }) {
   const customer = await retrieveCustomer().catch(() => null)
-  const cart = await retrieveCart()
+  const cart = await retrieveCart().catch(() => null)
   let freeShippingPrices: StoreFreeShippingPrice[] = []
 
   if (cart) {
-    freeShippingPrices = await listCartFreeShippingPrices(cart.id)
+    try {
+      freeShippingPrices = await listCartFreeShippingPrices(cart.id)
+    } catch (error) {
+      console.warn("Could not load free shipping prices:", error)
+      freeShippingPrices = []
+    }
   }
 
   return (

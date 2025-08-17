@@ -15,7 +15,7 @@ import { Suspense } from "react"
 
 export async function NavigationHeader() {
   const customer = await retrieveCustomer().catch(() => null)
-  const cart = await retrieveCart()
+  const cart = await retrieveCart().catch(() => null)
 
   return (
     <div className="sticky top-0 inset-x-0 group bg-white text-zinc-900 small:p-4 p-2 text-sm border-b duration-200 border-ui-border-base z-50">

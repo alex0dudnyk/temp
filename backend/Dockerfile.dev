@@ -1,31 +1,41 @@
-FROM node:20-alpine
+# Base layer with system dependencies
+FROM node:20-slim as base
 
-# Install required system dependencies for Alpine Linux
-RUN apk add --no-cache \
+# Install required system dependencies
+RUN apt-get update && apt-get install -y \
     python3 \
-    py3-pip \
+    python3-pip \
     make \
     g++ \
-    cairo-dev \
-    jpeg-dev \
-    pango-dev \
-    giflib-dev \
-    build-base \
-    vips-dev \
-    pkgconfig
+    libcairo2-dev \
+    libjpeg-dev \
+    libpango1.0-dev \
+    libgif-dev \
+    build-essential \
+    libvips-dev \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
 
 # Enable corepack for yarn
 RUN corepack enable
 
 WORKDIR /app
 
+# Dependencies layer
+FROM base as dependencies
+
 # Copy package files first for better layer caching
 COPY package.json ./
-COPY yarn.lock ./
 COPY .yarnrc.yml ./
 
+# Copy yarn.lock if it exists, otherwise yarn will create it
+COPY yarn.loc[k] ./
+
 # Install dependencies
-RUN yarn install --immutable --network-timeout 100000
+RUN yarn install --network-timeout 100000
+
+# Development layer
+FROM dependencies as development
 
 # Copy source code
 COPY . .
@@ -33,12 +43,12 @@ COPY . .
 # Create uploads directory
 RUN mkdir -p static/uploads
 
-# Expose ports
-EXPOSE 9000 7001
-
 # Copy and set permissions for start script
 COPY start.sh ./
 RUN chmod +x start.sh
+
+# Expose ports
+EXPOSE 9000 7001
 
 # Development command
 CMD ["./start.sh"]

@@ -20,6 +20,19 @@ module.exports = defineConfig({
       sslmode: "disable",
     },
   },
+  admin: {
+    disable: false,
+    vite: () => ({
+      resolve: {
+        alias: {
+          "@": require("path").resolve(__dirname, "./src/admin"),
+        },
+      },
+      optimizeDeps: {
+        include: ["@medusajs/ui", "@medusajs/icons"],
+      },
+    }),
+  },
   modules: {
     [COMPANY_MODULE]: {
       resolve: "./modules/company",

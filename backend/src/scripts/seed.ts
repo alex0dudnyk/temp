@@ -1,1324 +1,240 @@
-import {
-  createApiKeysWorkflow,
-  createCollectionsWorkflow,
-  createProductCategoriesWorkflow,
-  createProductsWorkflow,
-  createRegionsWorkflow,
-  createSalesChannelsWorkflow,
-  createShippingOptionsWorkflow,
-  createShippingProfilesWorkflow,
-  createStockLocationsWorkflow,
-  createTaxRegionsWorkflow,
-  linkSalesChannelsToApiKeyWorkflow,
-  linkSalesChannelsToStockLocationWorkflow,
-  updateStoresWorkflow,
-} from "@medusajs/core-flows";
-import { createCompaniesWorkflow } from "../workflows/company/workflows/create-companies";
-import {
-  ExecArgs,
-  IFulfillmentModuleService,
-  ISalesChannelModuleService,
-  IStoreModuleService,
-} from "@medusajs/framework/types";
-import {
-  ContainerRegistrationKeys,
-  ModuleRegistrationName,
+
+import { ExecArgs } from "@medusajs/framework/types";
+import { 
+  ContainerRegistrationKeys, 
   Modules,
-  ProductStatus,
 } from "@medusajs/framework/utils";
+import { 
+  createProductsWorkflow,
+  createShippingOptionsWorkflow
+} from "@medusajs/medusa/core-flows";
 
-export default async function seedDemoData({ container }: ExecArgs) {
+export default async function seedV1({ container }: ExecArgs): Promise<void> {
+  // Services and utilities
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
-  const link = container.resolve(ContainerRegistrationKeys.LINK);
-  const fulfillmentModuleService: IFulfillmentModuleService = container.resolve(
-    ModuleRegistrationName.FULFILLMENT
-  );
-  const salesChannelModuleService: ISalesChannelModuleService =
-    container.resolve(ModuleRegistrationName.SALES_CHANNEL);
-  const storeModuleService: IStoreModuleService = container.resolve(
-    ModuleRegistrationName.STORE
-  );
+  const query = container.resolve(ContainerRegistrationKeys.QUERY);
+  
+  // Module services
+  const regionModuleService = container.resolve(Modules.REGION);
+  const salesChannelModuleService = container.resolve(Modules.SALES_CHANNEL);
+  const storeModuleService = container.resolve(Modules.STORE);
+  const productModuleService = container.resolve(Modules.PRODUCT);
+  const stockLocationModuleService = container.resolve(Modules.STOCK_LOCATION);
+  const fulfillmentModuleService = container.resolve(Modules.FULFILLMENT);
+  const apiKeyModuleService = container.resolve(Modules.API_KEY);
 
-  const countries = ["gb", "de", "dk", "se", "fr", "es", "it"];
+  // 1. Regions
+  const regionData = [
+    {
+      name: "Arabic",
+      currency_code: "usdt",
+      tax_rate: 0,
+      payment_providers: ["pp_usdt"],
+      fulfillment_providers: [],
+      countries: [
+        { iso_2: "ae", name: "United Arab Emirates" },
+        { iso_2: "sa", name: "Saudi Arabia" },
+      ],
+    },
+    {
+      name: "USA",
+      currency_code: "usdt",
+      tax_rate: 0,
+      payment_providers: ["pp_usdt"],
+      fulfillment_providers: [],
+      countries: [
+        { iso_2: "us", name: "United States" },
+      ],
+    },
+    {
+      name: "Europe",
+      currency_code: "usdt",
+      tax_rate: 0,
+      payment_providers: ["pp_usdt"],
+      fulfillment_providers: [],
+      countries: [
+        { iso_2: "de", name: "Germany" },
+        { iso_2: "fr", name: "France" },
+        { iso_2: "uk", name: "United Kingdom" },
+      ],
+    },
+  ];
 
-  logger.info("Seeding store data...");
-  const [store] = await storeModuleService.listStores();
-  let defaultSalesChannel = await salesChannelModuleService.listSalesChannels({
-    name: "Default Sales Channel",
-  });
-
-  if (!defaultSalesChannel.length) {
-    // create the default sales channel
-    const { result: salesChannelResult } = await createSalesChannelsWorkflow(
-      container
-    ).run({
-      input: {
-        salesChannelsData: [
-          {
-            name: "Default Sales Channel",
-          },
-        ],
-      },
-    });
-    defaultSalesChannel = salesChannelResult;
+  // Create regions
+  const regions = [];
+  for (const r of regionData) {
+    const existingRegions = await regionModuleService.listRegions({ name: r.name });
+    let region = existingRegions.length > 0 ? existingRegions[0] : null;
+    
+    if (!region) {
+      region = await regionModuleService.createRegions({
+        name: r.name,
+        currency_code: r.currency_code,
+        countries: r.countries.map(c => c.iso_2),
+      });
+    }
+    // @ts-ignore
+    regions.push(region);
   }
 
-  await updateStoresWorkflow(container).run({
-    input: {
-      selector: { id: store.id },
-      update: {
-        supported_currencies: [
-          {
-            currency_code: "eur",
-            is_default: true,
-          },
-          {
-            currency_code: "usd",
-          },
-        ],
-        default_sales_channel_id: defaultSalesChannel[0].id,
-      },
-    },
-  });
-  logger.info("Seeding region data...");
-  const { result: regionResult } = await createRegionsWorkflow(container).run({
-    input: {
-      regions: [
-        {
-          name: "Europe",
-          currency_code: "eur",
-          countries,
-          payment_providers: ["pp_system_default"],
-        },
-      ],
-    },
-  });
-  const region = regionResult[0];
-  logger.info("Finished seeding regions.");
+  // 2. Sales Channels (storefronts)
+  const salesChannels = [];
+  for (const name of ["WAW2 Storefront", "FAFA Storefront"]) {
+    const existingChannels = await salesChannelModuleService.listSalesChannels({ name });
+    let sc = existingChannels.length > 0 ? existingChannels[0] : null;
+    
+    if (!sc) {
+      sc = await salesChannelModuleService.createSalesChannels({
+        name,
+        is_disabled: false,
+      });
+    }
+    // @ts-ignore
+    salesChannels.push(sc);
+  }
+  const [waw2Channel, fafaChannel] = salesChannels;
 
-  logger.info("Seeding tax regions...");
-  await createTaxRegionsWorkflow(container).run({
-    input: countries.map((country_code) => ({
-      country_code,
-    })),
-  });
-  logger.info("Finished seeding tax regions.");
+  // 3. Store config
+  try {
+    const stores = await storeModuleService.listStores();
+    if (stores.length > 0) {
+      const store = stores[0];
+      await storeModuleService.updateStores({
+        id: store.id,
+        default_sales_channel_id: waw2Channel.id,
+        supported_currency_codes: ["usdt"],
+        supported_languages: ["en", "ar", "uk"],
+      });
+      logger.info("Updated store configuration");
+    } else {
+      logger.info("No stores found to update");
+    }
+  } catch (error) {
+    logger.warn("Could not update store configuration:", error);
+  }
 
-  logger.info("Seeding stock location data...");
-  const { result: stockLocationResult } = await createStockLocationsWorkflow(
-    container
-  ).run({
-    input: {
-      locations: [
-        {
-          name: "European Warehouse",
-          address: {
-            city: "Copenhagen",
-            country_code: "DK",
-            address_1: "",
-          },
-        },
-      ],
-    },
+  // 4. Stock Location
+  const existingLocations = await stockLocationModuleService.listStockLocations({ 
+    name: "Primary Warehouse" 
   });
-  const stockLocation = stockLocationResult[0];
-
-  await link.create({
-    [Modules.STOCK_LOCATION]: {
-      stock_location_id: stockLocation.id,
-    },
-    [Modules.FULFILLMENT]: {
-      fulfillment_provider_id: "manual_manual",
-    },
-  });
-
-  logger.info("Seeding fulfillment data...");
-  const { result: shippingProfileResult } =
-    await createShippingProfilesWorkflow(container).run({
-      input: {
-        data: [
-          {
-            name: "Default",
-            type: "default",
-          },
-        ],
+  let stockLocation = existingLocations.length > 0 ? existingLocations[0] : null;
+  
+  if (!stockLocation) {
+    stockLocation = await stockLocationModuleService.createStockLocations({
+      name: "Primary Warehouse",
+      address: {
+        address_1: "Frankfurt Warehouse",
+        country_code: "de",
+        city: "Frankfurt",
+        postal_code: "60311",
       },
     });
-  const shippingProfile = shippingProfileResult[0];
+  }
 
-  const fulfillmentSet = await fulfillmentModuleService.createFulfillmentSets({
-    name: "European Warehouse delivery",
-    type: "shipping",
-    service_zones: [
-      {
-        name: "Europe",
-        geo_zones: [
-          {
-            country_code: "gb",
-            type: "country",
-          },
-          {
-            country_code: "de",
-            type: "country",
-          },
-          {
-            country_code: "dk",
-            type: "country",
-          },
-          {
-            country_code: "se",
-            type: "country",
-          },
-          {
-            country_code: "fr",
-            type: "country",
-          },
-          {
-            country_code: "es",
-            type: "country",
-          },
-          {
-            country_code: "it",
-            type: "country",
-          },
-        ],
-      },
-    ],
-  });
-
-  await link.create({
-    [Modules.STOCK_LOCATION]: {
-      stock_location_id: stockLocation.id,
-    },
-    [Modules.FULFILLMENT]: {
-      fulfillment_set_id: fulfillmentSet.id,
-    },
-  });
-
-  await createShippingOptionsWorkflow(container).run({
-    input: [
-      {
-        name: "Standard Shipping",
-        price_type: "flat",
-        provider_id: "manual_manual",
-        service_zone_id: fulfillmentSet.service_zones[0].id,
-        shipping_profile_id: shippingProfile.id,
-        type: {
-          label: "Standard",
-          description: "Ship in 2-3 days.",
-          code: "standard",
-        },
-        prices: [
-          {
-            currency_code: "usd",
-            amount: 10,
-          },
-          {
-            currency_code: "eur",
-            amount: 10,
-          },
-          {
-            region_id: region.id,
-            amount: 10,
-          },
-        ],
-        rules: [
-          {
-            attribute: "enabled_in_store",
-            value: '"true"',
-            operator: "eq",
-          },
-          {
-            attribute: "is_return",
-            value: "false",
-            operator: "eq",
-          },
-        ],
-      },
-      {
-        name: "Express Shipping",
-        price_type: "flat",
-        provider_id: "manual_manual",
-        service_zone_id: fulfillmentSet.service_zones[0].id,
-        shipping_profile_id: shippingProfile.id,
-        type: {
-          label: "Express",
-          description: "Ship in 24 hours.",
-          code: "express",
-        },
-        prices: [
-          {
-            currency_code: "usd",
-            amount: 10,
-          },
-          {
-            currency_code: "eur",
-            amount: 10,
-          },
-          {
-            region_id: region.id,
-            amount: 10,
-          },
-        ],
-        rules: [
-          {
-            attribute: "enabled_in_store",
-            value: '"true"',
-            operator: "eq",
-          },
-          {
-            attribute: "is_return",
-            value: "false",
-            operator: "eq",
-          },
-        ],
-      },
-    ],
-  });
-  logger.info("Finished seeding fulfillment data.");
-
-  await linkSalesChannelsToStockLocationWorkflow(container).run({
-    input: {
-      id: stockLocation.id,
-      add: [defaultSalesChannel[0].id],
-    },
-  });
-  logger.info("Finished seeding stock location data.");
-
-  logger.info("Seeding publishable API key data...");
-  const { result: publishableApiKeyResult } = await createApiKeysWorkflow(
-    container
-  ).run({
-    input: {
-      api_keys: [
+  // 5. Products using workflows
+  const productsData = [
+    {
+      title: "WAW2 Gold",
+      handle: "waw2-gold",
+      description: "Gold for WAW2 Game",
+      status: "published",
+      options: [{ title: "Amount", values: ["1000", "5000"] }],
+      variants: [
         {
-          title: "Webshop",
-          type: "publishable",
-          created_by: "",
+          title: "1000 Gold",
+          sku: "WAW2-1000",
+          options: { Amount: "1000" },
+          prices: [{ currency_code: "usdt", amount: 1000 }],
+        },
+        {
+          title: "5000 Gold", 
+          sku: "WAW2-5000",
+          options: { Amount: "5000" },
+          prices: [{ currency_code: "usdt", amount: 4500 }],
         },
       ],
+      sales_channels: [{ id: waw2Channel.id }],
     },
-  });
-  const publishableApiKey = publishableApiKeyResult[0];
-
-  await linkSalesChannelsToApiKeyWorkflow(container).run({
-    input: {
-      id: publishableApiKey.id,
-      add: [defaultSalesChannel[0].id],
-    },
-  });
-  logger.info("Finished seeding publishable API key data.");
-
-  logger.info("Seeding product data...");
-
-  const {
-    result: [collection],
-  } = await createCollectionsWorkflow(container).run({
-    input: {
-      collections: [
+    {
+      title: "FAFA Gold",
+      handle: "fafa-gold", 
+      description: "Gold for FAFA Game",
+      status: "published",
+      options: [{ title: "Amount", values: ["1000", "5000"] }],
+      variants: [
         {
-          title: "Featured",
-          handle: "featured",
+          title: "1000 Gold",
+          sku: "FAFA-1000",
+          options: { Amount: "1000" },
+          prices: [{ currency_code: "usdt", amount: 1200 }],
+        },
+        {
+          title: "5000 Gold",
+          sku: "FAFA-5000", 
+          options: { Amount: "5000" },
+          prices: [{ currency_code: "usdt", amount: 5000 }],
         },
       ],
+      sales_channels: [{ id: fafaChannel.id }],
     },
-  });
+  ];
 
-  const { result: categoryResult } = await createProductCategoriesWorkflow(
-    container
-  ).run({
-    input: {
-      product_categories: [
-        {
-          name: "Laptops",
-          is_active: true,
-        },
-        {
-          name: "Accessories",
-          is_active: true,
-        },
-        {
-          name: "Phones",
-          is_active: true,
-        },
-        {
-          name: "Monitors",
-          is_active: true,
-        },
-        {
-          name: "Gaming Coins",
-          is_active: true,
-        },
-        {
-          name: "WoW Coins",
-          is_active: true,
-        },
-        {
-          name: "Diablo Coins",
-          is_active: true,
-        },
-      ],
-    },
-  });
+  // Check if products already exist
+  for (const productData of productsData) {
+    const existingProducts = await productModuleService.listProducts({ 
+      handle: productData.handle 
+    });
+    
+    if (existingProducts.length === 0) {
+      // @ts-ignore
+      await createProductsWorkflow(container).run({
+        input: { products: [productData] },
+      });
+      logger.info(`Created product: ${productData.title}`);
+    } else {
+      logger.info(`Product already exists: ${productData.title}`);
+    }
+  }
 
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title:
-            '16" Ultra-Slim AI Laptop | 3K OLED | 1.1cm Thin | 6-Speaker Audio',
-          collection_id: collection.id,
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Laptops")?.id!,
-          ],
-          description:
-            "This ultra-thin 16-inch laptop is a sophisticated, high-performance machine for the new era of artificial intelligence. It has been completely redesigned from the inside out. The cabinet features an exquisite new ceramic-aluminum composite material in a range of nature-inspired colors. This material provides durability while completing the ultra-slim design and resisting the test of time. This innovative computer utilizes the latest AI-enhanced processor with quiet ambient cooling. It's designed to enrich your lifestyle on the go with an astonishingly thin 1.1cm chassis that houses an advanced 16-inch 3K OLED display and immersive six-speaker audio.",
-          weight: 400,
-          status: ProductStatus.PUBLISHED,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/laptop-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/laptop-side.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/laptop-top.png",
-            },
-          ],
-          options: [
-            {
-              title: "Storage",
-              values: ["256 GB", "512 GB"],
-            },
-            {
-              title: "Color",
-              values: ["Blue", "Red"],
-            },
-          ],
-          variants: [
-            {
-              title: "256 GB / Blue",
-              sku: "256-BLUE",
-              options: {
-                Storage: "256 GB",
-                Color: "Blue",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 1299,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 1299,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "512 GB / Red",
-              sku: "512-RED",
-              options: {
-                Storage: "512 GB",
-                Color: "Red",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 1259,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 1259,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
+  // 6. Create a main publishable API key linked to default sales channel
+  const mainKeyTitle = "main-storefront-key";
+  const existingMainKeys = await apiKeyModuleService.listApiKeys({ title: mainKeyTitle });
+  let mainApiKey;
+  
+  if (existingMainKeys.length === 0) {
+    mainApiKey = await apiKeyModuleService.createApiKeys({
+      title: mainKeyTitle,
+      type: "publishable",
+      created_by: "system",
+    });
+    logger.info(`Created main API key: ${mainKeyTitle}`);
+    logger.info(`Use this publishable key in your storefront: ${mainApiKey.id}`);
+  } else {
+    mainApiKey = existingMainKeys[0];
+    logger.info(`Main API key already exists: ${mainKeyTitle}`);
+    logger.info(`Publishable key: ${mainApiKey.id}`);
+  }
+  
+  // 7. Create individual storefront keys  
+  for (const [channel, keyName] of [
+    [waw2Channel, "waw2-storefront-key"],
+    [fafaChannel, "fafa-storefront-key"],
+  ] as const) {
+    const existingKeys = await apiKeyModuleService.listApiKeys({ title: keyName });
+    let apiKey;
+    
+    if (existingKeys.length === 0) {
+      apiKey = await apiKeyModuleService.createApiKeys({
+        title: keyName,
+        type: "publishable",
+        created_by: "system",
+      });
+      logger.info(`Created API key: ${keyName} - ${apiKey.id}`);
+    } else {
+      apiKey = existingKeys[0];
+      logger.info(`API key already exists: ${keyName} - ${apiKey.id}`);
+    }
+  }
 
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title: "1080p HD Pro Webcam | Superior Video | Privacy enabled",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Accessories")?.id!,
-          ],
-          description:
-            "High-quality 1080p HD webcam that elevates your work environment with superior video and audio that outperforms standard laptop cameras. Achieve top-tier video collaboration at a cost-effective price point, ideal for widespread deployment across your organization.",
-          weight: 400,
-          status: ProductStatus.PUBLISHED,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/camera-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/camera-side.png",
-            },
-          ],
-          options: [
-            {
-              title: "Color",
-              values: ["Black", "White"],
-            },
-          ],
-          variants: [
-            {
-              title: "Webcam Black",
-              sku: "WEBCAM-BLACK",
-              options: {
-                Color: "Black",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 59,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 59,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "Webcam White",
-              sku: "WEBCAM-WHITE",
-              options: {
-                Color: "White",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 65,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 65,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
-
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title: `6.5" Ultra HD Smartphone | 3x Impact-Resistant Screen`,
-          collection_id: collection.id,
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Phones")?.id!,
-          ],
-          description:
-            'This premium smartphone is crafted from durable and lightweight aerospace-grade aluminum, featuring an expansive 6.5" Ultra-High Definition AMOLED display. It boasts exceptional durability with a cutting-edge nanocrystal glass front, offering three times the impact resistance of standard smartphone screens. The device combines sleek design with robust protection, setting a new standard for smartphone resilience and visual excellence. Copy',
-          weight: 400,
-          status: ProductStatus.PUBLISHED,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/phone-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/phone-side.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/phone-bottom.png",
-            },
-          ],
-          options: [
-            {
-              title: "Memory",
-              values: ["256 GB", "512 GB"],
-            },
-            {
-              title: "Color",
-              values: ["Purple", "Red"],
-            },
-          ],
-          variants: [
-            {
-              title: "256 GB Purple",
-              sku: "PHONE-256-PURPLE",
-              options: {
-                Memory: "256 GB",
-                Color: "Purple",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 999,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 999,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "256 GB Red",
-              sku: "PHONE-256-RED",
-              options: {
-                Memory: "256 GB",
-                Color: "Red",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 959,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 959,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
-
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title: `34" QD-OLED Curved Gaming Monitor | Ultra-Wide | Infinite Contrast | 175Hz`,
-          collection_id: collection.id,
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Monitors")?.id!,
-          ],
-          description:
-            "Experience the pinnacle of display technology with this 34-inch curved monitor. By merging OLED panels and Quantum Dot technology, this QD-OLED screen delivers exceptional contrast, deep blacks, unlimited viewing angles, and vivid colors. The curved design provides an immersive experience, allowing you to enjoy the best of both worlds in one cutting-edge display. This innovative monitor represents the ultimate fusion of visual performance and immersive design.",
-          weight: 400,
-          status: ProductStatus.PUBLISHED,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/screen-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/screen-side.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/screen-top.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/screen-back.png",
-            },
-          ],
-          options: [
-            {
-              title: "Color",
-              values: ["White", "Black"],
-            },
-          ],
-          variants: [
-            {
-              title: "ACME Monitor 4k White",
-              sku: "ACME-MONITOR-WHITE",
-              options: {
-                Color: "White",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 599,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 599,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "ACME Monitor 4k White",
-              sku: "ACME-MONITOR-BLACK",
-              options: {
-                Color: "Black",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 599,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 599,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
-
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title: "Hi-Fi Gaming Headset | Pro-Grade DAC | Hi-Res Certified",
-          collection_id: collection.id,
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Accessories")?.id!,
-          ],
-          description: `Experience studio-quality audio with this advanced acoustic system, which pairs premium hardware with high-fidelity sound and innovative audio software for an immersive listening experience. The integrated digital-to-analog converter (DAC) enhances the audio setup with high-resolution certification and a built-in amplifier, delivering exceptional sound clarity and depth. This comprehensive audio solution brings professional-grade sound to your personal environment, whether for gaming, music production, or general entertainment.`,
-          weight: 400,
-          status: ProductStatus.PUBLISHED,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/headphone-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/headphone-side.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/headphone-top.png",
-            },
-          ],
-          options: [
-            {
-              title: "Color",
-              values: ["Black", "White"],
-            },
-          ],
-          variants: [
-            {
-              title: "Headphone Black",
-              sku: "HEADPHONE-BLACK",
-              options: {
-                Color: "Black",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 149,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 149,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "Headphone White",
-              sku: "HEADPHONE-WHITE",
-              options: {
-                Color: "White",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 149,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 149,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
-
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title: "Wireless Keyboard | Touch ID | Numeric Keypad",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Accessories")?.id!,
-          ],
-          description: `This wireless keyboard offers a comfortable typing experience with a numeric keypad and Touch ID. It features navigation buttons, full-sized arrow keys, and is ideal for spreadsheets and gaming. The rechargeable battery lasts about a month. It pairs automatically with compatible computers and includes a USB-C to Lightning cable for charging and pairing.`,
-          weight: 400,
-          status: ProductStatus.PUBLISHED,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/keyboard-front.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/keyboard-side.png",
-            },
-          ],
-          options: [
-            {
-              title: "Color",
-              values: ["Black", "White"],
-            },
-          ],
-          variants: [
-            {
-              title: "Keyboard Black",
-              sku: "KEYBOARD-BLACK",
-              options: {
-                Color: "Black",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 99,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 99,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "Keyboard White",
-              sku: "KEYBOARD-WHITE",
-              options: {
-                Color: "White",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 99,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 99,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
-
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title: "Wireless Rechargeable Mouse | Multi-Touch Surface",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Accessories")?.id!,
-          ],
-          description: `This wireless keyboard offers a comfortable typing experience with a numeric keypad and Touch ID. It features navigation buttons, full-sized arrow keys, and is ideal for spreadsheets and gaming. The rechargeable battery lasts about a month. It pairs automatically with compatible computers and includes a USB-C to Lightning cable for charging and pairing.`,
-          weight: 400,
-          status: ProductStatus.PUBLISHED,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/mouse-top.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/mouse-front.png",
-            },
-          ],
-          options: [
-            {
-              title: "Color",
-              values: ["Black", "White"],
-            },
-          ],
-          variants: [
-            {
-              title: "Mouse Black",
-              sku: "MOUSE-BLACK",
-              options: {
-                Color: "Black",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 79,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 79,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "Mouse White",
-              sku: "MOUSE-WHITE",
-              options: {
-                Color: "White",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 79,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 79,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
-
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title: "Conference Speaker | High-Performance | Budget-Friendly",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Accessories")?.id!,
-          ],
-          description: `This compact, powerful conference speaker offers exceptional, high-performance features at a surprisingly affordable price. Packed with advanced productivity-enhancing technology, it delivers premium functionality without the premium price tag. Experience better meetings and improved communication, regardless of where your team members are calling from.`,
-          weight: 400,
-          status: ProductStatus.PUBLISHED,
-          images: [
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/speaker-top.png",
-            },
-            {
-              url: "https://medusa-public-images.s3.eu-west-1.amazonaws.com/speaker-front.png",
-            },
-          ],
-          options: [
-            {
-              title: "Color",
-              values: ["Black", "White"],
-            },
-          ],
-          variants: [
-            {
-              title: "Speaker Black",
-              sku: "SPEAKER-BLACK",
-              options: {
-                Color: "Black",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 79,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 79,
-                  currency_code: "usd",
-                },
-              ],
-            },
-            {
-              title: "Speaker White",
-              sku: "SPEAKER-WHITE",
-              options: {
-                Color: "White",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 55,
-                  currency_code: "eur",
-                },
-                {
-                  amount: 55,
-                  currency_code: "usd",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
-
-  logger.info("Finished seeding product data.");
-
-  // Seed gaming stores
-  logger.info("Seeding gaming stores...");
-  const { result: companies } = await createCompaniesWorkflow(container).run({
-    input: [
-      {
-        name: "AbiDu Gaming Store",
-        email: "contact@abidu.com",
-        currency_code: "usd",
-        phone: "+1-555-ABIDU",
-        address: "123 Gaming Street",
-        city: "Virtual City",
-        state: "CA",
-        zip: "12345",
-        country: "US",
-        logo_url: null,
-        spending_limit_reset_frequency: null,
-      },
-      {
-        name: "Jack's Multi-Game Coins",
-        email: "jack@multigamecoins.com",
-        currency_code: "usd",
-        phone: "+1-555-JACKS",
-        address: "456 Game Lane",
-        city: "Digital Town",
-        state: "NY",
-        zip: "67890",
-        country: "US",
-        logo_url: null,
-        spending_limit_reset_frequency: null,
-      },
-    ],
-  });
-
-  // Add gaming coin products
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title: "World of Warcraft Gold - 1000 Coins",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "WoW Coins")?.id!,
-            categoryResult.find((cat) => cat.name === "Gaming Coins")?.id!,
-          ],
-          description:
-            "Premium World of Warcraft gold coins from AbiDu Gaming Store. Fast delivery, secure transactions, and 24/7 customer support. Perfect for enhancing your WoW gaming experience.",
-          weight: 0,
-          status: ProductStatus.PUBLISHED,
-          options: [
-            {
-              title: "Amount",
-              values: ["1000", "5000", "10000", "50000"],
-            },
-          ],
-          variants: [
-            {
-              title: "1000 WoW Gold",
-              sku: "ABIDU-WOW-1K",
-              options: {
-                Amount: "1000",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 1999,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 1999,
-                  currency_code: "eur",
-                },
-              ],
-            },
-            {
-              title: "5000 WoW Gold",
-              sku: "ABIDU-WOW-5K",
-              options: {
-                Amount: "5000",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 8999,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 8999,
-                  currency_code: "eur",
-                },
-              ],
-            },
-            {
-              title: "10000 WoW Gold",
-              sku: "ABIDU-WOW-10K",
-              options: {
-                Amount: "10000",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 15999,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 15999,
-                  currency_code: "eur",
-                },
-              ],
-            },
-            {
-              title: "50000 WoW Gold",
-              sku: "ABIDU-WOW-50K",
-              options: {
-                Amount: "50000",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 69999,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 69999,
-                  currency_code: "eur",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
-
-  // Jack's products - WoW and Diablo coins
-  await createProductsWorkflow(container).run({
-    input: {
-      products: [
-        {
-          title: "World of Warcraft Premium Gold Package",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "WoW Coins")?.id!,
-            categoryResult.find((cat) => cat.name === "Gaming Coins")?.id!,
-          ],
-          description:
-            "Jack's premium World of Warcraft gold packages. Trusted seller with over 10 years of experience. Safe, fast, and reliable delivery guaranteed.",
-          weight: 0,
-          status: ProductStatus.PUBLISHED,
-          options: [
-            {
-              title: "Package",
-              values: ["Starter", "Professional", "Elite", "Legendary"],
-            },
-          ],
-          variants: [
-            {
-              title: "Starter Package - 2000 Gold",
-              sku: "JACK-WOW-STARTER",
-              options: {
-                Package: "Starter",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 2999,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 2999,
-                  currency_code: "eur",
-                },
-              ],
-            },
-            {
-              title: "Professional Package - 10000 Gold",
-              sku: "JACK-WOW-PRO",
-              options: {
-                Package: "Professional",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 12999,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 12999,
-                  currency_code: "eur",
-                },
-              ],
-            },
-            {
-              title: "Elite Package - 25000 Gold",
-              sku: "JACK-WOW-ELITE",
-              options: {
-                Package: "Elite",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 29999,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 29999,
-                  currency_code: "eur",
-                },
-              ],
-            },
-            {
-              title: "Legendary Package - 100000 Gold",
-              sku: "JACK-WOW-LEGEND",
-              options: {
-                Package: "Legendary",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 99999,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 99999,
-                  currency_code: "eur",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-        {
-          title: "Diablo IV Platinum Currency",
-          category_ids: [
-            categoryResult.find((cat) => cat.name === "Diablo Coins")?.id!,
-            categoryResult.find((cat) => cat.name === "Gaming Coins")?.id!,
-          ],
-          description:
-            "Jack's Diablo IV platinum currency packages. Perfect for acquiring premium items, battle passes, and cosmetics. Instant delivery and secure transactions.",
-          weight: 0,
-          status: ProductStatus.PUBLISHED,
-          options: [
-            {
-              title: "Platinum Amount",
-              values: ["1000", "2500", "5000", "10000"],
-            },
-          ],
-          variants: [
-            {
-              title: "1000 Platinum",
-              sku: "JACK-DIABLO-1K",
-              options: {
-                "Platinum Amount": "1000",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 1499,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 1499,
-                  currency_code: "eur",
-                },
-              ],
-            },
-            {
-              title: "2500 Platinum",
-              sku: "JACK-DIABLO-2.5K",
-              options: {
-                "Platinum Amount": "2500",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 3499,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 3499,
-                  currency_code: "eur",
-                },
-              ],
-            },
-            {
-              title: "5000 Platinum",
-              sku: "JACK-DIABLO-5K",
-              options: {
-                "Platinum Amount": "5000",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 6499,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 6499,
-                  currency_code: "eur",
-                },
-              ],
-            },
-            {
-              title: "10000 Platinum",
-              sku: "JACK-DIABLO-10K",
-              options: {
-                "Platinum Amount": "10000",
-              },
-              manage_inventory: false,
-              prices: [
-                {
-                  amount: 11999,
-                  currency_code: "usd",
-                },
-                {
-                  amount: 11999,
-                  currency_code: "eur",
-                },
-              ],
-            },
-          ],
-          sales_channels: [
-            {
-              id: defaultSalesChannel[0].id,
-            },
-          ],
-        },
-      ],
-    },
-  });
-
-  logger.info("Finished seeding gaming stores and products.");
+  logger.info("Finished seeding regions, storefronts, and products.");
 }
