@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Development Setup Script for Medusa B2B Starter
+# Development Setup Script
 # This script sets up the development environment with best practices
 
 set -e  # Exit on any error

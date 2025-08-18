@@ -17,16 +17,25 @@ export default async function Orders() {
   const customer = await retrieveCustomer()
   const orders = await listOrders()
 
-  const { approval_settings } =
-    (await retrieveCompany(customer?.employee?.company_id!)) || {}
+  let approval_required = false
+  let carts_with_approvals: any[] = []
 
-  const approval_required =
-    approval_settings?.requires_admin_approval ||
-    approval_settings?.requires_sales_manager_approval
+  // Only fetch B2B-specific data for B2B customers
+  if (customer?.employee?.company_id) {
+    const { approval_settings } =
+      (await retrieveCompany(customer.employee.company_id)) || {}
 
-  const { carts_with_approvals } = await listApprovals({
-    status: ApprovalStatusType.PENDING,
-  })
+    approval_required =
+      approval_settings?.requires_admin_approval ||
+      approval_settings?.requires_sales_manager_approval
+
+    if (approval_required) {
+      const result = await listApprovals({
+        status: ApprovalStatusType.PENDING,
+      })
+      carts_with_approvals = result.carts_with_approvals || []
+    }
+  }
 
   return (
     <div

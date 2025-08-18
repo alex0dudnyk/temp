@@ -7,8 +7,9 @@ import ErrorMessage from "@/modules/checkout/components/error-message"
 import { SubmitButton } from "@/modules/checkout/components/submit-button"
 import Input from "@/modules/common/components/input"
 import { HttpTypes } from "@medusajs/types"
-import { Checkbox, Label, Select, Text } from "@medusajs/ui"
-import { ChangeEvent, useActionState, useState } from "react"
+import { Checkbox, Label, RadioGroup, Select, Text } from "@medusajs/ui"
+import { ChangeEvent, useActionState, useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -19,6 +20,7 @@ interface FormData {
   email: string
   first_name: string
   last_name: string
+  customer_type: string
   company_name: string
   password: string
   company_address: string
@@ -33,6 +35,7 @@ const initialFormData: FormData = {
   email: "",
   first_name: "",
   last_name: "",
+  customer_type: "B2C",
   company_name: "",
   password: "",
   company_address: "",
@@ -62,6 +65,13 @@ const Register = ({ setCurrentView, regions }: Props) => {
   const [message, formAction] = useActionState(signup, null)
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [formData, setFormData] = useState<FormData>(initialFormData)
+  const router = useRouter()
+
+  useEffect(() => {
+    if (message === "success") {
+      router.refresh()
+    }
+  }, [message, router])
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -80,18 +90,22 @@ const Register = ({ setCurrentView, regions }: Props) => {
     }))
   }
 
+  const isB2B = formData.customer_type === "B2B"
+  
   const isValid =
     termsAccepted &&
     !!formData.email &&
     !!formData.first_name &&
     !!formData.last_name &&
-    !!formData.company_name &&
     !!formData.password &&
-    !!formData.company_address &&
-    !!formData.company_city &&
-    !!formData.company_zip &&
-    !!formData.company_country &&
-    !!formData.currency_code
+    (isB2B ? (
+      !!formData.company_name &&
+      !!formData.company_address &&
+      !!formData.company_city &&
+      !!formData.company_zip &&
+      !!formData.company_country &&
+      !!formData.currency_code
+    ) : true)
 
   const countryNames = regions
     .flatMap((region) =>
@@ -109,10 +123,27 @@ const Register = ({ setCurrentView, regions }: Props) => {
       <Text className="text-4xl text-neutral-950 text-left mb-4">
         Create your
         <br />
-        company account.
+        {isB2B ? "company" : "personal"} account.
       </Text>
       <form className="w-full flex flex-col" action={formAction}>
         <div className="flex flex-col w-full gap-y-4">
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Account Type</Label>
+            <RadioGroup
+              value={formData.customer_type}
+              onValueChange={handleSelectChange("customer_type")}
+              className="flex gap-4"
+            >
+              <div className="flex items-center gap-2">
+                <RadioGroup.Item value="B2C" id="b2c" />
+                <Label htmlFor="b2c" className="text-sm">Personal (B2C)</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <RadioGroup.Item value="B2B" id="b2b" />
+                <Label htmlFor="b2b" className="text-sm">Business (B2B)</Label>
+              </div>
+            </RadioGroup>
+          </div>
           <Input
             label="Email"
             name="email"
@@ -144,16 +175,18 @@ const Register = ({ setCurrentView, regions }: Props) => {
             value={formData.last_name}
             onChange={handleChange}
           />
-          <Input
-            label="Company name"
-            name="company_name"
-            required
-            autoComplete="organization"
-            data-testid="company-name-input"
-            className="bg-white"
-            value={formData.company_name}
-            onChange={handleChange}
-          />
+          {isB2B && (
+            <Input
+              label="Company name"
+              name="company_name"
+              required
+              autoComplete="organization"
+              data-testid="company-name-input"
+              className="bg-white"
+              value={formData.company_name}
+              onChange={handleChange}
+            />
+          )}
           <Input
             label="Password"
             name="password"
@@ -165,96 +198,100 @@ const Register = ({ setCurrentView, regions }: Props) => {
             value={formData.password}
             onChange={handleChange}
           />
-          <Input
-            label="Company address"
-            name="company_address"
-            required
-            autoComplete="address"
-            data-testid="company-address-input"
-            className="bg-white"
-            value={formData.company_address}
-            onChange={handleChange}
-          />
-          <Input
-            label="Company city"
-            name="company_city"
-            required
-            autoComplete="city"
-            data-testid="company-city-input"
-            className="bg-white"
-            value={formData.company_city}
-            onChange={handleChange}
-          />
-          <Input
-            label="Company state"
-            name="company_state"
-            autoComplete="state"
-            data-testid="company-state-input"
-            className="bg-white"
-            value={formData.company_state}
-            onChange={handleChange}
-          />
-          <Input
-            label="Company zip"
-            name="company_zip"
-            required
-            autoComplete="postal-code"
-            data-testid="company-zip-input"
-            className="bg-white"
-            value={formData.company_zip}
-            onChange={handleChange}
-          />
-          <Select
-            name="company_country"
-            required
-            autoComplete="country"
-            data-testid="company-country-input"
-            value={formData.company_country}
-            onValueChange={handleSelectChange("company_country")}
-          >
-            <Select.Trigger className="rounded-full h-10 px-4">
-              <Select.Value
-                placeholder={placeholder({
-                  placeholder: "Select a country",
-                  required: true,
-                })}
+          {isB2B && (
+            <>
+              <Input
+                label="Company address"
+                name="company_address"
+                required
+                autoComplete="address"
+                data-testid="company-address-input"
+                className="bg-white"
+                value={formData.company_address}
+                onChange={handleChange}
               />
-            </Select.Trigger>
-            <Select.Content>
-              {countryNames?.map((country) => (
-                <Select.Item key={country} value={country}>
-                  {country}
-                </Select.Item>
-              ))}
-            </Select.Content>
-          </Select>
-          <Select
-            name="currency_code"
-            required
-            autoComplete="currency"
-            data-testid="company-currency-input"
-            value={formData.currency_code}
-            onValueChange={handleSelectChange("currency_code")}
-          >
-            <Select.Trigger className="rounded-full h-10 px-4">
-              <Select.Value
-                placeholder={placeholder({
-                  placeholder: "Select a currency",
-                  required: true,
-                })}
+              <Input
+                label="Company city"
+                name="company_city"
+                required
+                autoComplete="city"
+                data-testid="company-city-input"
+                className="bg-white"
+                value={formData.company_city}
+                onChange={handleChange}
               />
-            </Select.Trigger>
-            <Select.Content>
-              {[...new Set(currencies)].map((currency) => (
-                <Select.Item key={currency} value={currency}>
-                  {currency.toUpperCase()} ({currencySymbolMap[currency]})
-                </Select.Item>
-              ))}
-            </Select.Content>
-          </Select>
+              <Input
+                label="Company state"
+                name="company_state"
+                autoComplete="state"
+                data-testid="company-state-input"
+                className="bg-white"
+                value={formData.company_state}
+                onChange={handleChange}
+              />
+              <Input
+                label="Company zip"
+                name="company_zip"
+                required
+                autoComplete="postal-code"
+                data-testid="company-zip-input"
+                className="bg-white"
+                value={formData.company_zip}
+                onChange={handleChange}
+              />
+              <Select
+                name="company_country"
+                required
+                autoComplete="country"
+                data-testid="company-country-input"
+                value={formData.company_country}
+                onValueChange={handleSelectChange("company_country")}
+              >
+                <Select.Trigger className="rounded-full h-10 px-4">
+                  <Select.Value
+                    placeholder={placeholder({
+                      placeholder: "Select a country",
+                      required: true,
+                    })}
+                  />
+                </Select.Trigger>
+                <Select.Content>
+                  {countryNames?.map((country) => (
+                    <Select.Item key={country} value={country}>
+                      {country}
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select>
+              <Select
+                name="currency_code"
+                required
+                autoComplete="currency"
+                data-testid="company-currency-input"
+                value={formData.currency_code}
+                onValueChange={handleSelectChange("currency_code")}
+              >
+                <Select.Trigger className="rounded-full h-10 px-4">
+                  <Select.Value
+                    placeholder={placeholder({
+                      placeholder: "Select a currency",
+                      required: true,
+                    })}
+                  />
+                </Select.Trigger>
+                <Select.Content>
+                  {[...new Set(currencies)].map((currency) => (
+                    <Select.Item key={currency} value={currency}>
+                      {currency.toUpperCase()} ({currencySymbolMap[currency]})
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select>
+            </>
+          )}
         </div>
         <div className="border-b border-neutral-200 my-6" />
-        <ErrorMessage error={message} data-testid="register-error" />
+        <ErrorMessage error={message === "success" ? null : message} data-testid="register-error" />
         <div className="flex items-center gap-2">
           <Checkbox
             name="terms"

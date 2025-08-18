@@ -13,12 +13,16 @@ const AccountLayout: React.FC<AccountLayoutProps> = async ({
   customer,
   children,
 }) => {
-  const { carts_with_approvals } = await listApprovals({
-    type: ApprovalType.ADMIN,
-    status: ApprovalStatusType.PENDING,
-  })
-
-  const numPendingApprovals = carts_with_approvals?.length || 0
+  let numPendingApprovals = 0
+  
+  // Only fetch approvals for B2B admin customers
+  if (customer?.employee?.is_admin) {
+    const { carts_with_approvals } = await listApprovals({
+      type: ApprovalType.ADMIN,
+      status: ApprovalStatusType.PENDING,
+    })
+    numPendingApprovals = carts_with_approvals?.length || 0
+  }
 
   return (
     <div
