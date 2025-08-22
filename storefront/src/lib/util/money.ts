@@ -1,5 +1,3 @@
-import { isEmpty } from "@/lib/util/isEmpty"
-
 type ConvertToLocaleParams = {
   amount: number
   currency_code: string
@@ -15,12 +13,20 @@ export const convertToLocale = ({
   maximumFractionDigits,
   locale = "en-US",
 }: ConvertToLocaleParams) => {
-  return currency_code && !isEmpty(currency_code)
-    ? new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: currency_code,
-        minimumFractionDigits,
-        maximumFractionDigits,
-      }).format(amount)
-    : amount.toString()
+  const upperCaseCurrencyCode = currency_code?.toUpperCase()
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: upperCaseCurrencyCode,
+      minimumFractionDigits,
+      maximumFractionDigits,
+    }).format(amount)
+  } catch (error){
+    const formattedAmount = new Intl.NumberFormat(locale, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    }).format(amount)
+
+    return `${formattedAmount} ${upperCaseCurrencyCode}`
+  }
 }

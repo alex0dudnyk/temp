@@ -1,5 +1,6 @@
 export const currencySymbolMap = {
   usd: "$",
+  usdt: "usdt",
   eur: "€",
   gbp: "£",
   cad: "C$",

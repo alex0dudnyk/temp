@@ -46,6 +46,7 @@ export const isManual = (providerId?: string) => {
 
 export const currencySymbolMap: Record<string, string> = {
   usd: "$",
+  usdt: "usdt",
   eur: "€",
   gbp: "£",
   cad: "C$",
