@@ -1,31 +1,31 @@
 import {
-  createApiKeysWorkflow,
-  createCollectionsWorkflow,
-  createProductCategoriesWorkflow,
-  createProductsWorkflow,
-  createRegionsWorkflow,
-  createSalesChannelsWorkflow,
-  createShippingOptionsWorkflow,
-  createShippingProfilesWorkflow,
-  createStockLocationsWorkflow,
-  createTaxRegionsWorkflow,
-  linkSalesChannelsToApiKeyWorkflow,
-  linkSalesChannelsToStockLocationWorkflow,
-  updateStoresWorkflow,
+    createApiKeysWorkflow,
+    createCollectionsWorkflow,
+    createProductCategoriesWorkflow,
+    createProductsWorkflow,
+    createRegionsWorkflow,
+    createSalesChannelsWorkflow,
+    createShippingOptionsWorkflow,
+    createShippingProfilesWorkflow,
+    createStockLocationsWorkflow,
+    createTaxRegionsWorkflow,
+    linkSalesChannelsToApiKeyWorkflow,
+    linkSalesChannelsToStockLocationWorkflow,
+    updateStoresWorkflow,
 } from "@medusajs/core-flows";
-import { createCompaniesWorkflow } from "../workflows/company/workflows/create-companies";
 import {
-  ExecArgs,
-  IFulfillmentModuleService,
-  ISalesChannelModuleService,
-  IStoreModuleService,
+    ExecArgs,
+    IFulfillmentModuleService,
+    ISalesChannelModuleService,
+    IStoreModuleService,
 } from "@medusajs/framework/types";
 import {
-  ContainerRegistrationKeys,
-  ModuleRegistrationName,
-  Modules,
-  ProductStatus,
+    ContainerRegistrationKeys,
+    ModuleRegistrationName,
+    Modules,
+    ProductStatus,
 } from "@medusajs/framework/utils";
+import { createCompaniesWorkflow } from "../workflows/company/workflows/create-companies";
 
 export default async function seedDemoData({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
@@ -998,7 +998,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         zip: "12345",
         country: "US",
         logo_url: null,
-        spending_limit_reset_frequency: null,
+        spending_limit_reset_frequency: "monthly",
       },
       {
         name: "Jack's Multi-Game Coins",
@@ -1011,7 +1011,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         zip: "67890",
         country: "US",
         logo_url: null,
-        spending_limit_reset_frequency: null,
+        spending_limit_reset_frequency: "monthly",
       },
     ],
   });
