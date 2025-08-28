@@ -48,12 +48,12 @@ export const RequestQuoteConfirmation = ({
             </Dialog.Close>
           </Dialog.Title>
 
-          <div className="flex flex-col gap-y-4">
+          <Dialog.Description className="flex flex-col gap-y-4">
             <p>
               You are about to request a quote for the cart. If you confirm, the
               cart will be converted to a quote.
             </p>
-          </div>
+          </Dialog.Description>
 
           <div className="mt-[25px] flex justify-end gap-x-2">
             <Dialog.Close asChild>

@@ -4,7 +4,7 @@ import { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Log in",
-  description: "Log in to your G-Gold Store account.",
+  description: "Log in to your Gaming coins account.",
 }
 
 export default async function Login() {

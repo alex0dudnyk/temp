@@ -22,7 +22,7 @@ export const RequestQuotePrompt = ({
           </Dialog.Close>
         </Dialog.Title>
 
-        <div className="p-1">
+        <Dialog.Description className="p-1">
           <ol className="list-decimal ml-8 my-5">
             <li>
               <Dialog.Close asChild>
@@ -50,7 +50,7 @@ export const RequestQuotePrompt = ({
           </ol>
 
           <p>We will then get back to you as soon as possible over email</p>
-        </div>
+        </Dialog.Description>
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>

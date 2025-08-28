@@ -1,17 +1,17 @@
 import { listRegions } from "@/lib/data/regions"
 import FeaturedProducts from "@/modules/home/components/featured-products"
-import Hero from "@/modules/home/components/hero"
 import ProductList from "@/modules/home/components/product-list"
 import SkeletonFeaturedProducts from "@/modules/skeletons/templates/skeleton-featured-products"
 import { Metadata } from "next"
 import { Suspense } from "react"
+// import Hero from "@/modules/home/components/hero";
 
 export const dynamicParams = true
 
 export const metadata: Metadata = {
-  title: "Medusa Next.js Starter Template",
+  title: "Gaming coins",
   description:
-    "A performant frontend ecommerce starter template with Next.js 14 and Medusa.",
+    "Easy buying of gaming coins. Buy gaming coins online.",
 }
 
 export async function generateStaticParams() {
@@ -47,7 +47,7 @@ export default async function Home(props: {
 
   return (
     <div className="flex flex-col">
-      <Hero />
+      {/*<Hero />*/}
       <Suspense>
         <ProductList countryCode={countryCode} />
       </Suspense>

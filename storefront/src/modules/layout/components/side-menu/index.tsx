@@ -91,7 +91,7 @@ const SideMenu = ({ regions }: { regions: HttpTypes.StoreRegion[] | null }) => {
                         />
                       </div>
                       <Text className="flex justify-between txt-compact-small">
-                        © {new Date().getFullYear()} G-Gold Store. All rights
+                        © {new Date().getFullYear()} Gaming coins. All rights
                         reserved.
                       </Text>
                     </div>

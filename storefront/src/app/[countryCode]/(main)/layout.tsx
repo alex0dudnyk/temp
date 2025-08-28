@@ -7,7 +7,7 @@ import Footer from "@/modules/layout/templates/footer"
 import { NavigationHeader } from "@/modules/layout/templates/nav"
 import FreeShippingPriceNudge from "@/modules/shipping/components/free-shipping-price-nudge"
 import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
-import { ArrowUpRightMini, ExclamationCircleSolid } from "@medusajs/icons"
+// import { ArrowUpRightMini, ExclamationCircleSolid } from "@medusajs/icons"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default async function PageLayout(props: { children: React.ReactNode }) {
   const customer = await retrieveCustomer().catch(() => null)
-  const cart = await retrieveCart().catch(() => null)
+  const cart: any = await retrieveCart().catch(() => null)
   let freeShippingPrices: StoreFreeShippingPrice[] = []
 
   if (cart) {
@@ -31,10 +31,10 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
   return (
     <>
       <NavigationHeader />
-      <div className="flex items-center text-neutral-50 justify-center small:p-4 p-2 text-center bg-neutral-900 small:gap-2 gap-1 text-sm">
-        <div className="flex flex-col small:flex-row small:gap-2 gap-1 items-center">
-        </div>
-      </div>
+      {/*<div className="flex items-center text-neutral-50 justify-center small:p-4 p-2 text-center bg-neutral-900 small:gap-2 gap-1 text-sm">*/}
+      {/*  <div className="flex flex-col small:flex-row small:gap-2 gap-1 items-center">*/}
+      {/*  </div>*/}
+      {/*</div>*/}
 
       {customer && cart && (
         <CartMismatchBanner customer={customer} cart={cart} />
