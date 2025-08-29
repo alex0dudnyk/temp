@@ -21,6 +21,19 @@ module.exports = defineConfig({
       cookieSecret: process.env.COOKIE_SECRET || "supersecret",
     },
   },
+    admin: {
+    vite: () => {
+      return {
+        server: {
+          // Напр.: MEDUSA_ALLOWED_HOSTS=".yourgoldik.com,dev-gc.slife.guru"
+          allowedHosts: (process.env.MEDUSA_ALLOWED_HOSTS || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+        },
+      }
+    },
+  },
   modules: {
     [COMPANY_MODULE]: {
       resolve: "./modules/company",
