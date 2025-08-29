@@ -1,13 +1,18 @@
-import { QUOTE_MODULE } from "./src/modules/quote";
+import { Modules, defineConfig, loadEnv } from "@medusajs/framework/utils";
 import { APPROVAL_MODULE } from "./src/modules/approval";
 import { COMPANY_MODULE } from "./src/modules/company";
-import { loadEnv, defineConfig, Modules } from "@medusajs/framework/utils";
+import { QUOTE_MODULE } from "./src/modules/quote";
 
 loadEnv(process.env.NODE_ENV!, process.cwd());
 
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    // Disable SSL when connecting inside local Docker network
+    databaseDriverOptions: {
+      ssl: false,
+      sslmode: "disable",
+    },
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
