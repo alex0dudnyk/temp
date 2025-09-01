@@ -1,0 +1,226 @@
+'use client';
+
+import { medusa } from '@/lib/medusa-client';
+import { Badge, Box, Container, Flex, Heading, Spinner, Table, Text, VStack } from '@chakra-ui/react';
+import { AdminOrder } from '@medusajs/types';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+export default function OrdersPage() {
+  const router = useRouter();
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchOrders() {
+      try {
+        const response = await medusa.admin.order.list({
+          fields: 'total,currency_code,display_id,*customer,*payment_collections,*fulfillments,*items,*summary',
+          limit: 50
+        });
+
+        setOrders(response.orders);
+        console.log(response.orders);
+      } catch (err) {
+        console.error('Error fetching orders:', err);
+        setError(err instanceof Error ? err.message : 'Failed to fetch orders');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchOrders();
+  }, []);
+
+  // Helper function to format date
+  const formatDate = (dateString: string | Date) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('uk-UA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  // Helper function to get customer name
+  const getCustomerName = (order: AdminOrder) => {
+    if (!order.customer) return 'Guest';
+    const firstName = order.customer.first_name || '';
+    const lastName = order.customer.last_name || '';
+    return `${firstName} ${lastName}`.trim() || order.customer.email || 'Guest';
+  };
+
+  // Helper function to format total amount
+  const formatAmount = (amount: number, currencyCode: string) => {
+    return `${amount} ${currencyCode.toUpperCase()}`;
+  };
+
+  // Helper function to get payment status color
+  const getPaymentStatusColor = (status: string) => {
+    switch (status) {
+      case 'captured': return 'green';
+      case 'pending': return 'yellow';
+      case 'canceled': return 'red';
+      case 'requires_action': return 'blue';
+      default: return 'gray';
+    }
+  };
+
+  // Helper function to get fulfillment status color
+  const getFulfillmentStatusColor = (status: string) => {
+    switch (status) {
+      case 'shipped': return 'green';
+      case 'fulfilled': return 'blue';
+      case 'partially_fulfilled': return 'yellow';
+      case 'not_fulfilled': return 'gray';
+      case 'canceled': return 'red';
+      default: return 'gray';
+    }
+  };
+
+  if (loading) {
+    return (
+      <Flex justify="center" align="center" minH="400px">
+        <VStack gap={4}>
+          <Spinner size="lg" />
+          <Text>Loading orders...</Text>
+        </VStack>
+      </Flex>
+    );
+  }
+
+  if (error) {
+    return (
+      <Flex justify="center" align="center" minH="400px">
+        <VStack gap={4}>
+          <Text color="red.500" fontSize="lg">Error loading orders</Text>
+          <Text color="gray.600">{error}</Text>
+        </VStack>
+      </Flex>
+    );
+  }
+
+  return (
+    <Container maxW="7xl" py={8}>
+      <VStack gap={6} align="stretch">
+        <Heading size="lg" textAlign="center" color="gray.700">
+          Orders Management
+        </Heading>
+
+        <Box
+          w="100%"
+          maxH="700px"
+          overflowY="auto"
+          borderWidth={1}
+          borderRadius="lg"
+          shadow="lg"
+          bg="white"
+        >
+          <Table.Root size="md" variant="outline">
+            <Table.Header position="sticky" top={0} bg="gray.50" zIndex={1}>
+              <Table.Row>
+                <Table.ColumnHeader width="120px" textAlign="center">
+                  Order #
+                </Table.ColumnHeader>
+                <Table.ColumnHeader width="160px" textAlign="center">
+                  Date
+                </Table.ColumnHeader>
+                <Table.ColumnHeader textAlign="left">
+                  Customer
+                </Table.ColumnHeader>
+                <Table.ColumnHeader width="120px" textAlign="center">
+                  Payment
+                </Table.ColumnHeader>
+                <Table.ColumnHeader width="120px" textAlign="center">
+                  Fulfillment
+                </Table.ColumnHeader>
+                <Table.ColumnHeader width="140px" textAlign="center">
+                  Order Total
+                </Table.ColumnHeader>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {orders.map((order) => (
+                <Table.Row
+                  key={order.id}
+                  _hover={{ bg: "gray.50" }}
+                  cursor="pointer"
+                  onClick={() => router.push(`/orders/${order.id}`)}
+                >
+                  {/* Order Number */}
+                  <Table.Cell textAlign="center">
+                    <Text fontFamily="mono" fontWeight="semibold">
+                      #{order.display_id}
+                    </Text>
+                  </Table.Cell>
+
+                  {/* Date */}
+                  <Table.Cell textAlign="center">
+                    <Text fontSize="sm">
+                      {formatDate(order.created_at)}
+                    </Text>
+                  </Table.Cell>
+
+                  {/* Customer */}
+                  <Table.Cell>
+                    <VStack align="start" gap={1}>
+                      <Text fontWeight="semibold" fontSize="sm">
+                        {getCustomerName(order)}
+                      </Text>
+                      <Text fontSize="xs" color="gray.500">
+                        {order.email}
+                      </Text>
+                    </VStack>
+                  </Table.Cell>
+
+                  {/* Payment Status */}
+                  <Table.Cell textAlign="center">
+                    <Badge
+                      colorPalette={getPaymentStatusColor(order.payment_status)}
+                      variant="solid"
+                      textTransform="capitalize"
+                    >
+                      {order.payment_status}
+                    </Badge>
+                  </Table.Cell>
+
+                  {/* Fulfillment Status */}
+                  <Table.Cell textAlign="center">
+                    <Badge
+                      colorPalette={getFulfillmentStatusColor(order.fulfillment_status)}
+                      variant="solid"
+                      textTransform="capitalize"
+                    >
+                      {order.fulfillment_status.replace('_', ' ')}
+                    </Badge>
+                  </Table.Cell>
+
+                  {/* Order Total */}
+                  <Table.Cell textAlign="center">
+                    <VStack gap={0}>
+                      <Text fontWeight="bold" fontSize="lg">
+                        {formatAmount(order.total, order.currency_code)}
+                      </Text>
+                    </VStack>
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table.Root>
+        </Box>
+
+        {orders.length === 0 && (
+          <Flex justify="center" align="center" minH="200px">
+            <VStack gap={2}>
+              <Text fontSize="lg" color="gray.500">No orders found</Text>
+              <Text fontSize="sm" color="gray.400">Orders will appear here when customers place them</Text>
+            </VStack>
+          </Flex>
+        )}
+      </VStack>
+    </Container>
+  );
+}
