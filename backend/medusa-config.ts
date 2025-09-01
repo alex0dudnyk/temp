@@ -8,12 +8,30 @@ loadEnv(process.env.NODE_ENV!, process.cwd());
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    // Disable SSL when connecting inside local Docker network
+    databaseDriverOptions: {
+      ssl: false,
+      sslmode: "disable",
+    },
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
       authCors: process.env.AUTH_CORS!,
       jwtSecret: process.env.JWT_SECRET || "supersecret",
       cookieSecret: process.env.COOKIE_SECRET || "supersecret",
+    },
+  },
+    admin: {
+    vite: () => {
+      return {
+        server: {
+          // Напр.: MEDUSA_ALLOWED_HOSTS=".yourgoldik.com,dev-gc.slife.guru"
+          allowedHosts: (process.env.MEDUSA_ALLOWED_HOSTS || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+        },
+      }
     },
   },
   modules: {
