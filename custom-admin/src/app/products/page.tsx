@@ -54,6 +54,8 @@ export default function ProductsPage() {
     }
   };
 
+
+
   if (loading) {
     return (
       <Flex justify="center" align="center" minH="400px">
@@ -190,7 +192,7 @@ export default function ProductsPage() {
                       </Badge>
                     </Table.Cell>
 
-                    {/* Status */}
+                                        {/* Status */}
                     <Table.Cell textAlign="center">
                       <Badge
                         colorPalette={getStatusColor(product.status)}

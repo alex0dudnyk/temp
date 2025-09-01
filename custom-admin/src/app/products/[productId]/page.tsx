@@ -2,25 +2,36 @@
 
 import { medusa } from '@/lib/medusa-client';
 import {
-    Badge,
-    Box,
-    Button,
-    Container,
-    Flex,
-    Grid,
-    GridItem,
-    HStack,
-    Heading,
-    Image,
-    Spinner,
-    Table,
-    Text,
-    VStack
+  Badge,
+  Box,
+  Button,
+  Container,
+  Flex,
+  Grid,
+  GridItem,
+  HStack,
+  Heading,
+  Image,
+  Portal,
+  Select,
+  Spinner,
+  Table,
+  Text,
+  VStack,
+  createListCollection
 } from '@chakra-ui/react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { AdminProduct, AdminProductVariant } from '@medusajs/types';
+
+// Create status collection for the select
+const statusCollection = createListCollection({
+  items: [
+    { label: "Draft", value: "draft" },
+    { label: "Published", value: "published" }
+  ],
+});
 
 export default function ProductDetailPage() {
   const router = useRouter();
@@ -30,6 +41,8 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<AdminProduct | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updating, setUpdating] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState<string[]>([]);
 
   useEffect(() => {
     if (!productId) return;
@@ -52,6 +65,13 @@ export default function ProductDetailPage() {
 
     fetchProduct();
   }, [productId]);
+
+  // Sync selectedStatus with product status
+  useEffect(() => {
+    if (product?.status) {
+      setSelectedStatus([product.status]);
+    }
+  }, [product?.status]);
 
 
   const getVariantPrice = (variant: AdminProductVariant) => {
@@ -89,6 +109,40 @@ export default function ProductDetailPage() {
     if (variant.inventory_quantity === undefined || variant.inventory_quantity === null) return 'Unknown';
     if (variant.inventory_quantity === 0) return variant.allow_backorder ? 'Out of stock (backorder allowed)' : 'Out of stock';
     return variant.inventory_quantity.toString();
+  };
+
+  // Function to update product status
+  const updateProductStatus = async (newStatus: string) => {
+    if (!product || updating) return;
+
+    setUpdating(true);
+    try {
+      const response = await medusa.admin.product.update(product.id, {
+        status: newStatus as 'draft' | 'published' | 'proposed' | 'rejected'
+      });
+
+      // Update local state with the new product data
+      setProduct(response.product);
+      setSelectedStatus([newStatus]);
+
+      console.log(`Product status updated to ${newStatus}`);
+
+    } catch (err) {
+      console.error('Error updating product status:', err);
+      setError(err instanceof Error ? err.message : 'Failed to update product status');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  // Handle status change from select
+  const handleStatusChange = (details: { value: string[] }) => {
+    if (details.value.length > 0) {
+      const newStatus = details.value[0];
+      if (newStatus !== product?.status) {
+        updateProductStatus(newStatus);
+      }
+    }
   };
 
   if (loading) {
@@ -132,21 +186,47 @@ export default function ProductDetailPage() {
   return (
     <Container maxW="7xl" py={8}>
       <VStack gap={6} align="stretch">
-        {/* Header with back button */}
+        {/* Header with back button and status controls */}
         <HStack justify="space-between" align="center">
           <Button onClick={() => router.push('/products')} variant="outline">
             ← Back to Products
           </Button>
-          <Badge
-            colorPalette={getStatusColor(product.status)}
-            variant="solid"
-            textTransform="capitalize"
-            fontSize="sm"
-            px={3}
-            py={1}
-          >
-            {product.status}
-          </Badge>
+
+          <HStack gap={4}>
+            {/* Status Dropdown */}
+            <Box>
+              <Select.Root
+                collection={statusCollection}
+                value={selectedStatus}
+                onValueChange={handleStatusChange}
+                disabled={updating}
+                size="sm"
+                width="150px"
+              >
+                <Select.HiddenSelect />
+                <Select.Control>
+                  <Select.Trigger>
+                    <Select.ValueText placeholder="Select status" />
+                  </Select.Trigger>
+                  <Select.IndicatorGroup>
+                    <Select.Indicator />
+                  </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner>
+                    <Select.Content>
+                      {statusCollection.items.map((status) => (
+                        <Select.Item item={status} key={status.value}>
+                          {status.label}
+                          <Select.ItemIndicator />
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+            </Box>
+          </HStack>
         </HStack>
 
         {/* Product Overview */}
