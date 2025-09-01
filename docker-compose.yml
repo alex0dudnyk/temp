@@ -65,6 +65,24 @@ services:
     networks:
       - medusa_network
 
+  custom-admin:
+    image: node:20-alpine
+    container_name: medusa_custom_admin
+    restart: unless-stopped
+    depends_on:
+      - medusa
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./custom-admin/.env
+    volumes:
+      - ./custom-admin:/app
+      - /app/node_modules
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    networks:
+      - medusa_network
+
 volumes:
   postgres_data:
 
