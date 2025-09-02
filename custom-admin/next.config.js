@@ -1,12 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  basePath: process.env.NEXT_BASE_PATH || '/',
+  basePath: process.env.NEXT_BASE_PATH || '',
   images: {
     domains: [],
   },
-  trailingSlash: false,
   compress: true,
+  trailingSlash: true,
+  skipTrailingSlashRedirect: true,
 };
 
 module.exports = nextConfig;
