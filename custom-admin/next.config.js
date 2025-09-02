@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  basePath: process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || '/',
+  basePath: process.env.NEXT_BASE_PATH || '/',
   images: {
     domains: [],
   },
