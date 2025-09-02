@@ -2,15 +2,15 @@
 
 yarn install
 
-echo "Creating database..."
-yarn medusa db:create
-
-echo "Migrating database..."
-yarn medusa db:migrate
-
 echo "Checking if initial setup is needed..."
 if [ ! -f ".seeded" ]; then
   echo "Running initial database setup..."
+
+  echo "Creating database..."
+  yarn medusa db:create
+
+  echo "Migrating database..."
+  yarn medusa db:migrate
 
   echo "Seeding database..."
   yarn seed || echo "Seeding failed, continuing..."
