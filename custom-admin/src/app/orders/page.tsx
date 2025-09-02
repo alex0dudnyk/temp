@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 export default function OrdersPage() {
   const router = useRouter();
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [commissionPercentage, setCommissionPercentage] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,15 +18,25 @@ export default function OrdersPage() {
     async function fetchOrders() {
       try {
         const salesChannelId = await salesChannelStore.getCurrentUserSalesChannelId();
+        const commission = await salesChannelStore.getCurrentUserCommissionPercentage();
+
+        console.log('salesChannelId', salesChannelId);
+        console.log('commissionPercentage', commission);
+
+        // Block access if no sales channel assigned
+        if (!salesChannelId) {
+          setError('No sales channel assigned');
+          setLoading(false);
+          return;
+        }
+
+        setCommissionPercentage(commission);
 
         const queryParams: any = {
           fields: 'total,currency_code,display_id,*customer,*payment_collections,*fulfillments,*items,*summary',
-          limit: 50
+          limit: 50,
+          sales_channel_id: [salesChannelId]
         };
-
-        if (salesChannelId) {
-          queryParams.sales_channel_id = [salesChannelId];
-        }
 
         const response = await medusa.admin.order.list(queryParams);
 
@@ -61,6 +72,11 @@ export default function OrdersPage() {
 
   const formatAmount = (amount: number, currencyCode: string) => {
     return `${amount} ${currencyCode.toUpperCase()}`;
+  };
+
+  const calculateCommission = (orderTotal: number) => {
+    if (!commissionPercentage) return null;
+    return salesChannelStore.calculateCommission(orderTotal, commissionPercentage);
   };
 
   const getPaymentStatusColor = (status: string) => {
@@ -99,8 +115,15 @@ export default function OrdersPage() {
     return (
       <Flex justify="center" align="center" minH="400px">
         <VStack gap={4}>
-          <Text color="red.500" fontSize="lg">Error loading orders</Text>
-          <Text color="gray.600">{error}</Text>
+          <Text color="red.500" fontSize="xl" fontWeight="semibold">
+            {error === 'No sales channel assigned' ? 'Access Restricted' : 'Error loading orders'}
+          </Text>
+          <Text color="gray.600" textAlign="center">
+            {error === 'No sales channel assigned'
+              ? 'You need to be assigned to a sales channel to view orders. Please contact your administrator.'
+              : error
+            }
+          </Text>
         </VStack>
       </Flex>
     );
@@ -142,6 +165,9 @@ export default function OrdersPage() {
                 </Table.ColumnHeader>
                 <Table.ColumnHeader width="140px" textAlign="center">
                   Order Total
+                </Table.ColumnHeader>
+                <Table.ColumnHeader width="140px" textAlign="center">
+                  Commission
                 </Table.ColumnHeader>
               </Table.Row>
             </Table.Header>
@@ -208,6 +234,24 @@ export default function OrdersPage() {
                         {formatAmount(order.total, order.currency_code)}
                       </Text>
                     </VStack>
+                  </Table.Cell>
+
+                  {/* Commission */}
+                  <Table.Cell textAlign="center">
+                    {(() => {
+                      const commission = calculateCommission(order.total);
+                      return commission ? (
+                        <VStack gap={0}>
+                          <Text fontWeight="bold" fontSize="lg" color="green.600">
+                            {commission.toFixed(2)}
+                          </Text>
+                        </VStack>
+                      ) : (
+                        <Text fontSize="sm" color="gray.400">
+                          No commission
+                        </Text>
+                      );
+                    })()}
                   </Table.Cell>
                 </Table.Row>
               ))}

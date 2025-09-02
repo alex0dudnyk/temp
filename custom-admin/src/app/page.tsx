@@ -56,15 +56,6 @@ export default function Home() {
             <VStack gap={4} align="stretch">
               <Box>
                 <Text fontWeight="semibold" fontSize="sm" color="gray.600">
-                  User ID:
-                </Text>
-                <Text fontFamily="mono" fontSize="sm">
-                  {currentUser.id}
-                </Text>
-              </Box>
-
-              <Box>
-                <Text fontWeight="semibold" fontSize="sm" color="gray.600">
                   Email:
                 </Text>
                 <Text fontSize="sm">

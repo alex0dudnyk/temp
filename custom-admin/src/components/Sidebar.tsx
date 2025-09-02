@@ -1,7 +1,7 @@
 'use client';
 
 import { useSalesChannel } from '@/hooks/use-sales-channel';
-import { Badge, Box, HStack, Text, VStack } from '@chakra-ui/react';
+import { Box, HStack, Text, VStack } from '@chakra-ui/react';
 import { usePathname, useRouter } from 'next/navigation';
 
 interface SidebarItem {
@@ -56,17 +56,6 @@ export default function Sidebar() {
           <Text fontSize="xl" fontWeight="bold" color="gray.700" textAlign="center">
             Admin Panel
           </Text>
-          {/* Sales Channel Info */}
-          {salesChannelId && (
-            <Box mt={3} p={2} bg="blue.50" borderRadius="md">
-              <Text fontSize="xs" color="gray.600" textAlign="center" mb={1}>
-                Sales Channel:
-              </Text>
-              <Badge colorPalette="blue" variant="solid" size="sm">
-                {salesChannelId}
-              </Badge>
-            </Box>
-          )}
           {currentUser && (
             <Box mt={2} p={2} bg="gray.100" borderRadius="md">
               <Text fontSize="xs" color="gray.600" textAlign="center" mb={1}>

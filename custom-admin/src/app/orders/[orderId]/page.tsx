@@ -1,20 +1,21 @@
 'use client';
 
 import { medusa } from '@/lib/medusa-client';
+import { salesChannelStore } from '@/lib/sales-channel-store';
 import {
-    Badge,
-    Box,
-    Button,
-    Container,
-    Flex,
-    Grid,
-    GridItem,
-    HStack,
-    Heading,
-    Spinner,
-    Table,
-    Text,
-    VStack
+  Badge,
+  Box,
+  Button,
+  Container,
+  Flex,
+  Grid,
+  GridItem,
+  HStack,
+  Heading,
+  Spinner,
+  Table,
+  Text,
+  VStack
 } from '@chakra-ui/react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -27,6 +28,7 @@ export default function OrderDetailPage() {
   const orderId = params?.orderId as string;
 
   const [order, setOrder] = useState<AdminOrder | null>(null);
+  const [commissionPercentage, setCommissionPercentage] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,6 +37,10 @@ export default function OrderDetailPage() {
 
     async function fetchOrder() {
       try {
+        // Get commission percentage
+        const commission = await salesChannelStore.getCurrentUserCommissionPercentage();
+        setCommissionPercentage(commission);
+
         const response = await medusa.admin.order.retrieve(orderId, {
           fields: 'total,currency_code,display_id,discount_total,tax_total,discount_tax_total,subtotal,shipping_total,*customer,*payment_collections,*payment_collections.payments,*fulfillments,*items,*items.variant,*items.product,*summary,*shipping_address,*billing_address'
         });
@@ -372,6 +378,15 @@ export default function OrderDetailPage() {
                   {formatAmount(order.total, order.currency_code)}
                 </Text>
               </HStack>
+
+              {commissionPercentage && (
+                <HStack justify="space-between" mt={2} pt={2} borderTopWidth={1}>
+                  <Text fontSize="md" fontWeight="semibold" color="green.600">Commission:</Text>
+                  <Text fontSize="md" fontWeight="semibold" color="green.600">
+                    {salesChannelStore.calculateCommission(order.total, commissionPercentage).toFixed(2)} {order.currency_code.toUpperCase()}
+                  </Text>
+                </HStack>
+              )}
             </Box>
           </VStack>
         </Box>

@@ -17,14 +17,20 @@ export default function ProductsPage() {
       try {
         const salesChannelId = await salesChannelStore.getCurrentUserSalesChannelId();
 
+        console.log('salesChannelId', salesChannelId);
+
+        // Block access if no sales channel assigned
+        if (!salesChannelId) {
+          setError('No sales channel assigned');
+          setLoading(false);
+          return;
+        }
+
         const queryParams: any = {
           fields: '*variants,*variants.prices,*images',
-          limit: 50
+          limit: 50,
+          sales_channel_id: [salesChannelId]
         };
-
-        if (salesChannelId) {
-          queryParams.sales_channel_id = [salesChannelId];
-        }
 
         const response = await medusa.admin.product.list(queryParams);
 
@@ -80,8 +86,15 @@ export default function ProductsPage() {
     return (
       <Flex justify="center" align="center" minH="400px">
         <VStack gap={4}>
-          <Text color="red.500" fontSize="lg">Error loading products</Text>
-          <Text color="gray.600">{error}</Text>
+          <Text color="red.500" fontSize="xl" fontWeight="semibold">
+            {error === 'No sales channel assigned' ? 'Access Restricted' : 'Error loading products'}
+          </Text>
+          <Text color="gray.600" textAlign="center">
+            {error === 'No sales channel assigned'
+              ? 'You need to be assigned to a sales channel to view products. Please contact your administrator.'
+              : error
+            }
+          </Text>
         </VStack>
       </Flex>
     );

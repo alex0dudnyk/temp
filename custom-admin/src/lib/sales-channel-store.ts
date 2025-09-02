@@ -4,8 +4,13 @@ import { AdminUserResponse } from '@medusajs/types';
 import userSalesChannelMappingData from '../../data/user-sales-channel-mapping.json';
 import { medusa } from './medusa-client';
 
+export interface UserSalesChannelData {
+  sales_channel_id: string;
+  commission_percentage: number;
+}
+
 export interface UserSalesChannelMapping {
-  [userEmail: string]: string; // sales_channel_id
+  [userEmail: string]: UserSalesChannelData;
 }
 
 const DEFAULT_USER_SALES_CHANNEL_MAPPING: UserSalesChannelMapping = userSalesChannelMappingData;
@@ -37,8 +42,8 @@ class SalesChannelStore {
         return null;
       }
 
-      const salesChannelId = this.userSalesChannelMapping[this.currentUser.email];
-      this.currentSalesChannelId = salesChannelId || null;
+      const salesChannelData = this.userSalesChannelMapping[this.currentUser.email];
+      this.currentSalesChannelId = salesChannelData?.sales_channel_id || null;
 
       return this.currentSalesChannelId;
     } catch (error) {
@@ -55,8 +60,8 @@ class SalesChannelStore {
     return { ...this.userSalesChannelMapping };
   }
 
-  addUserSalesChannelMapping(userEmail: string, salesChannelId: string) {
-    this.userSalesChannelMapping[userEmail] = salesChannelId;
+  addUserSalesChannelMapping(userEmail: string, salesChannelData: UserSalesChannelData) {
+    this.userSalesChannelMapping[userEmail] = salesChannelData;
   }
 
   removeUserSalesChannelMapping(userEmail: string) {
@@ -70,6 +75,31 @@ class SalesChannelStore {
   clearCache() {
     this.currentUser = null;
     this.currentSalesChannelId = null;
+  }
+
+  async getCurrentUserCommissionPercentage(): Promise<number | null> {
+    try {
+      if (!this.currentUser) {
+        await this.getCurrentUser();
+      }
+
+      if (!this.currentUser?.email) {
+        console.warn('Current user has no email');
+        return null;
+      }
+
+      const salesChannelData = this.userSalesChannelMapping[this.currentUser.email];
+      return salesChannelData?.commission_percentage || null;
+    } catch (error) {
+      console.error('Error getting commission percentage:', error);
+      return null;
+    }
+  }
+
+  // Calculate commission amount from order total
+  calculateCommission(orderTotal: number, commissionPercentage: number): number {
+    const commission = (orderTotal * commissionPercentage) / 100;
+    return Math.round(commission * 100) / 100; // Round to 2 decimal places
   }
 
   async hasAccessToSalesChannel(salesChannelId: string): Promise<boolean> {
