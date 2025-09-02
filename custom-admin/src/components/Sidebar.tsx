@@ -1,6 +1,7 @@
 'use client';
 
-import { Box, HStack, Text, VStack } from '@chakra-ui/react';
+import { useSalesChannel } from '@/hooks/use-sales-channel';
+import { Badge, Box, HStack, Text, VStack } from '@chakra-ui/react';
 import { usePathname, useRouter } from 'next/navigation';
 
 interface SidebarItem {
@@ -10,6 +11,11 @@ interface SidebarItem {
 }
 
 const sidebarItems: SidebarItem[] = [
+  {
+    label: 'Dashboard',
+    path: '/',
+    icon: '🏠'
+  },
   {
     label: 'Products',
     path: '/products',
@@ -25,6 +31,7 @@ const sidebarItems: SidebarItem[] = [
 export default function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
+  const { currentUser, salesChannelId } = useSalesChannel();
 
   // Check if current path matches or starts with item path
   const isActive = (itemPath: string) => {
@@ -49,6 +56,27 @@ export default function Sidebar() {
           <Text fontSize="xl" fontWeight="bold" color="gray.700" textAlign="center">
             Admin Panel
           </Text>
+          {/* Sales Channel Info */}
+          {salesChannelId && (
+            <Box mt={3} p={2} bg="blue.50" borderRadius="md">
+              <Text fontSize="xs" color="gray.600" textAlign="center" mb={1}>
+                Sales Channel:
+              </Text>
+              <Badge colorPalette="blue" variant="solid" size="sm">
+                {salesChannelId}
+              </Badge>
+            </Box>
+          )}
+          {currentUser && (
+            <Box mt={2} p={2} bg="gray.100" borderRadius="md">
+              <Text fontSize="xs" color="gray.600" textAlign="center" mb={1}>
+                User:
+              </Text>
+              <Text fontSize="xs" fontFamily="mono" textAlign="center">
+                {currentUser.email}
+              </Text>
+            </Box>
+          )}
         </Box>
 
         {/* Navigation Items */}

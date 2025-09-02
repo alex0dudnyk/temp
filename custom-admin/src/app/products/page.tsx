@@ -1,6 +1,7 @@
 'use client';
 
 import { medusa } from '@/lib/medusa-client';
+import { salesChannelStore } from '@/lib/sales-channel-store';
 import { Badge, Box, Container, Flex, Heading, Image, Spinner, Table, Text, VStack } from '@chakra-ui/react';
 import { AdminProduct } from '@medusajs/types';
 import { useRouter } from 'next/navigation';
@@ -14,10 +15,18 @@ export default function ProductsPage() {
   useEffect(() => {
     async function fetchProducts() {
       try {
-        const response = await medusa.admin.product.list({
+        const salesChannelId = await salesChannelStore.getCurrentUserSalesChannelId();
+
+        const queryParams: any = {
           fields: '*variants,*variants.prices,*images',
           limit: 50
-        });
+        };
+
+        if (salesChannelId) {
+          queryParams.sales_channel_id = [salesChannelId];
+        }
+
+        const response = await medusa.admin.product.list(queryParams);
 
         setProducts(response.products as AdminProduct[]);
       } catch (err) {

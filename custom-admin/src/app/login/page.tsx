@@ -15,7 +15,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await medusa.auth.login("user", "emailpass", { email, password });
-      router.push('/products');
+      router.push('/');
     } catch (e) {
       window.alert('Login failed');
     } finally {

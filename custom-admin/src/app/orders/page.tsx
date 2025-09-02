@@ -1,6 +1,7 @@
 'use client';
 
 import { medusa } from '@/lib/medusa-client';
+import { salesChannelStore } from '@/lib/sales-channel-store';
 import { Badge, Box, Container, Flex, Heading, Spinner, Table, Text, VStack } from '@chakra-ui/react';
 import { AdminOrder } from '@medusajs/types';
 import { useRouter } from 'next/navigation';
@@ -15,13 +16,20 @@ export default function OrdersPage() {
   useEffect(() => {
     async function fetchOrders() {
       try {
-        const response = await medusa.admin.order.list({
+        const salesChannelId = await salesChannelStore.getCurrentUserSalesChannelId();
+
+        const queryParams: any = {
           fields: 'total,currency_code,display_id,*customer,*payment_collections,*fulfillments,*items,*summary',
           limit: 50
-        });
+        };
+
+        if (salesChannelId) {
+          queryParams.sales_channel_id = [salesChannelId];
+        }
+
+        const response = await medusa.admin.order.list(queryParams);
 
         setOrders(response.orders);
-        console.log(response.orders);
       } catch (err) {
         console.error('Error fetching orders:', err);
         setError(err instanceof Error ? err.message : 'Failed to fetch orders');
@@ -33,7 +41,6 @@ export default function OrdersPage() {
     fetchOrders();
   }, []);
 
-  // Helper function to format date
   const formatDate = (dateString: string | Date) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('uk-UA', {
@@ -45,7 +52,6 @@ export default function OrdersPage() {
     });
   };
 
-  // Helper function to get customer name
   const getCustomerName = (order: AdminOrder) => {
     if (!order.customer) return 'Guest';
     const firstName = order.customer.first_name || '';
@@ -53,12 +59,10 @@ export default function OrdersPage() {
     return `${firstName} ${lastName}`.trim() || order.customer.email || 'Guest';
   };
 
-  // Helper function to format total amount
   const formatAmount = (amount: number, currencyCode: string) => {
     return `${amount} ${currencyCode.toUpperCase()}`;
   };
 
-  // Helper function to get payment status color
   const getPaymentStatusColor = (status: string) => {
     switch (status) {
       case 'captured': return 'green';
@@ -69,7 +73,6 @@ export default function OrdersPage() {
     }
   };
 
-  // Helper function to get fulfillment status color
   const getFulfillmentStatusColor = (status: string) => {
     switch (status) {
       case 'shipped': return 'green';
