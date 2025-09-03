@@ -51,16 +51,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    environment:
-      NODE_ENV: development
-      DATABASE_URL: postgres://medusa_user:medusa_password@postgres:5432/medusa_db
-      REDIS_URL: redis://redis:6379
-      JWT_SECRET: your-jwt-secret-change-in-production
-      COOKIE_SECRET: your-cookie-secret-change-in-production
-      MEDUSA_ADMIN_ONBOARDING_TYPE: default
-      STORE_CORS: http://localhost:8000,http://localhost:3000
-      ADMIN_CORS: http://localhost:7001,http://localhost:9000
-      AUTH_CORS: http://localhost:8000,http://localhost:3000,http://localhost:7001,http://localhost:9000
+    env_file:
+      - ./backend/.env
     ports:
       - "9000:9000"
       - "7001:7001"
@@ -87,11 +79,8 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-    environment:
-      NODE_ENV: development
-      NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://backend:9000
-      NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: pk_16d7873355945a567068ff85784a1694c8bb564687df29f26cee5354b77bf530
-      REVALIDATE_SECRET: your-revalidate-secret
+    env_file:
+      - ./storefront/.env
     ports:
       - "8000:8000"
       - "9231:9231"  # Next.js debugging port
@@ -101,7 +90,25 @@ services:
       - /app/.next
     networks:
       - medusa-network
-    command: yarn dev
+
+  custom-admin:
+    image: node:20-alpine
+    container_name: medusa_custom_admin
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./custom-admin/.env
+    volumes:
+      - ./custom-admin:/app
+      - /app/node_modules
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    networks:
+      - medusa-network
 
 volumes:
   postgres_data:

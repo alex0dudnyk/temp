@@ -32,7 +32,7 @@ COPY .yarnrc.yml ./
 COPY yarn.loc[k] ./
 
 # Install dependencies
-RUN yarn install --network-timeout 100000
+RUN yarn install --network-timeout 20000
 
 # Development layer
 FROM dependencies as development

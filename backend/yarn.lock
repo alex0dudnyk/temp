@@ -2208,13 +2208,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@medusajs/admin-sdk@npm:2.8.4":
-  version: 2.8.4
-  resolution: "@medusajs/admin-sdk@npm:2.8.4"
+"@medusajs/admin-sdk@npm:2.10.1":
+  version: 2.10.1
+  resolution: "@medusajs/admin-sdk@npm:2.10.1"
   dependencies:
-    "@medusajs/admin-shared": "npm:2.8.4"
-    zod: "npm:3.22.4"
-  checksum: 10c0/6ad3573ab1aa8dedefe6246c7b2f78866a90ea065131db10b18d57538cb29c684afea7907a5f4fc1b738d039685b2ba9ac631a202096fc229dc9f2dda4bf2dac
+    "@medusajs/admin-shared": "npm:2.10.1"
+    zod: "npm:3.25.76"
+  checksum: 10c0/d421796faca539d2d9247228bd033addddd7807d8023867b57f7ff0a0adf47d859669efc99f5e3d773d77154a206d9a53a65e1d8a816695f54be665ed76437e5
+  languageName: node
+  linkType: hard
+
+"@medusajs/admin-shared@npm:2.10.1":
+  version: 2.10.1
+  resolution: "@medusajs/admin-shared@npm:2.10.1"
+  checksum: 10c0/067267b06ebd5cf78853fc149ff89fd88aa967eb183ff10dd50e00d6b7b87fefacef8d537e6ffe23d8222d05264a82ba5fec08fdfec00a57fdf09d48ca1c3884
   languageName: node
   linkType: hard
 
@@ -12174,7 +12181,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "medusa-b2b-starter@workspace:."
   dependencies:
-    "@medusajs/admin-sdk": "npm:2.8.4"
+    "@medusajs/admin-sdk": "npm:2.10.1"
     "@medusajs/cli": "npm:2.8.4"
     "@medusajs/framework": "npm:2.8.4"
     "@medusajs/js-sdk": "npm:2.8.4"

@@ -1,13 +1,18 @@
-import { QUOTE_MODULE } from "./src/modules/quote";
+import { Modules, defineConfig, loadEnv } from "@medusajs/framework/utils";
 import { APPROVAL_MODULE } from "./src/modules/approval";
 import { COMPANY_MODULE } from "./src/modules/company";
-import { loadEnv, defineConfig, Modules } from "@medusajs/framework/utils";
+import { QUOTE_MODULE } from "./src/modules/quote";
 
 loadEnv(process.env.NODE_ENV!, process.cwd());
 
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    // Disable SSL when connecting inside local Docker network
+    databaseDriverOptions: {
+      ssl: false,
+      sslmode: "disable",
+    },
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
@@ -15,14 +20,16 @@ module.exports = defineConfig({
       jwtSecret: process.env.JWT_SECRET || "supersecret",
       cookieSecret: process.env.COOKIE_SECRET || "supersecret",
     },
-    databaseDriverOptions: {
-      ssl: false,
-      sslmode: "disable",
-    },
   },
   admin: {
     disable: false,
     vite: () => ({
+      server: {
+        allowedHosts: (process.env.MEDUSA_ALLOWED_HOSTS || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      },
       resolve: {
         alias: {
           "@": require("path").resolve(__dirname, "./src/admin"),
