@@ -13,10 +13,10 @@ if [ ! -f ".seeded" ]; then
   yarn medusa db:migrate
 
   echo "Seeding database..."
-  yarn seed || echo "Seeding failed, continuing..."
+  yarn seed
 
   echo "Creating admin user..."
-  yarn medusa user -e admin@test.com -p supersecret -i admin || echo "Admin user creation failed, continuing..."
+  yarn medusa user -e admin@test.com -p supersecret -i admin
 
   # Create flag file to indicate seeding is complete
   touch .seeded
