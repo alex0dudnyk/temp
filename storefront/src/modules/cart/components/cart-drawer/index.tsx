@@ -123,9 +123,9 @@ const CartDrawer = ({
         {...(props as any)}
       >
         <Drawer.Trigger asChild>
-          <button className="transition-fg relative inline-flex w-fit items-center justify-center overflow-hidden outline-none txt-compact-small-plus gap-x-1.5 px-3 py-1.5 rounded-full hover:bg-neutral-100">
-            <ShoppingBag />
-            <span className="text-sm font-normal hidden small:inline-block">
+          <button className="flex gap-2 items-center text-white hover:text-green-300 transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-green-700/20">
+            <ShoppingBag className="w-5 h-5" />
+            <span className="text-sm font-normal">
               {cart && items && items.length > 0
                 ? convertToLocale({
                     amount: subtotal,
@@ -133,7 +133,7 @@ const CartDrawer = ({
                   })
                 : "Cart"}
             </span>
-            <div className="bg-blue-500 text-white text-xs px-1.5 py-px rounded-full">
+            <div className="bg-green-500 text-white text-xs px-1.5 py-px rounded-full">
               {totalItems}
             </div>
           </button>
