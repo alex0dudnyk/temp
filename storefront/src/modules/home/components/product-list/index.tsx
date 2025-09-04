@@ -35,20 +35,20 @@ export default async function ProductList({
     if (!products?.length) return null
 
     return (
-      <div className="py-16 bg-gray-50 border-t border-gray-100">
+      <div className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl mb-3">
+            <h2 className="text-3xl font-bold text-white sm:text-4xl mb-3">
               Our Products
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg text-gray-300 max-w-2xl mx-auto">
               Discover our carefully curated selection of premium products
             </p>
           </div>
           <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
             {products.map((product: HttpTypes.StoreProduct) => (
               <li key={product.id} className="group">
-                <div className="h-full flex flex-col bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden border border-gray-100">
+                <div className="h-full flex flex-col bg-gray-600/30 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden border border-gray-500">
                   <ProductPreview product={product} region={region} />
                 </div>
               </li>

@@ -52,8 +52,8 @@ const ItemsTemplate = ({
       {showTotal && (
         <Container>
           <div className="flex items-start justify-between h-full self-stretch">
-            <Text>Total: {totalQuantity} items</Text>
-            <Text>
+            <Text className="text-white">Total: {totalQuantity} items</Text>
+            <Text className="text-white">
               {convertToLocale({
                 amount: cart?.item_total,
                 currency_code: cart?.currency_code,

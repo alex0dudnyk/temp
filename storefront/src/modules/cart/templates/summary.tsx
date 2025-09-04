@@ -43,9 +43,9 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
       <PromotionCode cart={cart} />
       <Divider className="my-6" />
       {spendLimitExceeded && (
-        <div className="flex items-center gap-x-2 bg-neutral-100 p-3 rounded-md shadow-borders-base">
+        <div className="flex items-center gap-x-2 bg-gray-600/30 p-3 rounded-md shadow-borders-base">
           <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
-          <p className="text-neutral-950 text-xs">
+          <p className="text-white text-xs">
             This order exceeds your spending limit.
             <br />
             Please contact your manager for approval.

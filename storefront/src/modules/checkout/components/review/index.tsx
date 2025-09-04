@@ -23,11 +23,11 @@ const Review = ({
   return (
     <div className="flex flex-col gap-y-2">
       <div className="flex items-start gap-x-1 w-full">
-        <Text className="txt-xsmall text-neutral-500 mb-1">
+        <Text className="txt-xsmall text-gray-400 mb-1">
           By Completing this order, I agree to Gaming coins
           <LocalizedClientLink
             href="/terms-of-sale"
-            className="hover:text-neutral-800"
+            className="hover:text-blue-300"
             target="_blank"
           >
             Terms of Sale ↗
@@ -35,7 +35,7 @@ const Review = ({
           and{" "}
           <LocalizedClientLink
             href="/privacy-policy"
-            className="hover:text-neutral-800"
+            className="hover:text-blue-300"
             target="_blank"
           >
             Privacy Policy ↗
@@ -44,9 +44,9 @@ const Review = ({
       </div>
       {spendLimitExceeded ? (
         <>
-          <div className="flex items-center gap-x-2 bg-neutral-100 p-3 rounded-md shadow-borders-base">
+          <div className="flex items-center gap-x-2 bg-gray-600/30 p-3 rounded-md shadow-borders-base">
             <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
-            <p className="text-neutral-950 text-xs">
+            <p className="text-white text-xs">
               This order exceeds your spending limit.
               <br />
               Please contact your manager for approval.

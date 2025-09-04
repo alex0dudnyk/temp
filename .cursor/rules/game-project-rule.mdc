@@ -1,0 +1,5 @@
+---
+description: Do not change structure of existing code. Create new elements when it necessary rewrite carefully existing one elements
+globs:
+alwaysApply: true
+---

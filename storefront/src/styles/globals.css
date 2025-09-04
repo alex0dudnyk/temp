@@ -2,6 +2,18 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+/* Global background gradient */
+html, body {
+  background: linear-gradient(0deg, #07162D 0%, #0C254B 100%);
+  min-height: 100vh;
+  color: white;
+}
+
+/* Override any white backgrounds */
+body {
+  background-attachment: fixed;
+}
+
 @layer utilities {
   /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
@@ -108,5 +120,40 @@
 
   .text-3xl-semi {
     @apply text-[32px] leading-[44px] font-semibold;
+  }
+
+  /* Custom slider styles */
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .slider::-moz-range-thumb {
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Override any remaining white backgrounds */
+  .bg-white {
+    background: transparent !important;
+  }
+
+  .bg-neutral-100 {
+    background: rgba(75, 85, 99, 0.3) !important;
+  }
+
+  .bg-gray-50 {
+    background: rgba(75, 85, 99, 0.2) !important;
   }
 }

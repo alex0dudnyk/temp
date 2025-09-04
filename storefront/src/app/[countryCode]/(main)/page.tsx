@@ -1,10 +1,7 @@
 import { listRegions } from "@/lib/data/regions"
-import FeaturedProducts from "@/modules/home/components/featured-products"
-import ProductList from "@/modules/home/components/product-list"
-import SkeletonFeaturedProducts from "@/modules/skeletons/templates/skeleton-featured-products"
+import GamingHomepage from "@/modules/home/components/gaming-homepage"
 import { Metadata } from "next"
 import { Suspense } from "react"
-// import Hero from "@/modules/home/components/hero";
 
 export const dynamicParams = true
 
@@ -46,14 +43,12 @@ export default async function Home(props: {
   const { countryCode } = params
 
   return (
-    <div className="flex flex-col">
-      {/*<Hero />*/}
-      <Suspense>
-        <ProductList countryCode={countryCode} />
-      </Suspense>
-      <Suspense fallback={<SkeletonFeaturedProducts />}>
-        <FeaturedProducts countryCode={countryCode} />
-      </Suspense>
-    </div>
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <div className="text-white text-xl">Loading...</div>
+      </div>
+    }>
+      <GamingHomepage countryCode={countryCode} />
+    </Suspense>
   )
 }
