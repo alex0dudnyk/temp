@@ -123,7 +123,7 @@ const CartDrawer = ({
         {...(props as any)}
       >
         <Drawer.Trigger asChild>
-          <button className="transition-fg relative inline-flex w-fit items-center justify-center overflow-hidden outline-none txt-compact-small-plus gap-x-1.5 px-3 py-1.5 rounded-full hover:bg-neutral-100">
+          <button className="transition-fg relative inline-flex w-fit items-center justify-center overflow-hidden outline-none txt-compact-small-plus gap-x-1.5 px-3 py-1.5 rounded-full hover:bg-gray-600/50">
             <ShoppingBag />
             <span className="text-sm font-normal hidden small:inline-block">
               {cart && items && items.length > 0
@@ -139,11 +139,11 @@ const CartDrawer = ({
           </button>
         </Drawer.Trigger>
         <Drawer.Content
-          className="z-50 rounded-none m-0 p-0 inset-y-0 sm:right-0"
+          className="z-50 rounded-none m-0 p-0 inset-y-0 sm:right-0 bg-gray-600/30"
           onMouseEnter={cancelTimer}
         >
           <Drawer.Header className="flex self-center">
-            <Drawer.Title>
+            <Drawer.Title className="text-white">
               {totalItems > 0
                 ? `You have ${totalItems} items in your cart`
                 : "Your cart is empty"}
@@ -176,8 +176,8 @@ const CartDrawer = ({
                     />
                   )}
                   <div className="flex justify-between">
-                    <Text>Subtotal</Text>
-                    <Text>
+                    <Text className="text-white">Subtotal</Text>
+                    <Text className="text-white">
                       {convertToLocale({
                         amount: subtotal,
                         currency_code: cart?.currency_code,
@@ -209,9 +209,9 @@ const CartDrawer = ({
                       </Button>
                     </LocalizedClientLink>
                     {spendLimitExceeded && (
-                      <div className="flex items-center gap-x-2 bg-neutral-100 p-3 rounded-md shadow-borders-base">
+                      <div className="flex items-center gap-x-2 bg-gray-600/30 p-3 rounded-md shadow-borders-base">
                         <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
-                        <p className="text-neutral-950 text-xs">
+                        <p className="text-white text-xs">
                           This order exceeds your spending limit. Please contact
                           your manager for approval.
                         </p>

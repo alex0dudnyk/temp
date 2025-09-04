@@ -2,7 +2,7 @@ import { sdk } from "@/lib/config"
 import { getAuthHeaders } from "@/lib/data/cookies"
 import { getProductByHandle } from "@/lib/data/products"
 import { getRegion, listRegions } from "@/lib/data/regions"
-import ProductTemplate from "@/modules/products/templates"
+import GamingProductTemplate from "@/modules/products/templates/gaming-product-template"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -86,7 +86,7 @@ export default async function ProductPage(props: Props) {
   }
 
   return (
-    <ProductTemplate
+    <GamingProductTemplate
       product={pricedProduct}
       region={region}
       countryCode={params.countryCode}
