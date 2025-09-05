@@ -10,7 +10,7 @@ import { ApprovalStatusType } from "@/types/approval/module"
 import { Container, Text, toast } from "@medusajs/ui"
 import { OnApproveActions, OnApproveData } from "@paypal/paypal-js"
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js"
-import { useElements, useStripe } from "@stripe/react-stripe-js"
+import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js"
 import React, { useState } from "react"
 
 type PaymentButtonProps = {
@@ -186,7 +186,7 @@ const StripePaymentButton = ({
 
   const stripe = useStripe()
   const elements = useElements()
-  const card = elements?.getElement("card")
+  const card = elements?.getElement(CardElement)
 
   const session = cart.payment_collection?.payment_sessions?.find(
     (s) => s.status === "pending"
@@ -233,20 +233,23 @@ const StripePaymentButton = ({
             (pi && pi.status === "succeeded")
           ) {
             onPaymentCompleted()
+            return
           }
 
           setErrorMessage(error.message || null)
+          setSubmitting(false)
           return
         }
 
         if (
-          (paymentIntent && paymentIntent.status === "requires_capture") ||
-          paymentIntent.status === "succeeded"
+          paymentIntent &&
+          (paymentIntent.status === "requires_capture" ||
+            paymentIntent.status === "succeeded")
         ) {
           return onPaymentCompleted()
         }
 
-        return
+        setSubmitting(false)
       })
   }
 

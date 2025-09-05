@@ -217,6 +217,7 @@ const Payment = ({
               isLoading={isLoading}
               disabled={
                 (selectedPaymentMethod === "pp_stripe_stripe" &&
+                  activeSession &&
                   !cardComplete) ||
                 (!selectedPaymentMethod && !paidByGiftcard)
               }
