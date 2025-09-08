@@ -1,6 +1,6 @@
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import User from "@/modules/common/icons/user"
 import { B2BCustomer } from "@/types/global"
+import ActiveNavLink from "@/modules/layout/components/active-nav-link"
 
 export default async function AccountButton({
   customer,
@@ -8,13 +8,13 @@ export default async function AccountButton({
   customer: B2BCustomer | null
 }) {
   return (
-    <LocalizedClientLink className="hover:text-ui-fg-base" href="/account">
-      <button className="flex gap-1.5 items-center rounded-2xl bg-none shadow-none border-none hover:bg-gray-600/50 px-2 py-1">
+    <ActiveNavLink href="/account" className="account-button">
+      <button className="account-button">
         <User />
-        <span className="hidden small:inline-block">
-          {customer ? customer.first_name : "Log in"}
+        <span>
+          {customer ? customer.first_name : "Log In"}
         </span>
       </button>
-    </LocalizedClientLink>
+    </ActiveNavLink>
   )
 }

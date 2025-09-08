@@ -6,9 +6,11 @@
 :root {
   --fifa-bg: #E4F5F0;
   --fifa-text: #05295E;
+  --fifa-accent: #00D05D;
   --wow-bg-start: #07162D;
   --wow-bg-end: #0C254B;
   --wow-text: #FFFFFF;
+  --wow-accent: #FFA600;
 }
 
 /* Global background and text colors */
@@ -246,5 +248,191 @@ body {
   .wow-theme select option {
     background: var(--wow-bg-start) !important;
     color: var(--wow-text) !important;
+  }
+
+  /* Header styles */
+  .header-container {
+    background: white;
+    border-radius: 12px;
+    border: 2px solid var(--fifa-accent);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    color: var(--fifa-text);
+  }
+
+  .wow-theme .header-container {
+    background: rgba(7, 22, 45, 0.9);
+    border-color: var(--wow-accent);
+    color: var(--wow-text);
+  }
+
+  .nav-link {
+    position: relative;
+    padding: 8px 16px;
+    transition: all 0.2s ease;
+  }
+
+  .header-container .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--fifa-accent);
+    z-index: 1;
+  }
+
+  .wow-theme .header-container .nav-link.active::after {
+    background: var(--wow-accent);
+  }
+
+
+  .social-icon {
+    width: 24px;
+    height: 24px;
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+  }
+
+  .social-icon:hover {
+    opacity: 1;
+  }
+
+  /* Header button styles */
+  .header-container button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .header-container .nav-link {
+    text-decoration: none;
+    color: inherit;
+    font-weight: 500;
+    position: relative;
+  }
+
+  .header-container .nav-link:hover {
+    opacity: 0.8;
+  }
+
+  /* Account and Cart button styles */
+  .header-container [data-testid="account-button"],
+  .header-container [data-testid="cart-button"] {
+    color: inherit;
+  }
+
+  /* Custom Account Button Styles */
+  .header-container .account-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: inherit;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+  }
+
+  .header-container .account-button:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .wow-theme .header-container .account-button:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Active state for Account button */
+  .header-container .nav-link.active .account-button {
+    position: relative;
+  }
+
+  .header-container .nav-link.active .account-button::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--fifa-accent);
+  }
+
+  .wow-theme .header-container .nav-link.active .account-button::after {
+    background: var(--wow-accent);
+  }
+
+  /* Custom Cart Button Styles */
+  .header-container .cart-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: inherit;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .header-container .cart-button:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .wow-theme .header-container .cart-button:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Active state for Cart button */
+  .header-container .nav-link.active .cart-button {
+    position: relative;
+  }
+
+  .header-container .nav-link.active .cart-button::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--fifa-accent);
+  }
+
+  .wow-theme .header-container .nav-link.active .cart-button::after {
+    background: var(--wow-accent);
+  }
+
+  .header-container .cart-badge {
+    background: var(--fifa-accent);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wow-theme .header-container .cart-badge {
+    background: var(--wow-accent);
+  }
+
+  /* Icon styles for header */
+  .header-container .account-button svg,
+  .header-container .cart-button svg {
+    width: 20px;
+    height: 20px;
+    color: inherit;
   }
 }

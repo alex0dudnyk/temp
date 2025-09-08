@@ -11,6 +11,7 @@ import Button from "@/modules/common/components/button"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import ShoppingBag from "@/modules/common/icons/shopping-bag"
 import FreeShippingPriceNudge from "@/modules/shipping/components/free-shipping-price-nudge"
+import ActiveNavLink from "@/modules/layout/components/active-nav-link"
 import { B2BCustomer } from "@/types"
 import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
 import { ExclamationCircle, LockClosedSolidMini } from "@medusajs/icons"
@@ -123,20 +124,22 @@ const CartDrawer = ({
         {...(props as any)}
       >
         <Drawer.Trigger asChild>
-          <button className="transition-fg relative inline-flex w-fit items-center justify-center overflow-hidden outline-none txt-compact-small-plus gap-x-1.5 px-3 py-1.5 rounded-full hover:bg-gray-600/50">
-            <ShoppingBag />
-            <span className="text-sm font-normal hidden small:inline-block">
-              {cart && items && items.length > 0
-                ? convertToLocale({
-                    amount: subtotal,
-                    currency_code: cart.currency_code,
-                  })
-                : "Cart"}
-            </span>
-            <div className="bg-blue-500 text-white text-xs px-1.5 py-px rounded-full">
-              {totalItems}
-            </div>
-          </button>
+          <ActiveNavLink href="/cart" className="cart-button">
+            <button className="cart-button">
+              <ShoppingBag />
+              <span>
+                {cart && items && items.length > 0
+                  ? convertToLocale({
+                      amount: subtotal,
+                      currency_code: cart.currency_code,
+                    })
+                  : "Cart"}
+              </span>
+              <div className="cart-badge">
+                {totalItems}
+              </div>
+            </button>
+          </ActiveNavLink>
         </Drawer.Trigger>
         <Drawer.Content
           className="z-50 rounded-none m-0 p-0 inset-y-0 sm:right-0 bg-gray-600/30"
