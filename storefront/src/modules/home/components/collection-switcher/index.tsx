@@ -56,7 +56,7 @@ export default function CollectionSwitcher({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold sm:text-4xl mb-3">
-            What Are You Looking For?
+            What are you interested in?
           </h2>
         </div>
         

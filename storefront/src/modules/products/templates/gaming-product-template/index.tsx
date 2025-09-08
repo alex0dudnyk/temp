@@ -74,9 +74,6 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
               <label className="text-gray-300 font-medium">Faction:</label>
               {faction}
             </div>
-            <div className="text-gray-400 text-sm">
-              Estimated Delivery Time: 2-4 hours
-            </div>
           </div>
         </div>
       </div>

@@ -6,8 +6,7 @@ import { HttpTypes } from "@medusajs/types"
 import { useCallback, useEffect, useState } from "react"
 import CollectionSwitcher from "../collection-switcher"
 import ProductCard from "../product-card"
-import ServerFactionSelector from "../server-faction-selector"
-import { useCollectionTheme } from "@/hooks/use-collection-theme"
+import DynamicOptionSelector from "../dynamic-option-selector"
 
 interface GamingHomepageClientProps {
   collections: HttpTypes.StoreCollection[]
@@ -29,22 +28,17 @@ export default function GamingHomepageClient({
 
   const [filteredProducts, setFilteredProducts] = useState(initialProducts)
 
-  const [platforms, setPlatforms] = useState<string[]>([])
-  const [servers, setServers] = useState<string[]>([])
-  const [factions, setFactions] = useState<string[]>([])
 
-  const [selectedPlatform, setSelectedPlatform] = useState<string | undefined>(
-    platforms[0]
-  )
-  const [selectedServer, setSelectedServer] = useState<string | undefined>(
-    servers[0]
-  )
-  const [selectedFaction, setSelectedFaction] = useState<string | undefined>(
-    factions[0]
-  )
+  const [availableOptions, setAvailableOptions] = useState<Record<string, string[]>>({})
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string | undefined>>({})
 
-  // Auto-set theme based on collection
-  useCollectionTheme({ collections, selectedCollectionId })
+  useEffect(() => {
+    if (initialProducts.length > 0) {
+      const allProductsOptions = getAllProductsOptions(initialProducts)
+      setAvailableOptions(allProductsOptions)
+      setSelectedOptions({})
+    }
+  }, [initialProducts])
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -53,6 +47,9 @@ export default function GamingHomepageClient({
         selectedCollectionId === initialCollectionId
       ) {
         setProducts(initialProducts)
+        const allProductsOptions = getAllProductsOptions(initialProducts)
+        setAvailableOptions(allProductsOptions)
+        setSelectedOptions({})
         return
       }
 
@@ -80,13 +77,8 @@ export default function GamingHomepageClient({
         })
 
         const allProductsOptions = getAllProductsOptions(productsData)
-        setPlatforms(allProductsOptions.platform)
-        setServers(allProductsOptions.server)
-        setFactions(allProductsOptions.faction)
-
-        setSelectedPlatform(allProductsOptions.platform[0])
-        setSelectedServer(allProductsOptions.server[0])
-        setSelectedFaction(allProductsOptions.faction[0])
+        setAvailableOptions(allProductsOptions)
+        setSelectedOptions({})
 
         setProducts(productsData || [])
       } catch (error) {
@@ -101,103 +93,107 @@ export default function GamingHomepageClient({
   }, [selectedCollectionId, region.id, initialCollectionId, initialProducts])
 
   useEffect(() => {
-    const filteredProducts = products.filter((product) => {
-      return getProductVariant(product)
+    const allVariants = products.flatMap((product) => {
+      return (product.variants || []).map((variant) => ({
+        product,
+        variant
+      }))
     })
 
-    setFilteredProducts(filteredProducts)
-  }, [selectedPlatform, selectedServer, selectedFaction, products])
+    const filteredVariants = allVariants.filter(({ variant }) => {
+      const hasSelectedFilters = Object.values(selectedOptions).some(value => value !== undefined)
+      if (!hasSelectedFilters) {
+        return true
+      }
+
+      const variantOptions = variant?.options || []
+      
+      return variantOptions.every((option) => {
+        const optionTitle = option.option?.title?.trim()
+        if (!optionTitle) return true
+        
+        const selectedValue = selectedOptions[optionTitle as string]
+        
+        if (!selectedValue) {
+          return true
+        }
+        
+        return option.value === selectedValue
+      })
+    })
+
+    setFilteredProducts(filteredVariants.map(({ product }) => product))
+  }, [selectedOptions, products])
 
   const handleCollectionChange = (collectionId: string) => {
     setSelectedCollectionId(collectionId)
   }
 
-  const handlePlatformChange = (platform: string) => {
-    setSelectedPlatform(platform)
-  }
-
-  const handleServerChange = (server: string) => {
-    setSelectedServer(server)
-  }
-
-  const handleFactionChange = (faction: string) => {
-    setSelectedFaction(faction)
+  const handleOptionChange = (optionTitle: string, value: string) => {
+    setSelectedOptions(prev => ({
+      ...prev,
+      [optionTitle]: value || undefined
+    }))
   }
 
   const getAllProductsOptions = (products: HttpTypes.StoreProduct[]) => {
-    const options = {
-      server: new Set<string>(),
-      platform: new Set<string>(),
-      faction: new Set<string>(),
-    }
+    const options: Record<string, Set<string>> = {}
 
     products.forEach((product) => {
       product.variants?.forEach((variant) => {
         variant.options?.forEach((option) => {
-          const optionsTitle = option.option?.title
-            ? option.option?.title.trim().toLowerCase()
-            : null
+          const optionTitle = option.option?.title?.trim()
+          if (!optionTitle) return
 
-          if (!optionsTitle) return
-
-          const optionSet = options[optionsTitle as keyof typeof options]
-
-          if (optionSet) {
-            optionSet.add(option.value)
+          if (!options[optionTitle]) {
+            options[optionTitle] = new Set<string>()
           }
+          options[optionTitle].add(option.value)
         })
       })
     })
 
-    const uniqueOptions = {
-      server: Array.from(options.server),
-      platform: Array.from(options.platform),
-      faction: Array.from(options.faction),
-    }
+    const uniqueOptions: Record<string, string[]> = {}
+    Object.keys(options).forEach((key) => {
+      uniqueOptions[key] = Array.from(options[key])
+    })
 
     return uniqueOptions
   }
 
-  const getProductVariant = useCallback(
+  const getProductVariants = useCallback(
     (product: HttpTypes.StoreProduct) => {
       const variants = product?.variants || []
 
-      const options = {
-        server: selectedServer,
-        platform: selectedPlatform,
-        faction: selectedFaction,
-      }
-
       if (variants.length === 0) {
-        return null
+        return []
       }
 
       const filteredVariants = variants.filter((variant) => {
-        const variantOptions = variant?.options || []
-        if (variantOptions.length < Object.keys(options).length) {
-          return false
+        const hasSelectedFilters = Object.values(selectedOptions).some(value => value !== undefined)
+        if (!hasSelectedFilters) {
+          return true
         }
 
-        return Object.entries(options).every(([optionTitle, value]) => {
-          const variantOption = variantOptions.find((option) =>
-            option.option?.title
-              ? option.option?.title.trim().toLowerCase() === optionTitle
-              : false
-          )
-
-          if (!variantOption) {
-            return false
+        const variantOptions = variant?.options || []
+        
+        return variantOptions.every((option) => {
+          const optionTitle = option.option?.title?.trim()
+          if (!optionTitle) return true
+          
+          const selectedValue = selectedOptions[optionTitle as string]
+          
+          if (!selectedValue) {
+            return true
           }
-
-          return variantOption.value === value
+          
+          return option.value === selectedValue
         })
       })
 
-      const res = filteredVariants[0]
-
-      return res
+      return filteredVariants
     },
-    [selectedServer, selectedPlatform, selectedFaction]
+    [selectedOptions]
   )
 
   return (
@@ -208,44 +204,48 @@ export default function GamingHomepageClient({
         onCollectionChange={handleCollectionChange}
       />
 
-      <ServerFactionSelector
-        platforms={platforms}
-        servers={servers}
-        factions={factions}
-        selectedPlatform={selectedPlatform}
-        selectedServer={selectedServer}
-        selectedFaction={selectedFaction}
-        onServerChange={handleServerChange}
-        onFactionChange={handleFactionChange}
-        onPlatformChange={handlePlatformChange}
+      <DynamicOptionSelector
+        options={Object.keys(availableOptions).map(optionTitle => {
+          const option = {
+            title: optionTitle,
+            values: availableOptions[optionTitle],
+            selectedValue: selectedOptions[optionTitle],
+            onChange: (value: string) => handleOptionChange(optionTitle, value)
+          }
+          return option
+        })}
       />
-      {filteredProducts.map((product) => (
-        <div className="py-8" key={product.id}>
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {loading ? (
-              <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">
-                <div className="text-center">
-                  Loading products...
-                </div>
+      <div className="py-8 bg-gray-900 theme-product-list">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {loading ? (
+            <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">
+              <div className="text-white text-center">
+                Loading products...
               </div>
-            ) : products.length > 0 ? (
-              getProductVariant(product) && (
-                <ProductCard
-                  product={product}
-                  region={region}
-                  variant={getProductVariant(product)!}
-                />
-              )
-            ) : (
-              <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">
-                <div className="text-center">
-                  No products available for this collection
-                </div>
+            </div>
+          ) : products.length > 0 ? (
+            <div className="flex flex-col gap-6">
+              {products.map((product) => {
+                const variants = getProductVariants(product)
+                return variants.map((variant, index) => (
+                  <ProductCard
+                    key={`${product.id}-${variant.id}-${index}`}
+                    product={product}
+                    region={region}
+                    variant={variant}
+                  />
+                ))
+              })}
+            </div>
+          ) : (
+            <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">
+              <div className="text-white text-center">
+                No products available for this collection
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
-      ))}
+      </div>
     </>
   )
 }

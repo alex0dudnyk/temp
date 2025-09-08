@@ -4,13 +4,24 @@
 
 /* Theme Variables */
 :root {
-  --fifa-bg: #E4F5F0;
-  --fifa-text: #05295E;
-  --fifa-accent: #00D05D;
-  --wow-bg-start: #07162D;
-  --wow-bg-end: #0C254B;
+  --fifa-bg: #F0FDF4;
+  --fifa-text: #1F2937;
+  --fifa-accent: #10B981;
+  --fifa-card-bg: #F9FAFB;
+  --fifa-card-border: #E5E7EB;
+  --fifa-green-light: #D1FAE5;
+  --fifa-green-medium: #A7F3D0;
+  --fifa-green-dark: #059669;
+  --wow-bg-start: #14223D;
+  --wow-bg-end: #14223D;
   --wow-text: #FFFFFF;
   --wow-accent: #FFA600;
+  --wow-card-bg: #1E3A8A;
+  --wow-card-border: #3B82F6;
+  --wow-blue-light: #3B82F6;
+  --wow-blue-medium: #2563EB;
+  --wow-blue-dark: #1D4ED8;
+  --wow-orange-gradient: linear-gradient(135deg, #FFA600 0%, #FF8C00 100%);
 }
 
 /* Global background and text colors */
@@ -231,13 +242,15 @@ body {
 
   /* Theme-aware select elements */
   .fifa-theme select {
-    background: rgba(5, 41, 94, 0.1) !important;
+    background: var(--fifa-card-bg) !important;
     color: var(--fifa-text) !important;
+    border-color: var(--fifa-card-border) !important;
   }
 
   .wow-theme select {
-    background: rgba(75, 85, 99, 0.3) !important;
+    background: var(--wow-card-bg) !important;
     color: var(--wow-text) !important;
+    border-color: var(--wow-card-border) !important;
   }
 
   .fifa-theme select option {
@@ -434,5 +447,220 @@ body {
     width: 20px;
     height: 20px;
     color: inherit;
+  }
+
+  /* Theme-aware product cards */
+  .fifa-theme .theme-card {
+    background: var(--fifa-card-bg) !important;
+    border-color: var(--fifa-card-border) !important;
+  }
+
+  .fifa-theme .theme-card:hover {
+    border-color: var(--fifa-green-medium) !important;
+    background: var(--fifa-green-light) !important;
+  }
+
+  .fifa-theme .theme-card:hover .theme-slider {
+    background: var(--fifa-card-bg) !important;
+    border-color: var(--fifa-green-dark) !important;
+  }
+
+  .fifa-theme .theme-card:hover .theme-slider::-webkit-slider-track {
+    background: var(--fifa-card-bg) !important;
+    border-color: var(--fifa-green-dark) !important;
+  }
+
+  .fifa-theme .theme-card:hover .theme-slider::-moz-range-track {
+    background: var(--fifa-card-bg) !important;
+    border-color: var(--fifa-green-dark) !important;
+  }
+
+  .wow-theme .theme-card {
+    background: var(--wow-card-bg) !important;
+    border-color: var(--wow-card-border) !important;
+  }
+
+  .wow-theme .theme-card:hover {
+    border-color: var(--wow-blue-light) !important;
+    background: var(--wow-blue-dark) !important;
+  }
+
+  /* Theme-aware product list background */
+  .fifa-theme .theme-product-list {
+    background: var(--fifa-bg) !important;
+  }
+
+  .wow-theme .theme-product-list {
+    background: var(--wow-bg-start) !important;
+  }
+
+  /* Theme-aware selector section */
+  .fifa-theme .theme-selector-section {
+    background: var(--fifa-bg) !important;
+  }
+
+  .wow-theme .theme-selector-section {
+    background: var(--wow-bg-start) !important;
+  }
+
+  /* WOW theme product tags */
+  .wow-theme .theme-product-tag {
+    background: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+    border: 1px solid var(--wow-card-border) !important;
+  }
+
+  /* WOW theme slider */
+  .wow-theme .theme-slider {
+    background: var(--wow-blue-light) !important;
+    border: 1px solid var(--wow-blue-medium) !important;
+  }
+
+  .wow-theme .theme-slider::-webkit-slider-track {
+    background: var(--wow-blue-light) !important;
+    border: 1px solid var(--wow-blue-medium) !important;
+  }
+
+  .wow-theme .theme-slider::-webkit-slider-thumb {
+    background: white !important;
+    border: 2px solid var(--wow-blue-light) !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .wow-theme .theme-slider::-moz-range-track {
+    background: var(--wow-blue-light) !important;
+    border: 1px solid var(--wow-blue-medium) !important;
+  }
+
+  .wow-theme .theme-slider::-moz-range-thumb {
+    background: white !important;
+    border: 2px solid var(--wow-blue-light) !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  /* FIFA theme buttons and interactive elements */
+  .fifa-theme .bg-blue-600 {
+    background: var(--fifa-accent) !important;
+  }
+
+  .fifa-theme .hover\:bg-blue-700:hover {
+    background: var(--fifa-green-dark) !important;
+  }
+
+  .fifa-theme .border-blue-500 {
+    border-color: var(--fifa-accent) !important;
+  }
+
+  .fifa-theme .focus\:border-blue-500:focus {
+    border-color: var(--fifa-accent) !important;
+  }
+
+  /* FIFA theme slider */
+  .fifa-theme .theme-slider {
+    background: var(--fifa-green-light) !important;
+    border: 1px solid var(--fifa-green-medium) !important;
+  }
+
+  .fifa-theme .theme-slider::-webkit-slider-track {
+    background: var(--fifa-green-light) !important;
+    border: 1px solid var(--fifa-green-medium) !important;
+  }
+
+  .fifa-theme .theme-slider::-webkit-slider-thumb {
+    background: var(--fifa-accent) !important;
+    border: 2px solid white !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  .fifa-theme .theme-slider::-moz-range-track {
+    background: var(--fifa-green-light) !important;
+    border: 1px solid var(--fifa-green-medium) !important;
+  }
+
+  .fifa-theme .theme-slider::-moz-range-thumb {
+    background: var(--fifa-accent) !important;
+    border: 2px solid white !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  /* FIFA theme popular buttons */
+  .fifa-theme .theme-popular-button {
+    background: var(--fifa-green-light) !important;
+    color: var(--fifa-green-dark) !important;
+    border: 1px solid var(--fifa-green-medium) !important;
+  }
+
+  .fifa-theme .theme-popular-button:hover {
+    background: var(--fifa-green-medium) !important;
+    color: var(--fifa-text) !important;
+  }
+
+  .fifa-theme .theme-popular-button.bg-blue-600 {
+    background: var(--fifa-accent) !important;
+    color: white !important;
+    border: 1px solid var(--fifa-accent) !important;
+  }
+
+  /* FIFA theme more button */
+  .fifa-theme .theme-more-button {
+    background: var(--fifa-accent) !important;
+  }
+
+  .fifa-theme .theme-more-button:hover {
+    background: var(--fifa-green-dark) !important;
+  }
+
+  /* WOW theme buttons and interactive elements */
+  .wow-theme .bg-blue-600 {
+    background: var(--wow-orange-gradient) !important;
+  }
+
+  .wow-theme .hover\:bg-blue-700:hover {
+    background: linear-gradient(135deg, #FF8C00 0%, #FF7F00 100%) !important;
+  }
+
+  .wow-theme .border-blue-500 {
+    border-color: var(--wow-blue-light) !important;
+  }
+
+  .wow-theme .focus\:border-blue-500:focus {
+    border-color: var(--wow-blue-light) !important;
+  }
+
+  /* WOW theme more button */
+  .wow-theme .theme-more-button {
+    background: var(--wow-orange-gradient) !important;
+  }
+
+  .wow-theme .theme-more-button:hover {
+    background: linear-gradient(135deg, #FF8C00 0%, #FF7F00 100%) !important;
+  }
+
+  /* FIFA theme product tags */
+  .fifa-theme .theme-product-tag {
+    background: var(--fifa-green-light) !important;
+    color: var(--fifa-green-dark) !important;
+    border: 1px solid var(--fifa-green-medium) !important;
+  }
+
+  /* Additional FIFA theme slider visibility */
+  .fifa-theme .theme-slider {
+    height: 8px !important;
+    border-radius: 4px !important;
+  }
+
+  .fifa-theme .theme-slider::-webkit-slider-thumb {
+    height: 20px !important;
+    width: 20px !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+  }
+
+  .fifa-theme .theme-slider::-moz-range-thumb {
+    height: 20px !important;
+    width: 20px !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+    border: none !important;
   }
 }

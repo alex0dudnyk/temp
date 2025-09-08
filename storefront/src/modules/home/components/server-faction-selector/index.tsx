@@ -28,7 +28,7 @@ export default function ServerFactionSelector({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold mb-6">
-            Select Platform, Server And Faction
+            Choose options of your game:
           </h2>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-4">
@@ -81,9 +81,6 @@ export default function ServerFactionSelector({
               </div>
             )}
 
-            <div className="text-sm opacity-70">
-              Estimated Delivery Time: 2-4 hours
-            </div>
           </div>
         </div>
       </div>

@@ -14,24 +14,20 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
-    // Try to get theme from localStorage, fallback to 'wow'
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('theme') as Theme
-      return savedTheme || 'wow'
+      return savedTheme || 'fifa'
     }
-    return 'wow'
+    return 'fifa'
   })
 
-  // Function to determine theme based on collection title
   const getThemeByCollection = (collectionTitle: string): Theme => {
     const lowerTitle = collectionTitle.toLowerCase()
     if (lowerTitle.includes('fifa')) {
       return 'fifa'
     }
-    return 'wow' // Default to WOW theme for other collections
+    return 'wow' 
   }
-
-  // Apply theme to document and save to localStorage
   useEffect(() => {
     const root = document.documentElement
     
@@ -44,8 +40,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('fifa-theme')
       root.classList.add('wow-theme')
     }
-    
-    // Save theme to localStorage
     if (typeof window !== 'undefined') {
       localStorage.setItem('theme', theme)
     }
