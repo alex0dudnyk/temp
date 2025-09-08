@@ -64,10 +64,10 @@ export default function ProductCard({
           <div className="flex items-center gap-4 mb-6">
             <div className="text-4xl">{getProductIcon(product.title)}</div>
             <div>
-              <h3 className="text-2xl font-bold text-white mb-2">
+              <h3 className="text-2xl font-bold mb-2">
                 {product.title}
               </h3>
-              <p className="text-gray-400 text-sm">
+              <p className="text-sm opacity-70">
                 Estimated Delivery Time: 2-4 hours
               </p>
             </div>
@@ -75,7 +75,7 @@ export default function ProductCard({
 
           {/* Quantity slider */}
           <div className="mb-6">
-            <div className="flex justify-between text-sm text-gray-400 mb-2">
+            <div className="flex justify-between text-sm opacity-70 mb-2">
               <span>Min Qty: {formatQuantity(minQuantity)}</span>
               <span>In Stock: {formatQuantity(maxQuantity)}</span>
             </div>
@@ -102,7 +102,7 @@ export default function ProductCard({
 
           {/* Popular amounts */}
           <div className="mb-6">
-            <p className="text-sm text-gray-400 mb-3">Popular Amounts</p>
+            <p className="text-sm opacity-70 mb-3">Popular Amounts</p>
             <div className="flex gap-2 flex-wrap">
               {popularAmounts.map((amount) => (
                 <button
@@ -113,7 +113,7 @@ export default function ProductCard({
                     ${
                       selectedQuantity === amount
                         ? "bg-blue-600 text-white"
-                        : "bg-gray-600/50 text-gray-300 hover:bg-gray-600"
+                        : "bg-gray-600/50 hover:bg-gray-600"
                     }
                   `}
                 >
@@ -127,10 +127,10 @@ export default function ProductCard({
         {/* Right side - Price and action */}
         <div className="flex flex-col items-end justify-between min-w-[200px]">
           <div className="text-right mb-6">
-            <p className="text-gray-400 text-sm mb-1">
+            <p className="text-sm opacity-70 mb-1">
               {formatQuantity(selectedQuantity)} Coins
             </p>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-2xl font-bold">
               {calculatedPrice ? "$" + calculatedPrice : "N/A"}
             </p>
           </div>

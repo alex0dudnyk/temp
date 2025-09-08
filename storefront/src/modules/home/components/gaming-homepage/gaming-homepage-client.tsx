@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react"
 import CollectionSwitcher from "../collection-switcher"
 import ProductCard from "../product-card"
 import ServerFactionSelector from "../server-faction-selector"
+import { useCollectionTheme } from "@/hooks/use-collection-theme"
 
 interface GamingHomepageClientProps {
   collections: HttpTypes.StoreCollection[]
@@ -41,6 +42,9 @@ export default function GamingHomepageClient({
   const [selectedFaction, setSelectedFaction] = useState<string | undefined>(
     factions[0]
   )
+
+  // Auto-set theme based on collection
+  useCollectionTheme({ collections, selectedCollectionId })
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -216,11 +220,11 @@ export default function GamingHomepageClient({
         onPlatformChange={handlePlatformChange}
       />
       {filteredProducts.map((product) => (
-        <div className="py-8 bg-gray-900" key={product.id}>
+        <div className="py-8" key={product.id}>
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {loading ? (
               <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">
-                <div className="text-white text-center">
+                <div className="text-center">
                   Loading products...
                 </div>
               </div>
@@ -234,7 +238,7 @@ export default function GamingHomepageClient({
               )
             ) : (
               <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">
-                <div className="text-white text-center">
+                <div className="text-center">
                   No products available for this collection
                 </div>
               </div>

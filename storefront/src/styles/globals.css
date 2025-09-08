@@ -2,11 +2,33 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
-/* Global background gradient */
+/* Theme Variables */
+:root {
+  --fifa-bg: #E4F5F0;
+  --fifa-text: #05295E;
+  --wow-bg-start: #07162D;
+  --wow-bg-end: #0C254B;
+  --wow-text: #FFFFFF;
+}
+
+/* Global background and text colors */
 html, body {
-  background: linear-gradient(0deg, #07162D 0%, #0C254B 100%);
   min-height: 100vh;
-  color: white;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* FIFA Theme (Light) */
+.fifa-theme html,
+.fifa-theme body {
+  background: var(--fifa-bg);
+  color: var(--fifa-text);
+}
+
+/* WOW Theme (Dark) */
+.wow-theme html,
+.wow-theme body {
+  background: linear-gradient(0deg, var(--wow-bg-start) 0%, var(--wow-bg-end) 100%);
+  color: var(--wow-text);
 }
 
 /* Override any white backgrounds */
@@ -144,16 +166,85 @@ body {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   }
 
-  /* Override any remaining white backgrounds */
-  .bg-white {
+  /* Theme-aware background overrides */
+  .fifa-theme .bg-white {
+    background: var(--fifa-bg) !important;
+  }
+
+  .wow-theme .bg-white {
     background: transparent !important;
   }
 
-  .bg-neutral-100 {
+  .fifa-theme .bg-neutral-100 {
+    background: rgba(5, 41, 94, 0.1) !important;
+  }
+
+  .wow-theme .bg-neutral-100 {
     background: rgba(75, 85, 99, 0.3) !important;
   }
 
-  .bg-gray-50 {
+  .fifa-theme .bg-gray-50 {
+    background: rgba(5, 41, 94, 0.05) !important;
+  }
+
+  .wow-theme .bg-gray-50 {
     background: rgba(75, 85, 99, 0.2) !important;
+  }
+
+  /* Theme-aware text colors */
+  .fifa-theme .text-white {
+    color: var(--fifa-text) !important;
+  }
+
+  .wow-theme .text-white {
+    color: var(--wow-text) !important;
+  }
+
+  /* Theme-aware border colors */
+  .fifa-theme .border-gray-500 {
+    border-color: rgba(5, 41, 94, 0.3) !important;
+  }
+
+  .wow-theme .border-gray-500 {
+    border-color: rgba(75, 85, 99, 0.5) !important;
+  }
+
+  /* Theme-aware background colors for cards and containers */
+  .fifa-theme .bg-gray-600\/30 {
+    background: rgba(5, 41, 94, 0.1) !important;
+  }
+
+  .wow-theme .bg-gray-600\/30 {
+    background: rgba(75, 85, 99, 0.3) !important;
+  }
+
+  /* Theme-aware hover states */
+  .fifa-theme .hover\:bg-gray-600:hover {
+    background: rgba(5, 41, 94, 0.2) !important;
+  }
+
+  .wow-theme .hover\:bg-gray-600:hover {
+    background: rgba(75, 85, 99, 0.6) !important;
+  }
+
+  /* Theme-aware select elements */
+  .fifa-theme select {
+    background: rgba(5, 41, 94, 0.1) !important;
+    color: var(--fifa-text) !important;
+  }
+
+  .wow-theme select {
+    background: rgba(75, 85, 99, 0.3) !important;
+    color: var(--wow-text) !important;
+  }
+
+  .fifa-theme select option {
+    background: var(--fifa-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+
+  .wow-theme select option {
+    background: var(--wow-bg-start) !important;
+    color: var(--wow-text) !important;
   }
 }

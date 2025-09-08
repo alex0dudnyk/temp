@@ -26,6 +26,19 @@ module.exports = {
       fontFamily: {
         sans: ["var(--font-geist-sans)"],
       },
+      colors: {
+        fifa: {
+          bg: '#E4F5F0',
+          text: '#05295E',
+        },
+        wow: {
+          bg: {
+            start: '#07162D',
+            end: '#0C254B',
+          },
+          text: '#FFFFFF',
+        },
+      },
       keyframes: {
         "accordion-open": {
           from: { height: 0 },

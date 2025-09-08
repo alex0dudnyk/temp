@@ -2,6 +2,7 @@
 
 import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
+import { useTheme } from "@/lib/context/theme-context"
 
 interface CollectionSwitcherProps {
   collections: HttpTypes.StoreCollection[]
@@ -15,9 +16,18 @@ export default function CollectionSwitcher({
   onCollectionChange,
 }: CollectionSwitcherProps) {
   const [selectedId, setSelectedId] = useState(selectedCollectionId || collections[0]?.id)
+  const { setTheme, getThemeByCollection } = useTheme()
 
   const handleCollectionSelect = (collectionId: string) => {
     setSelectedId(collectionId)
+    
+    // Find the selected collection and change theme accordingly
+    const selectedCollection = collections.find(c => c.id === collectionId)
+    if (selectedCollection) {
+      const newTheme = getThemeByCollection(selectedCollection.title)
+      setTheme(newTheme)
+    }
+    
     onCollectionChange(collectionId)
   }
 
@@ -45,7 +55,7 @@ export default function CollectionSwitcher({
     <div className="py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-white sm:text-4xl mb-3">
+          <h2 className="text-3xl font-bold sm:text-4xl mb-3">
             What Are You Looking For?
           </h2>
         </div>
@@ -59,7 +69,7 @@ export default function CollectionSwitcher({
                 flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all duration-200
                 ${selectedId === collection.id
                   ? 'bg-blue-600 text-white shadow-lg'
-                  : 'bg-gray-600/50 text-white hover:bg-gray-600 border border-gray-500'
+                  : 'bg-gray-600/50 hover:bg-gray-600 border border-gray-500'
                 }
               `}
             >
