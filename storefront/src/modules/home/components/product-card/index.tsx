@@ -1,21 +1,25 @@
 "use client"
 
-import { getProductPrice } from "@/lib/util/get-product-price"
+import { getVariantPrice } from "@/lib/util/get-variant-price"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
+  variant: HttpTypes.StoreProductVariant
 }
 
-export default function ProductCard({ product, region }: ProductCardProps) {
-  const { cheapestPrice } = getProductPrice({ product })
-  
-  const inventoryQuantity = product.variants?.reduce((acc, variant) => {
-    return acc + (variant?.inventory_quantity || 0)
-  }, 0) || 0
+export default function ProductCard({
+  product,
+  region,
+  variant,
+}: ProductCardProps) {
+  const inventoryQuantity =
+    product.variants?.reduce((acc, variant) => {
+      return acc + (variant?.inventory_quantity || 0)
+    }, 0) || 0
 
   const maxQuantity = Math.min(inventoryQuantity, 10000)
   const minQuantity = 200
@@ -25,24 +29,16 @@ export default function ProductCard({ product, region }: ProductCardProps) {
 
   const getProductIcon = (title: string) => {
     const lowerTitle = title.toLowerCase()
-    if (lowerTitle.includes('gold')) {
-      return '🪙'
+    if (lowerTitle.includes("gold")) {
+      return "🪙"
     }
-    if (lowerTitle.includes('item')) {
-      return '⚔️'
+    if (lowerTitle.includes("item")) {
+      return "⚔️"
     }
-    if (lowerTitle.includes('coin')) {
-      return '🪙'
+    if (lowerTitle.includes("coin")) {
+      return "🪙"
     }
-    return '🎮'
-  }
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-    }).format(price)
+    return "🎮"
   }
 
   const formatQuantity = (quantity: number) => {
@@ -52,6 +48,14 @@ export default function ProductCard({ product, region }: ProductCardProps) {
     return quantity.toString()
   }
 
+  const variantPrice = getVariantPrice(variant)
+
+  const calculatedPrice = variantPrice
+    ? Math.round(
+        variantPrice.calculated_price_number * selectedQuantity * 100
+      ) / 100
+    : 0
+
   return (
     <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200">
       <div className="flex items-start justify-between">
@@ -60,8 +64,12 @@ export default function ProductCard({ product, region }: ProductCardProps) {
           <div className="flex items-center gap-4 mb-6">
             <div className="text-4xl">{getProductIcon(product.title)}</div>
             <div>
-              <h3 className="text-2xl font-bold text-white mb-2">{product.title}</h3>
-              <p className="text-gray-400 text-sm">Estimated Delivery Time: 2-4 hours</p>
+              <h3 className="text-2xl font-bold text-white mb-2">
+                {product.title}
+              </h3>
+              <p className="text-gray-400 text-sm">
+                Estimated Delivery Time: 2-4 hours
+              </p>
             </div>
           </div>
 
@@ -79,7 +87,15 @@ export default function ProductCard({ product, region }: ProductCardProps) {
               onChange={(e) => setSelectedQuantity(Number(e.target.value))}
               className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider"
               style={{
-                background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100}%, #374151 ${((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100}%, #374151 100%)`
+                background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${
+                  ((selectedQuantity - minQuantity) /
+                    (maxQuantity - minQuantity)) *
+                  100
+                }%, #374151 ${
+                  ((selectedQuantity - minQuantity) /
+                    (maxQuantity - minQuantity)) *
+                  100
+                }%, #374151 100%)`,
               }}
             />
           </div>
@@ -94,9 +110,10 @@ export default function ProductCard({ product, region }: ProductCardProps) {
                   onClick={() => setSelectedQuantity(amount)}
                   className={`
                     px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200
-                    ${selectedQuantity === amount
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-600/50 text-gray-300 hover:bg-gray-600'
+                    ${
+                      selectedQuantity === amount
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-600/50 text-gray-300 hover:bg-gray-600"
                     }
                   `}
                 >
@@ -110,14 +127,16 @@ export default function ProductCard({ product, region }: ProductCardProps) {
         {/* Right side - Price and action */}
         <div className="flex flex-col items-end justify-between min-w-[200px]">
           <div className="text-right mb-6">
-            <p className="text-gray-400 text-sm mb-1">{formatQuantity(selectedQuantity)} Coins</p>
+            <p className="text-gray-400 text-sm mb-1">
+              {formatQuantity(selectedQuantity)} Coins
+            </p>
             <p className="text-2xl font-bold text-white">
-              {cheapestPrice ? formatPrice(cheapestPrice.calculated_amount / 100) : 'N/A'}
+              {calculatedPrice ? "$" + calculatedPrice : "N/A"}
             </p>
           </div>
-          
+
           <LocalizedClientLink
-            href={`/products/${product.handle}?quantity=${selectedQuantity}`}
+            href={`/products/${product.handle}/${variant.id}?quantity=${selectedQuantity}`}
             className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-200"
           >
             More
