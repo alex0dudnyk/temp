@@ -87,6 +87,39 @@ body {
     -webkit-box-shadow: 0 0 0px 1000px #fff inset;
     transition: background-color 5000s ease-in-out 0s;
   }
+  
+  /* Override default webkit autofill for themes */
+  .fifa-theme input:-webkit-autofill,
+  .fifa-theme input:-webkit-autofill:hover,
+  .fifa-theme input:-webkit-autofill:focus,
+  .fifa-theme textarea:-webkit-autofill,
+  .fifa-theme textarea:-webkit-autofill:hover,
+  .fifa-theme textarea:-webkit-autofill:focus,
+  .fifa-theme select:-webkit-autofill,
+  .fifa-theme select:-webkit-autofill:hover,
+  .fifa-theme select:-webkit-autofill:focus {
+    border: 1px solid var(--fifa-card-border) !important;
+    -webkit-text-fill-color: var(--fifa-text) !important;
+    -webkit-box-shadow: 0 0 0px 1000px var(--fifa-card-bg) inset !important;
+    background-color: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme input:-webkit-autofill,
+  .wow-theme input:-webkit-autofill:hover,
+  .wow-theme input:-webkit-autofill:focus,
+  .wow-theme textarea:-webkit-autofill,
+  .wow-theme textarea:-webkit-autofill:hover,
+  .wow-theme textarea:-webkit-autofill:focus,
+  .wow-theme select:-webkit-autofill,
+  .wow-theme select:-webkit-autofill:hover,
+  .wow-theme select:-webkit-autofill:focus {
+    border: 1px solid var(--wow-card-border) !important;
+    -webkit-text-fill-color: var(--wow-text) !important;
+    -webkit-box-shadow: 0 0 0px 1000px var(--wow-card-bg) inset !important;
+    background-color: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+  }
 
   input[type="search"]::-webkit-search-decoration,
   input[type="search"]::-webkit-search-cancel-button,
@@ -853,5 +886,658 @@ body {
       padding: 0.5rem !important;
       font-size: 0.875rem !important;
     }
+  }
+
+  /* Theme-aware styles for Cart, Checkout, and Order pages */
+  
+  /* Cart page theme styles */
+  .fifa-theme [data-testid="cart-container"] {
+    background: var(--fifa-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme [data-testid="cart-container"] {
+    background: var(--wow-bg-start) !important;
+    color: var(--wow-text) !important;
+  }
+  
+  .fifa-theme [data-testid="cart-container"] .text-white {
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme [data-testid="cart-container"] .text-white {
+    color: var(--wow-text) !important;
+  }
+  
+  /* Checkout page theme styles */
+  .fifa-theme .content-container {
+    background: var(--fifa-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme .content-container {
+    background: var(--wow-bg-start) !important;
+    color: var(--wow-text) !important;
+  }
+  
+  /* Order confirmed page theme styles */
+  .fifa-theme .order-completed-container {
+    background: var(--fifa-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme .order-completed-container {
+    background: var(--wow-bg-start) !important;
+    color: var(--wow-text) !important;
+  }
+  
+  /* Theme-aware form elements */
+  .fifa-theme input,
+  .fifa-theme select,
+  .fifa-theme textarea {
+    background: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+    border-color: var(--fifa-card-border) !important;
+  }
+  
+  .wow-theme input,
+  .wow-theme select,
+  .wow-theme textarea {
+    background: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+    border-color: var(--wow-card-border) !important;
+  }
+  
+  /* Specific checkout form styling */
+  .fifa-theme [data-testid="shipping-first-name-input"] input,
+  .fifa-theme [data-testid="shipping-last-name-input"] input,
+  .fifa-theme [data-testid="shipping-phone-input"] input,
+  .fifa-theme [data-testid="shipping-company-input"] input,
+  .fifa-theme [data-testid="shipping-address-input"] input,
+  .fifa-theme [data-testid="shipping-postal-code-input"] input,
+  .fifa-theme [data-testid="shipping-city-input"] input,
+  .fifa-theme [data-testid="shipping-province-input"] input,
+  .fifa-theme [data-testid="shipping-country-select"] select {
+    background: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+    border-color: var(--fifa-card-border) !important;
+  }
+  
+  .wow-theme [data-testid="shipping-first-name-input"] input,
+  .wow-theme [data-testid="shipping-last-name-input"] input,
+  .wow-theme [data-testid="shipping-phone-input"] input,
+  .wow-theme [data-testid="shipping-company-input"] input,
+  .wow-theme [data-testid="shipping-address-input"] input,
+  .wow-theme [data-testid="shipping-postal-code-input"] input,
+  .wow-theme [data-testid="shipping-city-input"] input,
+  .wow-theme [data-testid="shipping-province-input"] input,
+  .wow-theme [data-testid="shipping-country-select"] select {
+    background: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+    border-color: var(--wow-card-border) !important;
+  }
+  
+  /* Checkout form labels */
+  .fifa-theme [data-testid="shipping-first-name-input"] label,
+  .fifa-theme [data-testid="shipping-last-name-input"] label,
+  .fifa-theme [data-testid="shipping-phone-input"] label,
+  .fifa-theme [data-testid="shipping-company-input"] label,
+  .fifa-theme [data-testid="shipping-address-input"] label,
+  .fifa-theme [data-testid="shipping-postal-code-input"] label,
+  .fifa-theme [data-testid="shipping-city-input"] label,
+  .fifa-theme [data-testid="shipping-province-input"] label,
+  .fifa-theme [data-testid="shipping-country-select"] label {
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme [data-testid="shipping-first-name-input"] label,
+  .wow-theme [data-testid="shipping-last-name-input"] label,
+  .wow-theme [data-testid="shipping-phone-input"] label,
+  .wow-theme [data-testid="shipping-company-input"] label,
+  .wow-theme [data-testid="shipping-address-input"] label,
+  .wow-theme [data-testid="shipping-postal-code-input"] label,
+  .wow-theme [data-testid="shipping-city-input"] label,
+  .wow-theme [data-testid="shipping-province-input"] label,
+  .wow-theme [data-testid="shipping-country-select"] label {
+    color: var(--wow-text) !important;
+  }
+  
+  /* Checkout form containers */
+  .fifa-theme .content-container .grid {
+    background: var(--fifa-bg) !important;
+  }
+  
+  .wow-theme .content-container .grid {
+    background: var(--wow-bg-start) !important;
+  }
+  
+  /* Checkout form headings */
+  .fifa-theme .content-container h2 {
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme .content-container h2 {
+    color: var(--wow-text) !important;
+  }
+  
+  /* Checkout form text */
+  .fifa-theme .content-container .text-small-regular {
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme .content-container .text-small-regular {
+    color: var(--wow-text) !important;
+  }
+  
+  /* Checkout form buttons */
+  .fifa-theme .content-container button {
+    background: var(--fifa-accent) !important;
+    color: white !important;
+    border-color: var(--fifa-accent) !important;
+  }
+  
+  .wow-theme .content-container button {
+    background: var(--wow-orange-gradient) !important;
+    color: white !important;
+    border-color: var(--wow-accent) !important;
+  }
+  
+  /* General checkout page styling */
+  .fifa-theme .content-container {
+    background: var(--fifa-bg) !important;
+  }
+  
+  .wow-theme .content-container {
+    background: var(--wow-bg-start) !important;
+  }
+  
+  /* All input fields in checkout */
+  .fifa-theme .content-container input[type="text"],
+  .fifa-theme .content-container input[type="email"],
+  .fifa-theme .content-container input[type="tel"],
+  .fifa-theme .content-container input[type="password"],
+  .fifa-theme .content-container select {
+    background: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+    border-color: var(--fifa-card-border) !important;
+  }
+  
+  .wow-theme .content-container input[type="text"],
+  .wow-theme .content-container input[type="email"],
+  .wow-theme .content-container input[type="tel"],
+  .wow-theme .content-container input[type="password"],
+  .wow-theme .content-container select {
+    background: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+    border-color: var(--wow-card-border) !important;
+  }
+  
+  /* All text in checkout */
+  .fifa-theme .content-container p,
+  .fifa-theme .content-container span,
+  .fifa-theme .content-container div {
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme .content-container p,
+  .wow-theme .content-container span,
+  .wow-theme .content-container div {
+    color: var(--wow-text) !important;
+  }
+  
+  /* Override any white backgrounds in checkout */
+  .fifa-theme .content-container .bg-white {
+    background: var(--fifa-card-bg) !important;
+  }
+  
+  .wow-theme .content-container .bg-white {
+    background: var(--wow-card-bg) !important;
+  }
+  
+  /* Override Medusa UI CSS variables */
+  .fifa-theme {
+    --bg-base: var(--fifa-bg) !important;
+    --bg-subtle: var(--fifa-card-bg) !important;
+    --bg-component: var(--fifa-card-bg) !important;
+    --bg-overlay: var(--fifa-card-bg) !important;
+    --bg-field: var(--fifa-card-bg) !important;
+    --fg-base: var(--fifa-text) !important;
+    --fg-subtle: var(--fifa-text) !important;
+    --fg-muted: var(--fifa-text) !important;
+    --border-base: var(--fifa-card-border) !important;
+    --border-strong: var(--fifa-card-border) !important;
+  }
+  
+  .wow-theme {
+    --bg-base: var(--wow-bg-start) !important;
+    --bg-subtle: var(--wow-card-bg) !important;
+    --bg-component: var(--wow-card-bg) !important;
+    --bg-overlay: var(--wow-card-bg) !important;
+    --bg-field: var(--wow-card-bg) !important;
+    --fg-base: var(--wow-text) !important;
+    --fg-subtle: var(--wow-text) !important;
+    --fg-muted: var(--wow-text) !important;
+    --border-base: var(--wow-card-border) !important;
+    --border-strong: var(--wow-card-border) !important;
+  }
+  
+  /* Override specific Medusa UI classes */
+  .fifa-theme .bg-ui-bg-base {
+    background-color: var(--fifa-bg) !important;
+  }
+  
+  .wow-theme .bg-ui-bg-base {
+    background-color: var(--wow-bg-start) !important;
+  }
+  
+  .fifa-theme .bg-ui-bg-subtle {
+    background-color: var(--fifa-card-bg) !important;
+  }
+  
+  .wow-theme .bg-ui-bg-subtle {
+    background-color: var(--wow-card-bg) !important;
+  }
+  
+  .fifa-theme .bg-ui-bg-component {
+    background-color: var(--fifa-card-bg) !important;
+  }
+  
+  .wow-theme .bg-ui-bg-component {
+    background-color: var(--wow-card-bg) !important;
+  }
+  
+  .fifa-theme .bg-ui-bg-field {
+    background-color: var(--fifa-card-bg) !important;
+  }
+  
+  .wow-theme .bg-ui-bg-field {
+    background-color: var(--wow-card-bg) !important;
+  }
+  
+  .fifa-theme .text-ui-fg-base {
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme .text-ui-fg-base {
+    color: var(--wow-text) !important;
+  }
+  
+  .fifa-theme .text-ui-fg-subtle {
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme .text-ui-fg-subtle {
+    color: var(--wow-text) !important;
+  }
+  
+  .fifa-theme .border-ui-border-base {
+    border-color: var(--fifa-card-border) !important;
+  }
+  
+  .wow-theme .border-ui-border-base {
+    border-color: var(--wow-card-border) !important;
+  }
+  
+  /* More aggressive input field overrides */
+  .fifa-theme input,
+  .fifa-theme input[type="text"],
+  .fifa-theme input[type="email"],
+  .fifa-theme input[type="tel"],
+  .fifa-theme input[type="password"],
+  .fifa-theme input[type="number"],
+  .fifa-theme select,
+  .fifa-theme textarea {
+    background-color: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+    border-color: var(--fifa-card-border) !important;
+  }
+  
+  .wow-theme input,
+  .wow-theme input[type="text"],
+  .wow-theme input[type="email"],
+  .wow-theme input[type="tel"],
+  .wow-theme input[type="password"],
+  .wow-theme input[type="number"],
+  .wow-theme select,
+  .wow-theme textarea {
+    background-color: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+    border-color: var(--wow-card-border) !important;
+  }
+  
+  /* Override any white backgrounds on inputs */
+  .fifa-theme input[style*="background-color: white"],
+  .fifa-theme input[style*="background: white"],
+  .fifa-theme select[style*="background-color: white"],
+  .fifa-theme select[style*="background: white"] {
+    background-color: var(--fifa-card-bg) !important;
+  }
+  
+  .wow-theme input[style*="background-color: white"],
+  .wow-theme input[style*="background: white"],
+  .wow-theme select[style*="background-color: white"],
+  .wow-theme select[style*="background: white"] {
+    background-color: var(--wow-card-bg) !important;
+  }
+  
+  /* Force override for all input elements */
+  .fifa-theme * input {
+    background-color: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme * input {
+    background-color: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+  }
+  
+  .fifa-theme * select {
+    background-color: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme * select {
+    background-color: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+  }
+  
+  /* Ultra-aggressive overrides for stubborn inputs */
+  .fifa-theme input[style],
+  .fifa-theme select[style],
+  .fifa-theme textarea[style] {
+    background-color: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme input[style],
+  .wow-theme select[style],
+  .wow-theme textarea[style] {
+    background-color: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+  }
+  
+  /* Override any CSS custom properties that might be setting white backgrounds */
+  .fifa-theme {
+    --input-bg: var(--fifa-card-bg) !important;
+    --input-color: var(--fifa-text) !important;
+    --field-bg: var(--fifa-card-bg) !important;
+    --field-color: var(--fifa-text) !important;
+    --form-bg: var(--fifa-card-bg) !important;
+    --form-color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme {
+    --input-bg: var(--wow-card-bg) !important;
+    --input-color: var(--wow-text) !important;
+    --field-bg: var(--wow-card-bg) !important;
+    --field-color: var(--wow-text) !important;
+    --form-bg: var(--wow-card-bg) !important;
+    --form-color: var(--wow-text) !important;
+  }
+  
+  /* Target specific Medusa UI input classes */
+  .fifa-theme [class*="input"],
+  .fifa-theme [class*="Input"],
+  .fifa-theme [class*="field"] {
+    background-color: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme [class*="input"],
+  .wow-theme [class*="Input"],
+  .wow-theme [class*="field"] {
+    background-color: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+  }
+  
+  /* Nuclear option - override everything */
+  .fifa-theme input,
+  .fifa-theme select,
+  .fifa-theme textarea,
+  .fifa-theme [role="textbox"],
+  .fifa-theme [contenteditable="true"] {
+    background-color: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+    border-color: var(--fifa-card-border) !important;
+  }
+  
+  .wow-theme input,
+  .wow-theme select,
+  .wow-theme textarea,
+  .wow-theme [role="textbox"],
+  .wow-theme [contenteditable="true"] {
+    background-color: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+    border-color: var(--wow-card-border) !important;
+  }
+  
+  /* Override any remaining white backgrounds */
+  .fifa-theme * {
+    --bg-field: var(--fifa-card-bg) !important;
+  }
+  
+  .wow-theme * {
+    --bg-field: var(--wow-card-bg) !important;
+  }
+  
+  /* Override webkit autofill styles */
+  .fifa-theme input:-webkit-autofill,
+  .fifa-theme input:-webkit-autofill:hover,
+  .fifa-theme input:-webkit-autofill:focus,
+  .fifa-theme input:-webkit-autofill:active {
+    -webkit-text-fill-color: var(--fifa-text) !important;
+    -webkit-box-shadow: 0 0 0px 1000px var(--fifa-card-bg) inset !important;
+    background-color: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme input:-webkit-autofill,
+  .wow-theme input:-webkit-autofill:hover,
+  .wow-theme input:-webkit-autofill:focus,
+  .wow-theme input:-webkit-autofill:active {
+    -webkit-text-fill-color: var(--wow-text) !important;
+    -webkit-box-shadow: 0 0 0px 1000px var(--wow-card-bg) inset !important;
+    background-color: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+  }
+  
+  /* Override webkit autofill for textarea and select */
+  .fifa-theme textarea:-webkit-autofill,
+  .fifa-theme textarea:-webkit-autofill:hover,
+  .fifa-theme textarea:-webkit-autofill:focus,
+  .fifa-theme select:-webkit-autofill,
+  .fifa-theme select:-webkit-autofill:hover,
+  .fifa-theme select:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--fifa-text) !important;
+    -webkit-box-shadow: 0 0 0px 1000px var(--fifa-card-bg) inset !important;
+    background-color: var(--fifa-card-bg) !important;
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme textarea:-webkit-autofill,
+  .wow-theme textarea:-webkit-autofill:hover,
+  .wow-theme textarea:-webkit-autofill:focus,
+  .wow-theme select:-webkit-autofill,
+  .wow-theme select:-webkit-autofill:hover,
+  .wow-theme select:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--wow-text) !important;
+    -webkit-box-shadow: 0 0 0px 1000px var(--wow-card-bg) inset !important;
+    background-color: var(--wow-card-bg) !important;
+    color: var(--wow-text) !important;
+  }
+  
+  /* Theme-aware buttons */
+  .fifa-theme .bg-black {
+    background: var(--fifa-accent) !important;
+  }
+  
+  .wow-theme .bg-black {
+    background: var(--wow-orange-gradient) !important;
+  }
+  
+  /* Radio button styles */
+  .fifa-theme input[type="radio"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--fifa-card-border);
+    border-radius: 50%;
+    background-color: var(--fifa-card-bg);
+    cursor: pointer;
+    position: relative;
+  }
+  
+  .fifa-theme input[type="radio"]:checked {
+    border-color: var(--fifa-accent);
+    background-color: var(--fifa-accent);
+  }
+  
+  .fifa-theme input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: white;
+  }
+  
+  .wow-theme input[type="radio"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--wow-card-border);
+    border-radius: 50%;
+    background-color: var(--wow-card-bg);
+    cursor: pointer;
+    position: relative;
+  }
+  
+  .wow-theme input[type="radio"]:checked {
+    border-color: var(--wow-accent);
+    background-color: var(--wow-accent);
+  }
+  
+  .wow-theme input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: white;
+  }
+  
+  /* Checkbox styles */
+  .fifa-theme input[type="checkbox"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--fifa-card-border);
+    border-radius: 4px;
+    background-color: var(--fifa-card-bg);
+    cursor: pointer;
+    position: relative;
+  }
+  
+  .fifa-theme input[type="checkbox"]:checked {
+    border-color: var(--fifa-accent);
+    background-color: var(--fifa-accent);
+  }
+  
+  .fifa-theme input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  
+  .wow-theme input[type="checkbox"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--wow-card-border);
+    border-radius: 4px;
+    background-color: var(--wow-card-bg);
+    cursor: pointer;
+    position: relative;
+  }
+  
+  .wow-theme input[type="checkbox"]:checked {
+    border-color: var(--wow-accent);
+    background-color: var(--wow-accent);
+  }
+  
+  .wow-theme input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  
+  .fifa-theme .border-black {
+    border-color: var(--fifa-accent) !important;
+  }
+  
+  .wow-theme .border-black {
+    border-color: var(--wow-accent) !important;
+  }
+  
+  /* Theme-aware text colors */
+  .fifa-theme .text-gray-500 {
+    color: var(--fifa-text) !important;
+    opacity: 0.7;
+  }
+  
+  .wow-theme .text-gray-500 {
+    color: var(--wow-text) !important;
+    opacity: 0.7;
+  }
+  
+  .fifa-theme .text-gray-600 {
+    color: var(--fifa-text) !important;
+    opacity: 0.8;
+  }
+  
+  .wow-theme .text-gray-600 {
+    color: var(--wow-text) !important;
+    opacity: 0.8;
+  }
+  
+  .fifa-theme .text-gray-900 {
+    color: var(--fifa-text) !important;
+  }
+  
+  .wow-theme .text-gray-900 {
+    color: var(--wow-text) !important;
+  }
+  
+  /* Theme-aware borders */
+  .fifa-theme .border-gray-200 {
+    border-color: var(--fifa-card-border) !important;
+  }
+  
+  .wow-theme .border-gray-200 {
+    border-color: var(--wow-card-border) !important;
+  }
+  
+  .fifa-theme .border-gray-300 {
+    border-color: var(--fifa-card-border) !important;
+  }
+  
+  .wow-theme .border-gray-300 {
+    border-color: var(--wow-card-border) !important;
   }
 }
