@@ -125,7 +125,7 @@ const CartDrawer = ({
       >
         <Drawer.Trigger asChild>
           <ActiveNavLink href="/cart" className="cart-button">
-            <button className="cart-button">
+            <button className="cart-button" data-testid="cart-button">
               <ShoppingBag />
               <span>
                 {cart && items && items.length > 0

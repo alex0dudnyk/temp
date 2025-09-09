@@ -6,7 +6,7 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import SkeletonAccountButton from "@/modules/skeletons/components/skeleton-account-button"
 import SkeletonCartButton from "@/modules/skeletons/components/skeleton-cart-button"
 import ActiveNavLink from "@/modules/layout/components/active-nav-link"
-import { Suspense } from "react"
+import { Suspense, useState } from "react"
 
 const InstagramIcon = () => (
   <svg className="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -43,9 +43,9 @@ export async function NavigationHeader() {
       <header className="header-container">
         <div className="flex items-center justify-between">
 
-              <span className="text-xl font-bold">Gaming coins</span>
+              <span className="text-xl font-bold logo-text">Gaming coins</span>
           <nav className="flex items-center space-x-8">
-            <ActiveNavLink href="/">
+            <ActiveNavLink href="/" className="home-link">
               Home
             </ActiveNavLink>
             <button className="nav-link">
@@ -59,7 +59,7 @@ export async function NavigationHeader() {
 
           <div className="flex items-center space-x-6">
 
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-4 social-icons">
               <button className="hover:opacity-100">
                 <InstagramIcon />
               </button>

@@ -9,7 +9,7 @@ export default async function AccountButton({
 }) {
   return (
     <ActiveNavLink href="/account" className="account-button">
-      <button className="account-button">
+      <button className="account-button" data-testid="account-button">
         <User />
         <span>
           {customer ? customer.first_name : "Log In"}
