@@ -35,29 +35,12 @@ export default async function GamingHomepage({ countryCode }: GamingHomepageProp
       )
     }
 
-    // Load products for the first collection
-    const firstCollection = collections[0]
-    let products: HttpTypes.StoreProduct[] = []
-
-    if (firstCollection?.products?.length) {
-      const productIds = firstCollection.products
-        .slice(0, 1) // Show only first product for the main card
-        .map((p) => p.id!)
-
-      products = await getProductsById({
-        ids: productIds,
-        regionId: region.id,
-      })
-    }
-
     return (
       <div className="min-h-screen">
         <Hero />
         
         <GamingHomepageClient
           collections={collections}
-          initialCollectionId={firstCollection.id}
-          initialProducts={products}
           region={region}
         />
       </div>

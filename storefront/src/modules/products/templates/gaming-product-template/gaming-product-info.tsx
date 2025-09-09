@@ -7,15 +7,15 @@ import { useQuantity } from "./quantity-context"
 interface GamingProductInfoProps {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
+  variantId: string
 }
 
-export default function GamingProductInfo({ product, region }: GamingProductInfoProps) {
-  const { cheapestPrice } = getProductPrice({ product })
+export default function GamingProductInfo({ product, region, variantId }: GamingProductInfoProps) {
+  const variant = product.variants?.find((v) => v.id === variantId)
+  const { variantPrice } = getProductPrice({ product, variantId })
   const { selectedQuantity, setSelectedQuantity } = useQuantity()
   
-  const inventoryQuantity = product.variants?.reduce((acc, variant) => {
-    return acc + (variant?.inventory_quantity || 0)
-  }, 0) || 0
+  const inventoryQuantity = variant?.inventory_quantity || 0
 
   const maxQuantity = Math.min(inventoryQuantity, 1000000)
   const minQuantity = 100
@@ -38,8 +38,8 @@ export default function GamingProductInfo({ product, region }: GamingProductInfo
   }
 
   const calculateTotalPrice = () => {
-    if (!cheapestPrice) return 0
-    return (cheapestPrice.calculated_amount / 100) * (selectedQuantity / 1000)
+    if (!variantPrice) return 0
+    return (variantPrice.calculated_amount / 100) * (selectedQuantity / 1000)
   }
 
   return (
@@ -51,7 +51,7 @@ export default function GamingProductInfo({ product, region }: GamingProductInfo
         <div>
           <label className="block text-gray-400 text-sm mb-2">Price per 1K</label>
           <div className="bg-gray-600/50 border border-gray-500 rounded-lg p-4 text-2xl font-bold text-white">
-            {cheapestPrice ? formatPrice(cheapestPrice.calculated_amount / 100) : 'N/A'}
+            {variantPrice ? formatPrice(variantPrice.calculated_amount / 100) : 'N/A'}
           </div>
         </div>
         <div>

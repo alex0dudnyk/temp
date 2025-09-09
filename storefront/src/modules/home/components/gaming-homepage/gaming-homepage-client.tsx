@@ -7,51 +7,45 @@ import { useCallback, useEffect, useState } from "react"
 import CollectionSwitcher from "../collection-switcher"
 import ProductCard from "../product-card"
 import DynamicOptionSelector from "../dynamic-option-selector"
+import { useTheme } from "@/lib/context/theme-context"
 
 interface GamingHomepageClientProps {
   collections: HttpTypes.StoreCollection[]
-  initialCollectionId: string
-  initialProducts: HttpTypes.StoreProduct[]
   region: HttpTypes.StoreRegion
 }
 
 export default function GamingHomepageClient({
   collections,
-  initialCollectionId,
-  initialProducts,
   region,
 }: GamingHomepageClientProps) {
-  const [selectedCollectionId, setSelectedCollectionId] =
-    useState(initialCollectionId)
-  const [products, setProducts] = useState(initialProducts)
+  const { theme, getThemeByCollection } = useTheme()
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null)
+  const [products, setProducts] = useState<HttpTypes.StoreProduct[]>([])
   const [loading, setLoading] = useState(false)
 
-  const [filteredProducts, setFilteredProducts] = useState(initialProducts)
-
-
+  const [filteredProducts, setFilteredProducts] = useState<HttpTypes.StoreProduct[]>([])
   const [availableOptions, setAvailableOptions] = useState<Record<string, string[]>>({})
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string | undefined>>({})
 
   useEffect(() => {
-    if (initialProducts.length > 0) {
-      const allProductsOptions = getAllProductsOptions(initialProducts)
-      setAvailableOptions(allProductsOptions)
-      setSelectedOptions({})
+    if (theme !== null && collections.length > 0 && !selectedCollectionId) {
+      const matchingCollection = collections.find(collection => {
+        const collectionTheme = getThemeByCollection(collection.title)
+        return collectionTheme === theme
+      })
+      
+      if (matchingCollection) {
+        setSelectedCollectionId(matchingCollection.id)
+      } else {
+        // Fallback to first collection if no match
+        setSelectedCollectionId(collections[0].id)
+      }
     }
-  }, [initialProducts])
+  }, [theme, collections, selectedCollectionId, getThemeByCollection])
 
   useEffect(() => {
     const loadProducts = async () => {
-      if (
-        !selectedCollectionId ||
-        selectedCollectionId === initialCollectionId
-      ) {
-        setProducts(initialProducts)
-        const allProductsOptions = getAllProductsOptions(initialProducts)
-        setAvailableOptions(allProductsOptions)
-        setSelectedOptions({})
-        return
-      }
+      if (!selectedCollectionId) return
 
       try {
         setLoading(true)
@@ -90,7 +84,7 @@ export default function GamingHomepageClient({
     }
 
     loadProducts()
-  }, [selectedCollectionId, region.id, initialCollectionId, initialProducts])
+  }, [selectedCollectionId, region.id])
 
   useEffect(() => {
     const allVariants = products.flatMap((product) => {

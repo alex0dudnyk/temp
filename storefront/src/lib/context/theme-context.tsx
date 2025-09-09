@@ -5,7 +5,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 export type Theme = 'fifa' | 'wow'
 
 interface ThemeContextType {
-  theme: Theme
+  theme: Theme | null
   setTheme: (theme: Theme) => void
   getThemeByCollection: (collectionTitle: string) => Theme
 }
@@ -13,13 +13,20 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
+  const [theme, setTheme] = useState<Theme | null>(null)
+  const [isClient, setIsClient] = useState(false)
+
+  useEffect(() => {
+    setIsClient(true)
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('theme') as Theme
-      return savedTheme || 'fifa'
+      if (savedTheme) {
+        setTheme(savedTheme)
+      } else {
+        setTheme('fifa')
+      }
     }
-    return 'fifa'
-  })
+  }, [])
 
   const getThemeByCollection = (collectionTitle: string): Theme => {
     const lowerTitle = collectionTitle.toLowerCase()
@@ -29,6 +36,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return 'wow' 
   }
   useEffect(() => {
+    if (!isClient) return
+    
     const root = document.documentElement
     
     if (theme === 'fifa') {
@@ -40,10 +49,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('fifa-theme')
       root.classList.add('wow-theme')
     }
-    if (typeof window !== 'undefined') {
+    
+    if (theme) {
       localStorage.setItem('theme', theme)
     }
-  }, [theme])
+  }, [theme, isClient])
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, getThemeByCollection }}>

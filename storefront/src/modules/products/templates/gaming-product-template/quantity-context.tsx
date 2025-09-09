@@ -9,8 +9,14 @@ interface QuantityContextType {
 
 const QuantityContext = createContext<QuantityContextType | undefined>(undefined)
 
-export function QuantityProvider({ children }: { children: ReactNode }) {
-  const [selectedQuantity, setSelectedQuantity] = useState(600)
+export function QuantityProvider({ 
+  children, 
+  initialQuantity = 1 
+}: { 
+  children: ReactNode
+  initialQuantity?: number 
+}) {
+  const [selectedQuantity, setSelectedQuantity] = useState(initialQuantity)
 
   return (
     <QuantityContext.Provider value={{ selectedQuantity, setSelectedQuantity }}>

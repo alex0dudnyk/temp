@@ -10,10 +10,12 @@ import { useQuantity } from "./quantity-context"
 interface GamingProductActionsProps {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
+  variantId: string
 }
 
-export default function GamingProductActions({ product, region }: GamingProductActionsProps) {
-  const { cheapestPrice } = getProductPrice({ product })
+export default function GamingProductActions({ product, region, variantId }: GamingProductActionsProps) {
+  const variant = product.variants?.find((v) => v.id === variantId)
+  const { variantPrice } = getProductPrice({ product, variantId })
   const { selectedQuantity } = useQuantity()
   const [isAdding, setIsAdding] = useState(false)
   const router = useRouter()
@@ -34,12 +36,12 @@ export default function GamingProductActions({ product, region }: GamingProductA
   }
 
   const calculateTotalPrice = () => {
-    if (!cheapestPrice) return 0
-    return (cheapestPrice.calculated_amount / 100) * (selectedQuantity / 1000)
+    if (!variantPrice) return 0
+    return (variantPrice.calculated_amount) * (selectedQuantity / 1000)
   }
 
   const handleBuyNow = async () => {
-    if (!product?.variants?.[0]?.id) {
+    if (!variant?.id) {
       alert('Product variant not available')
       return
     }
@@ -52,7 +54,7 @@ export default function GamingProductActions({ product, region }: GamingProductA
         lineItems: [
           {
             productVariant: {
-              ...product.variants[0],
+              ...variant,
               product,
             },
             quantity: selectedQuantity,
@@ -92,12 +94,6 @@ export default function GamingProductActions({ product, region }: GamingProductA
         {isAdding ? 'Adding to Cart...' : 'Buy Now'}
       </button>
 
-      {/* Additional Info */}
-      <div className="mt-6 text-center text-sm text-gray-400">
-        <p>• Instant delivery</p>
-        <p>• 24/7 customer support</p>
-        <p>• Secure payment</p>
-      </div>
     </div>
   )
 }

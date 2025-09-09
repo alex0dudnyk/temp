@@ -6,7 +6,7 @@ export default function Hero() {
   const { theme } = useTheme()
 
   const getCollectionInfo = () => {
-    if (theme === 'wow') {
+    if (currentTheme === 'wow') {
       return {
         title: "World of Warcraft",
         description: "What is WoW Gold? WoW Gold is the main in-game currency, a fundamental part of the World of Warcraft economy. It is essential for a player's progression and success in end-game content. How is WoW Gold Used? Purchasing items: Buy weapons, armor, food, and other valuable items from vendors or the Auction House. Paying for services: Fund repairs to your gear, purchase mounts for faster travel, or acquire crafting materials. Trading: A universal currency for exchanging items and services with other players."
@@ -38,7 +38,9 @@ export default function Hero() {
           {/* Left side - Content */}
           <div className="flex-1 text-center lg:text-left">
             <div className="max-w-2xl">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+              <h1 className={`text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 ${
+                currentTheme === 'wow' ? 'text-yellow-400' : 'text-green-500'
+              }`}>
                 {collectionInfo.title}
               </h1>
               <p className="text-lg text-gray-300 mb-8 leading-relaxed">

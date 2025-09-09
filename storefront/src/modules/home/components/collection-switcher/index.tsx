@@ -1,12 +1,12 @@
 "use client"
 
 import { HttpTypes } from "@medusajs/types"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useTheme } from "@/lib/context/theme-context"
 
 interface CollectionSwitcherProps {
   collections: HttpTypes.StoreCollection[]
-  selectedCollectionId?: string
+  selectedCollectionId: string | null
   onCollectionChange: (collectionId: string) => void
 }
 
@@ -15,13 +15,9 @@ export default function CollectionSwitcher({
   selectedCollectionId,
   onCollectionChange,
 }: CollectionSwitcherProps) {
-  const [selectedId, setSelectedId] = useState(selectedCollectionId || collections[0]?.id)
   const { setTheme, getThemeByCollection } = useTheme()
 
   const handleCollectionSelect = (collectionId: string) => {
-    setSelectedId(collectionId)
-    
-    // Find the selected collection and change theme accordingly
     const selectedCollection = collections.find(c => c.id === collectionId)
     if (selectedCollection) {
       const newTheme = getThemeByCollection(selectedCollection.title)
@@ -67,7 +63,7 @@ export default function CollectionSwitcher({
               onClick={() => handleCollectionSelect(collection.id)}
               className={`
                 flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all duration-200
-                ${selectedId === collection.id
+                ${selectedCollectionId === collection.id
                   ? 'bg-blue-600 text-white shadow-lg'
                   : 'bg-gray-600/50 hover:bg-gray-600 border border-gray-500'
                 }
