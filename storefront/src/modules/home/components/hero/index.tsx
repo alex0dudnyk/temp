@@ -4,6 +4,8 @@ import { useTheme } from "@/lib/context/theme-context"
 
 export default function Hero() {
   const { theme } = useTheme()
+  
+  const currentTheme = theme || 'fifa'
 
   const getCollectionInfo = () => {
     if (currentTheme === 'wow') {
