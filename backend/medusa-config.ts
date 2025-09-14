@@ -82,3 +82,7 @@ module.exports = defineConfig({
     },
   },
 });
+
+console.log("Medusa config loaded");
+
+console.log("module.exports.modules", module.exports.modules);
