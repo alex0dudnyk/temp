@@ -2,6 +2,7 @@ import { Modules, defineConfig, loadEnv } from "@medusajs/framework/utils";
 import { APPROVAL_MODULE } from "./src/modules/approval";
 import { COMPANY_MODULE } from "./src/modules/company";
 import { QUOTE_MODULE } from "./src/modules/quote";
+import { VENDOR_MODULE } from "./src/modules/vendor";
 
 loadEnv(process.env.NODE_ENV!, process.cwd());
 
@@ -41,6 +42,9 @@ module.exports = defineConfig({
     }),
   },
   modules: {
+    [VENDOR_MODULE]: {
+      resolve: "./modules/vendor",
+    },
     [COMPANY_MODULE]: {
       resolve: "./modules/company",
     },

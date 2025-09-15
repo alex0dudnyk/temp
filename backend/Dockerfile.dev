@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y \
 # Enable corepack for yarn
 RUN corepack enable
 
-WORKDIR /app
+WORKDIR /server
 
 # Dependencies layer
 FROM base as dependencies
