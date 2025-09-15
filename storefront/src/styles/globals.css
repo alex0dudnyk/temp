@@ -1161,6 +1161,82 @@ body {
   .wow-theme .text-ui-fg-base {
     color: var(--wow-text) !important;
   }
+
+  /* Price Chart Styles */
+  .price-chart-container {
+    transition: all 0.3s ease;
+    min-width: 0; /* Allow flex shrinking */
+  }
+
+  .price-chart-container:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+
+  .fifa-theme .price-chart-container {
+    background: var(--fifa-card-bg) !important;
+    border-color: var(--fifa-card-border) !important;
+  }
+
+  .wow-theme .price-chart-container {
+    background: var(--wow-card-bg) !important;
+    border-color: var(--wow-card-border) !important;
+  }
+
+  /* Chart animation */
+  @keyframes drawLine {
+    from {
+      stroke-dasharray: 0 1000;
+    }
+    to {
+      stroke-dasharray: 1000 0;
+    }
+  }
+
+  .chart-line {
+    animation: drawLine 1s ease-in-out;
+  }
+
+  /* Chart responsive styles */
+  .price-chart-container svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Ensure chart text is visible */
+  .price-chart-container text {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  /* Price chart selector styles */
+  .price-chart-container select {
+    background: white !important;
+    color: #1f2937 !important;
+    border-color: #d1d5db !important;
+  }
+
+  .price-chart-container select:focus {
+    border-color: #3b82f6 !important;
+    outline: none !important;
+  }
+
+  .price-chart-container select option {
+    background: white !important;
+    color: #1f2937 !important;
+  }
+
+  /* Price chart specific styles */
+  .price-chart-container h3 {
+    color: #2563eb !important; /* Blue color for price */
+  }
+
+  .price-chart-container .percentage-change {
+    font-weight: 500;
+  }
+
+  .price-chart-container .price-subtitle {
+    color: #6b7280 !important;
+  }
   
   .fifa-theme .text-ui-fg-subtle {
     color: var(--fifa-text) !important;
