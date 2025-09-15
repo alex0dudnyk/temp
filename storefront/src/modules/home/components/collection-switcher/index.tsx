@@ -32,17 +32,8 @@ export default function CollectionSwitcher({
     if (lowerTitle.includes('wow') || lowerTitle.includes('world of warcraft')) {
       return '⚔️'
     }
-    if (lowerTitle.includes('fifa')) {
+    if (lowerTitle.includes('fc')) {
       return '⚽'
-    }
-    if (lowerTitle.includes('gold')) {
-      return '🪙'
-    }
-    if (lowerTitle.includes('item')) {
-      return '⚔️'
-    }
-    if (lowerTitle.includes('merch')) {
-      return '👕'
     }
     return '🎮'
   }

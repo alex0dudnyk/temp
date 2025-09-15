@@ -32,7 +32,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
     setIsClient(true)
   }, [])
   
-  const currentTheme = isClient ? (theme || 'fifa') : 'fifa'
+  const currentTheme = isClient ? (theme || 'fc') : 'fc'
   
   if (!product || !product.id) {
     return notFound()

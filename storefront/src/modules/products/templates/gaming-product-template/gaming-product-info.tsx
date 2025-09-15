@@ -23,14 +23,7 @@ export default function GamingProductInfo({ product, region, variantId }: Gaming
   if (typeof variant?.metadata?.required_quantity === 'number') {
     requiredQuantity = variant.metadata.required_quantity
   } else {
-    if (product.collection?.title?.toLowerCase().includes('wow')) {
-      const titleMatch = variant?.title?.match(/(\d+)/)
-      requiredQuantity = titleMatch ? parseInt(titleMatch[1]) : 1000
-    } else if (product.collection?.title?.toLowerCase().includes('fifa')) {
-      requiredQuantity = 2000
-    } else {
-      requiredQuantity = 1000
-    }
+    requiredQuantity = 1
   }
 
   const maxQuantity = variant?.inventory_quantity || 0
@@ -122,11 +115,11 @@ export default function GamingProductInfo({ product, region, variantId }: Gaming
                 onChange={(e) => handleSliderChange(Number(e.target.value))}
                 className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider"
                 style={{
-                  background: maxQuantity > minQuantity ? `linear-gradient(to right, var(--fifa-accent, #10B981) 0%, var(--fifa-accent, #10B981) ${
+                  background: maxQuantity > minQuantity ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
                     ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
-                  }%, var(--fifa-green-light, #D1FAE5) ${
+                  }%, var(--fc-green-light, #D1FAE5) ${
                     ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
-                  }%, var(--fifa-green-light, #D1FAE5) 100%)` : 'var(--fifa-green-light, #D1FAE5)',
+                  }%, var(--fc-green-light, #D1FAE5) 100%)` : 'var(--fc-green-light, #D1FAE5)',
                 }}
               />
             </div>

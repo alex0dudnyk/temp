@@ -27,14 +27,7 @@ export default function GamingProductActions({ product, region, variantId }: Gam
   if (typeof variant?.metadata?.required_quantity === 'number') {
     requiredQuantity = variant.metadata.required_quantity
   } else {
-    if (product.collection?.title?.toLowerCase().includes('wow')) {
-      const titleMatch = variant?.title?.match(/(\d+)/)
-      requiredQuantity = titleMatch ? parseInt(titleMatch[1]) : 1000
-    } else if (product.collection?.title?.toLowerCase().includes('fifa')) {
-      requiredQuantity = 2000
-    } else {
-      requiredQuantity = 1000
-    }
+    requiredQuantity = 1
   }
 
   const formatPrice = (price: number) => {

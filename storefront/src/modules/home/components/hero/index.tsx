@@ -5,7 +5,7 @@ import { useTheme } from "@/lib/context/theme-context"
 export default function Hero() {
   const { theme } = useTheme()
   
-  const currentTheme = theme || 'fifa'
+  const currentTheme = theme || 'fc'
 
   const getCollectionInfo = () => {
     if (currentTheme === 'wow') {
@@ -15,8 +15,8 @@ export default function Hero() {
       }
     } else {
       return {
-        title: "FIFA",
-        description: "How Coins Are Used: Player Purchases: Buy specific players or packs to strengthen your team. Squad Building Challenges (SBCs): Complete SBCs to earn rewards, which often include coins. Consumables: Acquire items like position modifiers or kits. Drafts: Use coins to enter game modes like FIFA Draft."
+        title: "FC",
+        description: "How Coins Are Used: Player Purchases: Buy specific players or packs to strengthen your team. Squad Building Challenges (SBCs): Complete SBCs to earn rewards, which often include coins. Consumables: Acquire items like position modifiers or kits. Drafts: Use coins to enter game modes like FC Draft."
       }
     }
   }
@@ -65,7 +65,7 @@ export default function Hero() {
                 <div className="w-80 h-80 rounded-2xl shadow-2xl overflow-hidden">
                   <img 
                     src="/avatar_fifa.jpg" 
-                    alt="FIFA Player" 
+                    alt="FC Player" 
                     className="w-full h-full object-cover"
                   />
                 </div>
