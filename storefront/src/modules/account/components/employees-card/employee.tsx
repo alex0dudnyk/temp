@@ -18,8 +18,10 @@ import {
 import { HttpTypes } from "@medusajs/types"
 import { CurrencyInput, Prompt, Text, clx, toast } from "@medusajs/ui"
 import { useState } from "react"
+import { useTranslation } from "@/hooks/use-translation"
 
 const RemoveEmployeePrompt = ({ employee }: { employee: QueryEmployee }) => {
+  const { t } = useTranslation()
   const [isRemoving, setIsRemoving] = useState(false)
 
   const handleRemove = async () => {
@@ -131,7 +133,7 @@ const Employee = ({
               {amountSpent} /{" "}
               {employee.spending_limit > 0
                 ? formatAmount(employee.spending_limit, company.currency_code!)
-                : "No limit"}{" "}
+                : t('noLimit')}{" "}
               spent
             </Text>
           </div>

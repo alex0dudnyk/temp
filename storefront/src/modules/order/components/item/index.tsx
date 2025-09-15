@@ -2,7 +2,7 @@ import { HttpTypes } from "@medusajs/types"
 import { Text } from "@medusajs/ui"
 
 import LineItemOptions from "@/modules/common/components/line-item-options"
-import Thumbnail from "@/modules/products/components/thumbnail"
+import ThumbnailClient from "@/modules/products/components/thumbnail/thumbnail-client"
 import ItemTotalPrice from "./item-total-price"
 
 type ItemProps = {
@@ -14,7 +14,7 @@ const Item = ({ item, order }: ItemProps) => {
   return (
     <tr className="flex gap-x-4">
       <td className="w-20">
-        <Thumbnail thumbnail={item.thumbnail} size="square" />
+        <ThumbnailClient thumbnail={item.thumbnail} size="square" />
       </td>
 
       <td className="flex flex-col w-full">

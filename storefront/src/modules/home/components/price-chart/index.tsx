@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { useTheme } from "@/lib/context/theme-context"
+import { useTranslation } from "@/hooks/use-translation"
 
 interface PriceData {
   time: string
@@ -16,6 +17,7 @@ interface PriceChartProps {
 type TimeRange = 'day' | 'week' | 'month'
 
 export default function PriceChart({ productTitle, currentPrice }: PriceChartProps) {
+  const { t } = useTranslation()
   const { theme } = useTheme()
   const [selectedRange, setSelectedRange] = useState<TimeRange>('day')
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
@@ -236,7 +238,7 @@ export default function PriceChart({ productTitle, currentPrice }: PriceChartPro
             )}
           </div>
           <p className="text-sm text-gray-600 mb-2 price-subtitle">
-            Price {selectedRange === 'day' ? 'today' : selectedRange === 'week' ? 'this week' : 'this month'}
+            Price {selectedRange === 'day' ? t('priceToday') : selectedRange === 'week' ? t('priceThisWeek') : t('priceThisMonth')}
           </p>
           {priceData.length > 0 && (
             <div className="flex items-center gap-4 text-sm opacity-70">
@@ -255,9 +257,9 @@ export default function PriceChart({ productTitle, currentPrice }: PriceChartPro
             onChange={(e) => setSelectedRange(e.target.value as TimeRange)}
             className="bg-white text-gray-800 px-3 py-1 rounded-lg border border-gray-300 focus:border-blue-500 focus:outline-none"
           >
-            <option value="day">Today</option>
-            <option value="week">Week</option>
-            <option value="month">Month</option>
+            <option value="day">{t('today')}</option>
+            <option value="week">{t('week')}</option>
+            <option value="month">{t('month')}</option>
           </select>
         </div>
       </div>

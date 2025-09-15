@@ -30,6 +30,33 @@ html, body {
   transition: background 0.3s ease, color 0.3s ease;
 }
 
+/* RTL Support */
+[dir="rtl"] {
+  direction: rtl;
+}
+
+[dir="rtl"] .space-x-reverse > * + * {
+  margin-left: 0;
+  margin-right: 0.5rem;
+}
+
+[dir="rtl"] .flex-row-reverse {
+  flex-direction: row-reverse;
+}
+
+/* RTL specific adjustments */
+[dir="rtl"] .header-container {
+  text-align: right;
+}
+
+[dir="rtl"] .nav-link {
+  text-align: right;
+}
+
+[dir="rtl"] .social-icons {
+  flex-direction: row-reverse;
+}
+
 /* FC Theme (Light) */
 .fc-theme html,
 .fc-theme body {

@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslation } from "@/hooks/use-translation"
+
 interface OptionSelector {
   title: string
   values: string[]
@@ -14,6 +16,7 @@ interface DynamicOptionSelectorProps {
 export default function DynamicOptionSelector({
   options,
 }: DynamicOptionSelectorProps) {
+  const { t } = useTranslation()
   
   if (options.length === 0) {
     return null
@@ -24,7 +27,7 @@ export default function DynamicOptionSelector({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold mb-6">
-            Choose options of your game:
+            {t('chooseGameOptions')}
           </h2>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-4">
@@ -38,7 +41,7 @@ export default function DynamicOptionSelector({
                   onChange={(e) => option.onChange(e.target.value)}
                   className="bg-gray-600/50 border border-gray-500 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500 min-w-[120px]"
                 >
-                  <option value="">All {option.title}</option>
+                  <option value="">{t('all')} {option.title}</option>
                   {option.values.map((value) => (
                     <option key={value} value={value}>
                       {value}

@@ -1,22 +1,24 @@
 "use client"
 
 import { useTheme } from "@/lib/context/theme-context"
+import { useTranslation } from "@/hooks/use-translation"
 
 export default function Hero() {
   const { theme } = useTheme()
+  const { t } = useTranslation()
   
   const currentTheme = theme || 'fc'
 
   const getCollectionInfo = () => {
     if (currentTheme === 'wow') {
       return {
-        title: "World of Warcraft",
-        description: "What is WoW Gold? WoW Gold is the main in-game currency, a fundamental part of the World of Warcraft economy. It is essential for a player's progression and success in end-game content. How is WoW Gold Used? Purchasing items: Buy weapons, armor, food, and other valuable items from vendors or the Auction House. Paying for services: Fund repairs to your gear, purchase mounts for faster travel, or acquire crafting materials. Trading: A universal currency for exchanging items and services with other players."
+        title: t('worldOfWarcraft'),
+        description: t('wowGoldDescription')
       }
     } else {
       return {
-        title: "EA Sports FC",
-        description: "How Coins Are Used: Player Purchases: Buy specific players or packs to strengthen your team. Squad Building Challenges (SBCs): Complete SBCs to earn rewards, which often include coins. Consumables: Acquire items like position modifiers or kits. Drafts: Use coins to enter game modes like EA Sports FC Draft."
+        title: t('eaSportsFC'),
+        description: t('fcCoinsDescription')
       }
     }
   }

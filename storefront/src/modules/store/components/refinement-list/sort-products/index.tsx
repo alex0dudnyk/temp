@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronUpDown } from "@medusajs/icons"
+import { useTranslation } from "@/hooks/use-translation"
 
 export type SortOptions = "price_asc" | "price_desc" | "created_at"
 
@@ -10,11 +11,14 @@ type SortProductsProps = {
   "data-testid"?: string
 }
 
-const sortOptions = [
-  {
-    value: "created_at",
-    label: "Latest Arrivals",
-  },
+const SortProducts = ({ sortBy, setQueryParams, "data-testid": dataTestId }: SortProductsProps) => {
+  const { t } = useTranslation()
+  
+  const sortOptions = [
+    {
+      value: "created_at",
+      label: t('latestArrivals'),
+    },
   {
     value: "price_asc",
     label: "Price: Low -> High",
@@ -40,7 +44,7 @@ const SortProducts = ({
       <div className="relative">
         <select
           className="w-full pr-8 overflow-hidden focus:outline-none appearance-none"
-          title="Sort by"
+          title={t('sortBy')}
           value={sortBy}
           onChange={(e) => handleChange(e.target.value as SortOptions)}
           data-testid={dataTestId}

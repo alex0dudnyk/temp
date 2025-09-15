@@ -5,6 +5,7 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
 import { useTheme } from "@/lib/context/theme-context"
+import { useTranslation } from "@/hooks/use-translation"
 import PriceChart from "../price-chart"
 
 interface ProductCardProps {
@@ -19,6 +20,7 @@ export default function ProductCard({
   variant,
 }: ProductCardProps) {
   const { theme } = useTheme()
+  const { t } = useTranslation()
   const inventoryQuantity =
     product.variants?.reduce((acc, variant) => {
       return acc + (variant?.inventory_quantity || 0)
@@ -94,15 +96,15 @@ export default function ProductCard({
                   {variant.title || product.title}
                 </h3>
                 <p className="text-sm opacity-70">
-                  Estimated Delivery Time: 2-4 hours
+                  {t('estimatedDeliveryTime')}
                 </p>
               </div>
             </div>
 
             <div className="mb-6">
               <div className="flex justify-between text-sm opacity-70 mb-2">
-                <span>Required: {formatQuantity(requiredQuantity)}</span>
-                <span>In Stock: {formatQuantity((variant.inventory_quantity || 0) * requiredQuantity)}</span>
+                <span>{t('required')}: {formatQuantity(requiredQuantity)}</span>
+                <span>{t('inStock')}: {formatQuantity((variant.inventory_quantity || 0) * requiredQuantity)}</span>
               </div>
               
               <div className="relative">
@@ -111,7 +113,7 @@ export default function ProductCard({
                   style={{ left: `${getBadgePosition()}%` }}
                 >
                   <div className={`${getBadgeStyles().badge} px-3 py-1 rounded-lg text-sm font-medium shadow-lg whitespace-nowrap`}>
-                    {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || 'Coins'}
+                    {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || t('coins')}
                   </div>
                   <div className={`absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent ${getBadgeStyles().arrow}`}></div>
                 </div>
@@ -155,7 +157,7 @@ export default function ProductCard({
               <div className="mb-2">
                 <div className="flex items-center gap-2">
                   <p className="text-sm opacity-70">
-                    Price:
+                    {t('price')}:
                   </p>
                   <p className="text-2xl font-bold">
                     {variantPrice ? "$" + (variantPrice.calculated_price_number * selectedQuantity).toFixed(2) : "N/A"}
@@ -168,7 +170,7 @@ export default function ProductCard({
               href={`/products/${product.handle}/${variant.id}?quantity=${selectedQuantity}`}
               className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-200 theme-more-button"
             >
-              More
+              {t('more')}
             </LocalizedClientLink>
           </div>
         </div>

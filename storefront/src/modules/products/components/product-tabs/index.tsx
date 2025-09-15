@@ -4,19 +4,21 @@ import { HttpTypes } from "@medusajs/types"
 import { Table, Text } from "@medusajs/ui"
 import Markdown from "react-markdown"
 import Accordion from "./accordion"
+import { useTranslation } from "@/hooks/use-translation"
 
 type ProductTabsProps = {
   product: HttpTypes.StoreProduct
 }
 
 const ProductTabs = ({ product }: ProductTabsProps) => {
+  const { t } = useTranslation()
   const tabs = [
     {
-      label: "Description",
+      label: t('description'),
       component: <ProductSpecsTab product={product} />,
     },
     {
-      label: "Specifications",
+      label: t('specifications'),
       component: <ProductSpecificationsTab product={product} />,
     },
   ]

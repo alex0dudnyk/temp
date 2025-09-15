@@ -14,6 +14,7 @@ import { B2BCustomer } from "@/types"
 import { ApprovalStatusType } from "@/types/approval"
 import { ExclamationCircle } from "@medusajs/icons"
 import { Container } from "@medusajs/ui"
+import { useTranslation } from "@/hooks/use-translation"
 
 type SummaryProps = {
   customer: B2BCustomer | null
@@ -21,6 +22,7 @@ type SummaryProps = {
 }
 
 const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
+  const { t } = useTranslation()
   const { handleEmptyCart, cart } = useCart()
 
   if (!cart) return null
@@ -62,9 +64,9 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
         >
           {customer
             ? spendLimitExceeded
-              ? "Spending Limit Exceeded"
-              : "Checkout"
-            : "Log in to Checkout"}
+              ? t('spendingLimitExceeded')
+              : t('checkout')
+            : t('logInToCheckout')}
         </Button>
       </LocalizedClientLink>
       {!!customer && (

@@ -15,6 +15,7 @@ import { PaymentElement } from "@stripe/react-stripe-js"
 import { StripePaymentElementOptions } from "@stripe/stripe-js"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "@/hooks/use-translation"
 
 const Payment = ({
   cart,
@@ -23,6 +24,7 @@ const Payment = ({
   cart: any
   availablePaymentMethods: any[]
 }) => {
+  const { t } = useTranslation()
   const activeSession = cart.payment_collection?.payment_sessions?.find(
     (paymentSession: any) => paymentSession.status === "pending"
   )
@@ -207,8 +209,8 @@ const Payment = ({
               data-testid="submit-payment-button"
             >
               {!activeSession && isStripeFunc(selectedPaymentMethod)
-                ? " Enter payment details"
-                : "Next step"}
+                ? t('enterPaymentDetails')
+                : t('nextStep')}
             </Button>
           </div>
         </div>

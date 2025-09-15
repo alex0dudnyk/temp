@@ -7,8 +7,10 @@ import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
 import { Container, Text, clx, toast } from "@medusajs/ui"
 import { useState } from "react"
+import { useTranslation } from "@/hooks/use-translation"
 
 const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
+  const { t } = useTranslation()
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -28,7 +30,7 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
     setIsSaving(false)
     setIsEditing(false)
 
-    toast.success("Customer updated")
+    toast.success(t('customerUpdated'))
   }
 
   return (

@@ -1,6 +1,7 @@
 import Input from "@/modules/common/components/input"
 import { B2BCart, B2BCustomer } from "@/types"
 import React, { useEffect, useMemo, useState } from "react"
+import { useTranslation } from "@/hooks/use-translation"
 
 const ContactDetailsForm = ({
   customer,
@@ -9,6 +10,7 @@ const ContactDetailsForm = ({
   customer: B2BCustomer | null
   cart: B2BCart | null
 }) => {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<Record<string, string>>({
     email: "",
     invoice_recipient: "",
@@ -51,7 +53,7 @@ const ContactDetailsForm = ({
   return (
     <div className="flex flex-col small:grid small:grid-cols-2 gap-4">
       <Input
-        label="Email"
+        label={t('email')}
         name="email"
         autoComplete="email"
         value={formData["email"]}
@@ -61,7 +63,7 @@ const ContactDetailsForm = ({
         className="small:col-span-2"
       />
       <Input
-        label="Invoice recipient"
+        label={t('invoiceRecipient')}
         name="invoice_recipient"
         autoComplete="family-name"
         value={formData["invoice_recipient"]}
@@ -69,14 +71,14 @@ const ContactDetailsForm = ({
         data-testid="invoice-recipient-input"
       />
       <Input
-        label="Cost center"
+        label={t('costCenter')}
         name="cost_center"
         value={formData["cost_center"]}
         onChange={handleChange}
         data-testid="cost-center-input"
       />
       <Input
-        label="Requisition number"
+        label={t('requisitionNumber')}
         name="requisition_number"
         value={formData["requisition_number"]}
         onChange={handleChange}
@@ -91,7 +93,7 @@ const ContactDetailsForm = ({
       />
       <div className="col-span-2">
         <Input
-          label="Notes"
+          label={t('notes')}
           name="notes"
           value={formData["notes"]}
           onChange={handleChange}

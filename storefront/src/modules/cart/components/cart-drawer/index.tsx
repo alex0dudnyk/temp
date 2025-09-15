@@ -18,6 +18,7 @@ import { ExclamationCircle, LockClosedSolidMini } from "@medusajs/icons"
 import { Drawer, Text } from "@medusajs/ui"
 import { usePathname } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useTranslation } from "@/hooks/use-translation"
 
 type CartDrawerProps = {
   customer: B2BCustomer | null
@@ -33,6 +34,7 @@ const CartDrawer = ({
     undefined
   )
   const [isOpen, setIsOpen] = useState(false)
+  const { t } = useTranslation()
 
   const open = () => setIsOpen(true)
   const close = () => setIsOpen(false)
@@ -133,7 +135,7 @@ const CartDrawer = ({
                       amount: subtotal,
                       currency_code: cart.currency_code,
                     })
-                  : "Cart"}
+                  : t('cart')}
               </span>
               <div className="cart-badge">
                 {totalItems}
@@ -148,8 +150,8 @@ const CartDrawer = ({
           <Drawer.Header className="flex self-center">
             <Drawer.Title className="text-white">
               {totalItems > 0
-                ? `You have ${totalItems} items in your cart`
-                : "Your cart is empty"}
+                ? t('youHaveItemsInCart', { count: totalItems })
+                : t('emptyCart')}
             </Drawer.Title>
           </Drawer.Header>
           {cart?.approvals && cart.approvals.length > 0 && (
@@ -179,7 +181,7 @@ const CartDrawer = ({
                     />
                   )}
                   <div className="flex justify-between">
-                    <Text className="text-white">Subtotal</Text>
+                    <Text className="text-white">{t('subtotal')}</Text>
                     <Text className="text-white">
                       {convertToLocale({
                         amount: subtotal,
@@ -194,7 +196,7 @@ const CartDrawer = ({
                         className="w-full"
                         size="large"
                       >
-                        View Cart
+                        {t('viewCart')}
                       </Button>
                     </LocalizedClientLink>
                     <LocalizedClientLink href={checkoutPath}>
@@ -206,17 +208,16 @@ const CartDrawer = ({
                         <LockClosedSolidMini />
                         {customer
                           ? spendLimitExceeded
-                            ? "Spending Limit Exceeded"
-                            : "Secure Checkout"
-                          : "Log in to checkout"}
+                            ? t('spendingLimitExceeded')
+                            : t('secureCheckout')
+                          : t('logInToCheckout')}
                       </Button>
                     </LocalizedClientLink>
                     {spendLimitExceeded && (
                       <div className="flex items-center gap-x-2 bg-gray-600/30 p-3 rounded-md shadow-borders-base">
                         <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
                         <p className="text-white text-xs">
-                          This order exceeds your spending limit. Please contact
-                          your manager for approval.
+                          {t('spendingLimitMessage')}
                         </p>
                       </div>
                     )}
