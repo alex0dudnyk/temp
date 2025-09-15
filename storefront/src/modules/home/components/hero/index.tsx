@@ -15,8 +15,8 @@ export default function Hero() {
       }
     } else {
       return {
-        title: "FC",
-        description: "How Coins Are Used: Player Purchases: Buy specific players or packs to strengthen your team. Squad Building Challenges (SBCs): Complete SBCs to earn rewards, which often include coins. Consumables: Acquire items like position modifiers or kits. Drafts: Use coins to enter game modes like FC Draft."
+        title: "EA Sports FC",
+        description: "How Coins Are Used: Player Purchases: Buy specific players or packs to strengthen your team. Squad Building Challenges (SBCs): Complete SBCs to earn rewards, which often include coins. Consumables: Acquire items like position modifiers or kits. Drafts: Use coins to enter game modes like EA Sports FC Draft."
       }
     }
   }
