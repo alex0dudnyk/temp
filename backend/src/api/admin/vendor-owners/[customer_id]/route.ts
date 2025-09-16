@@ -6,6 +6,20 @@ export const PUT = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   const { sales_channel_id } = req.validatedBody as any;
 
   const link = req.scope.resolve(ContainerRegistrationKeys.LINK);
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
+
+  // Заборонити більше ніж один sales_channel на кастомера
+  const { data: existingLinks } = await query.graph({
+    entity: "sales_channel_customer",
+    fields: ["sales_channel_id"],
+    filters: { customer_id },
+  });
+  if (existingLinks.length > 0) {
+    return res.status(409).json({
+      message: "Customer is already assigned to a sales channel",
+      existing_sales_channel_id: existingLinks[0].sales_channel_id,
+    });
+  }
 
   await link.create({
     [Modules.SALES_CHANNEL]: { sales_channel_id },
@@ -28,4 +42,3 @@ export const DELETE = async (req: AuthenticatedMedusaRequest, res: MedusaRespons
 
   res.json({ success: true });
 };
-

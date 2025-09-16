@@ -1,8 +1,7 @@
 'use client';
 
-import { medusa } from '@/lib/medusa-client';
-import { salesChannelStore } from '@/lib/sales-channel-store';
-import { Badge, Box, Container, Flex, Heading, Spinner, Table, Text, VStack } from '@chakra-ui/react';
+import { medusaFetch } from '@/lib/medusa-client';
+import { Badge, Box, Button, Container, Flex, HStack, Heading, Input, Spinner, Table, Text, VStack } from '@chakra-ui/react';
 import { AdminOrder } from '@medusajs/types';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -13,34 +12,26 @@ export default function OrdersPage() {
   const [commissionPercentage, setCommissionPercentage] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [limit, setLimit] = useState(20);
+  const [offset, setOffset] = useState(0);
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
     async function fetchOrders() {
       try {
-        const salesChannelId = await salesChannelStore.getCurrentUserSalesChannelId();
-        const commission = await salesChannelStore.getCurrentUserCommissionPercentage();
+        // Optional: commission can be fetched later from a dedicated endpoint if needed
+        setCommissionPercentage(null);
 
-        console.log('salesChannelId', salesChannelId);
-        console.log('commissionPercentage', commission);
+        const params = new URLSearchParams();
+        params.set('fields', 'total,currency_code,display_id,*customer,*payment_collections,*fulfillments,*items,*summary');
+        params.set('limit', String(limit));
+        params.set('offset', String(offset));
+        if (q) params.set('q', q);
 
-        // Block access if no sales channel assigned
-        if (!salesChannelId) {
-          setError('No sales channel assigned');
-          setLoading(false);
-          return;
-        }
-
-        setCommissionPercentage(commission);
-
-        const queryParams: any = {
-          fields: 'total,currency_code,display_id,*customer,*payment_collections,*fulfillments,*items,*summary',
-          limit: 50,
-          sales_channel_id: [salesChannelId]
-        };
-
-        const response = await medusa.admin.order.list(queryParams);
-
-        setOrders(response.orders);
+        const response: any = await medusaFetch(`/store/custom-admin/orders?${params.toString()}`);
+        setOrders((response?.orders || []) as AdminOrder[]);
+        setCount(response?.count || 0);
       } catch (err) {
         console.error('Error fetching orders:', err);
         setError(err instanceof Error ? err.message : 'Failed to fetch orders');
@@ -50,7 +41,7 @@ export default function OrdersPage() {
     }
 
     fetchOrders();
-  }, []);
+  }, [q, limit, offset]);
 
   const formatDate = (dateString: string | Date) => {
     const date = new Date(dateString);
@@ -76,7 +67,7 @@ export default function OrdersPage() {
 
   const calculateCommission = (orderTotal: number) => {
     if (!commissionPercentage) return null;
-    return salesChannelStore.calculateCommission(orderTotal, commissionPercentage);
+    return Math.round(orderTotal * commissionPercentage) / 100;
   };
 
   const getPaymentStatusColor = (status: string) => {
@@ -135,6 +126,11 @@ export default function OrdersPage() {
         <Heading size="lg" textAlign="center" color="gray.700">
           Orders Management
         </Heading>
+
+        <HStack>
+          <Input placeholder="Search orders..." value={q} onChange={(e) => { setOffset(0); setQ(e.target.value); }} />
+          <Button onClick={() => { setOffset(0); }}>Search</Button>
+        </HStack>
 
         <Box
           w="100%"
@@ -258,6 +254,12 @@ export default function OrdersPage() {
             </Table.Body>
           </Table.Root>
         </Box>
+
+        <HStack justify="space-between">
+          <Button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>Prev</Button>
+          <Text>Showing {orders.length} of {count}</Text>
+          <Button disabled={offset + orders.length >= count} onClick={() => setOffset(offset + limit)}>Next</Button>
+        </HStack>
 
         {orders.length === 0 && (
           <Flex justify="center" align="center" minH="200px">

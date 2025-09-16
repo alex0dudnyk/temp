@@ -1,7 +1,6 @@
 'use client';
 
-import { medusa } from '@/lib/medusa-client';
-import { salesChannelStore } from '@/lib/sales-channel-store';
+import { medusaFetch } from '@/lib/medusa-client';
 import {
   Box,
   Button,
@@ -35,6 +34,10 @@ export default function ProductDetailPage() {
   const [updating, setUpdating] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<string[]>([]);
   const [currentSalesChannelId, setCurrentSalesChannelId] = useState<string | null>(null);
+  const [hiddenProductIds, setHiddenProductIds] = useState<Set<string>>(new Set());
+  const [oosProductIds, setOosProductIds] = useState<Set<string>>(new Set());
+  const [hiddenVariantIds, setHiddenVariantIds] = useState<Set<string>>(new Set());
+  const [oosVariantIds, setOosVariantIds] = useState<Set<string>>(new Set());
 
   // Helper function to sort product variants by created_at
   const sortProductVariants = (product: AdminProduct): AdminProduct => {
@@ -51,16 +54,21 @@ export default function ProductDetailPage() {
 
     async function fetchProduct() {
       try {
-        // Get current sales channel
-        const salesChannelId = await salesChannelStore.getCurrentUserSalesChannelId();
-        setCurrentSalesChannelId(salesChannelId);
+        const response: any = await medusaFetch(`/store/custom-admin/products/${productId}?fields=*variants,*variants.prices,*variants.options,*variants.metadata,*images,*options,*options.values,+metadata`);
+        setProduct(sortProductVariants(response.product as AdminProduct));
 
-        const response = await medusa.admin.product.retrieve(productId, {
-          fields: '*variants,*variants.prices,*variants.options,*variants.metadata,*images,*options,*options.values,+metadata'
-        });
-
-        // Sort variants by created_at before setting the product
-        setProduct(sortProductVariants(response.product));
+        const [hiddenProducts, oosProducts, hiddenVariants, oosVariants, me]: any[] = await Promise.all([
+          medusaFetch('/store/vendor/visibility/products') as Promise<any>,
+          medusaFetch('/store/vendor/stock/products') as Promise<any>,
+          medusaFetch('/store/vendor/visibility/variants') as Promise<any>,
+          medusaFetch('/store/vendor/stock/variants') as Promise<any>,
+          medusaFetch('/store/vendor') as Promise<any>,
+        ]);
+        setHiddenProductIds(new Set(((hiddenProducts && hiddenProducts.hidden_product_ids) || []) as string[]));
+        setOosProductIds(new Set(((oosProducts && oosProducts.oos_product_ids) || []) as string[]));
+        setHiddenVariantIds(new Set(((hiddenVariants && hiddenVariants.hidden_variant_ids) || []) as string[]));
+        setOosVariantIds(new Set(((oosVariants && oosVariants.oos_variant_ids) || []) as string[]));
+        setCurrentSalesChannelId(Array.isArray(me?.sales_channel_ids) && me.sales_channel_ids.length ? me.sales_channel_ids[0] : null);
       } catch (err) {
         console.error('Error fetching product:', err);
         setError(err instanceof Error ? err.message : 'Failed to fetch product details');
@@ -116,42 +124,30 @@ export default function ProductDetailPage() {
     if (variant.inventory_quantity === 0) return variant.allow_backorder ? 'Out of stock (backorder allowed)' : 'Out of stock';
     return variant.inventory_quantity.toString();
   };
-  // Function to update product metadata
+  // Function to update product metadata via vendor endpoints
   const updateProductMetadata = async (key: 'OutOfStock' | 'NotVisible', value: boolean) => {
-    if (!product || !currentSalesChannelId || updating) return;
+    if (!product || updating) return;
 
     setUpdating(true);
     try {
-      const existingMetadata = product.metadata || {};
-      let updatedMetadata = { ...existingMetadata };
-
-      if (value) {
-        // Add or update metadata for current sales channel
-        const existingKeyData = updatedMetadata[key];
-        updatedMetadata[key] = {
-          ...(typeof existingKeyData === 'object' && existingKeyData !== null ? existingKeyData : {}),
-          [currentSalesChannelId]: true
-        };
-      } else {
-        // Remove metadata for current sales channel
-        const existingKeyData = updatedMetadata[key];
-        if (existingKeyData && typeof existingKeyData === 'object' && existingKeyData !== null) {
-          const keyMetadata = { ...existingKeyData };
-          delete keyMetadata[currentSalesChannelId];
-
-          // Keep the key even if empty
-          updatedMetadata[key] = keyMetadata;
+      if (key === 'NotVisible') {
+        if (value) {
+          await medusaFetch('/store/vendor/visibility/products/hide', { method: 'POST', body: { ids: [product.id] } as any } as any);
+          setHiddenProductIds((prev) => new Set(prev).add(product.id));
+        } else {
+          await medusaFetch('/store/vendor/visibility/products/show', { method: 'POST', body: { ids: [product.id] } as any } as any);
+          setHiddenProductIds((prev) => { const s = new Set(prev); s.delete(product.id); return s; });
         }
       }
-
-      const response = await medusa.admin.product.update(product.id, {
-        metadata: updatedMetadata
-      });
-
-      // Update local state with the new product data
-      setProduct(sortProductVariants(response.product));
-      console.log(`Product metadata ${key} updated for sales channel ${currentSalesChannelId}`);
-
+      if (key === 'OutOfStock') {
+        if (value) {
+          await medusaFetch('/store/vendor/stock/products/mark-oos', { method: 'POST', body: { ids: [product.id] } as any } as any);
+          setOosProductIds((prev) => new Set(prev).add(product.id));
+        } else {
+          await medusaFetch('/store/vendor/stock/products/mark-in-stock', { method: 'POST', body: { ids: [product.id] } as any } as any);
+          setOosProductIds((prev) => { const s = new Set(prev); s.delete(product.id); return s; });
+        }
+      }
     } catch (err) {
       console.error('Error updating product metadata:', err);
       setError(err instanceof Error ? err.message : 'Failed to update product metadata');
@@ -160,73 +156,28 @@ export default function ProductDetailPage() {
     }
   };
 
-  // Function to update variant metadata
+  // Function to update variant metadata via vendor endpoints
   const updateVariantMetadata = async (variantId: string, key: 'OutOfStock' | 'NotVisible', value: boolean) => {
-    if (!product || !currentSalesChannelId || updating) return;
+    if (!product || updating) return;
 
     setUpdating(true);
     try {
-      const variant = product.variants?.find(v => v.id === variantId);
-      if (!variant) return;
-
-      const existingMetadata = variant.metadata || {};
-      let updatedMetadata = { ...existingMetadata };
-
-      if (value) {
-        // Add or update metadata for current sales channel
-        const existingKeyData = updatedMetadata[key];
-        updatedMetadata[key] = {
-          ...(typeof existingKeyData === 'object' && existingKeyData !== null ? existingKeyData : {}),
-          [currentSalesChannelId]: true
-        };
-            } else {
-        // Remove metadata for current sales channel
-        const existingKeyData = updatedMetadata[key];
-        if (existingKeyData && typeof existingKeyData === 'object' && existingKeyData !== null) {
-          const keyMetadata = { ...existingKeyData };
-          delete keyMetadata[currentSalesChannelId];
-
-          // Keep the key even if empty
-          updatedMetadata[key] = keyMetadata;
+      if (key === 'NotVisible') {
+        if (value) {
+          await medusaFetch('/store/vendor/visibility/variants/hide', { method: 'POST', body: { ids: [variantId] } as any } as any);
+          setHiddenVariantIds((prev) => new Set(prev).add(variantId));
+        } else {
+          await medusaFetch('/store/vendor/visibility/variants/show', { method: 'POST', body: { ids: [variantId] } as any } as any);
+          setHiddenVariantIds((prev) => { const s = new Set(prev); s.delete(variantId); return s; });
         }
       }
-
-      // Try to update variant using direct variant update
-      try {
-        // First try medusa.admin.productVariant.update
-        if ('productVariant' in medusa.admin && medusa.admin.productVariant && typeof medusa.admin.productVariant === 'object' && 'update' in medusa.admin.productVariant) {
-          await (medusa.admin.productVariant as any).update(variantId, {
-            metadata: updatedMetadata
-          });
-          console.log(`Variant metadata ${key} updated for sales channel ${currentSalesChannelId} using direct variant update`);
-
-          // Refetch product to get updated data
-          const response = await medusa.admin.product.retrieve(product.id, {
-            fields: '*variants,*variants.prices,*variants.options,*variants.metadata,*images,*options,*options.values,+metadata'
-          });
-          setProduct(sortProductVariants(response.product));
+      if (key === 'OutOfStock') {
+        if (value) {
+          await medusaFetch('/store/vendor/stock/variants/mark-oos', { method: 'POST', body: { ids: [variantId] } as any } as any);
+          setOosVariantIds((prev) => new Set(prev).add(variantId));
         } else {
-          throw new Error('Direct variant update not available');
-        }
-      } catch (directUpdateError) {
-        console.warn('Direct variant update failed, trying alternative approach:', directUpdateError);
-
-        // Fallback: update via product update with all variants
-        const updatedVariants = product.variants?.map(v =>
-          v.id === variantId ? { id: v.id, metadata: updatedMetadata } : { id: v.id, metadata: v.metadata }
-        );
-
-        if (updatedVariants) {
-          await medusa.admin.product.update(product.id, {
-            variants: updatedVariants
-          });
-          console.log(`Variant metadata ${key} updated for sales channel ${currentSalesChannelId} using product update`);
-
-          // Refetch product to get updated data
-          const response = await medusa.admin.product.retrieve(product.id, {
-            fields: '*variants,*variants.prices,*variants.options,*variants.metadata,*images,*options,*options.values,+metadata'
-          });
-          setProduct(sortProductVariants(response.product));
+          await medusaFetch('/store/vendor/stock/variants/mark-in-stock', { method: 'POST', body: { ids: [variantId] } as any } as any);
+          setOosVariantIds((prev) => { const s = new Set(prev); s.delete(variantId); return s; });
         }
       }
 
@@ -240,17 +191,16 @@ export default function ProductDetailPage() {
 
   // Helper functions to check metadata state
   const isProductMetadataActive = (key: 'OutOfStock' | 'NotVisible'): boolean => {
-    if (!product?.metadata || !currentSalesChannelId) return false;
-    const keyData = product.metadata[key];
-    if (!keyData || typeof keyData !== 'object' || keyData === null) return false;
-    return Boolean(keyData[currentSalesChannelId]);
+    if (!product) return false;
+    if (key === 'NotVisible') return hiddenProductIds.has(product.id);
+    if (key === 'OutOfStock') return oosProductIds.has(product.id);
+    return false;
   };
 
   const isVariantMetadataActive = (variant: AdminProductVariant, key: 'OutOfStock' | 'NotVisible'): boolean => {
-    if (!variant.metadata || !currentSalesChannelId) return false;
-    const keyData = variant.metadata[key];
-    if (!keyData || typeof keyData !== 'object' || keyData === null) return false;
-    return Boolean(keyData[currentSalesChannelId]);
+    if (key === 'NotVisible') return hiddenVariantIds.has(variant.id);
+    if (key === 'OutOfStock') return oosVariantIds.has(variant.id);
+    return false;
   };
 
   if (loading) {
@@ -371,46 +321,46 @@ export default function ProductDetailPage() {
                 </VStack>
 
                 {/* Product Metadata Controls */}
-                {currentSalesChannelId && (
-                  <Box w="100%">
-                    <Text fontWeight="semibold" mb={3}>Product Controls</Text>
-                    <VStack align="start" gap={3} bg="gray.50" p={4} borderRadius="md">
-                      <HStack gap={4} w="100%">
-                        <input
-                          type="checkbox"
-                          checked={isProductMetadataActive('OutOfStock')}
-                          onChange={(e) => updateProductMetadata('OutOfStock', e.target.checked)}
-                          disabled={updating}
-                        />
-                        <VStack align="start" gap={0}>
-                          <Text fontSize="sm" fontWeight="medium">Out of Stock</Text>
-                          <Text fontSize="xs" color="gray.500">
-                            Mark this product as out of stock for current sales channel
-                          </Text>
-                        </VStack>
-                      </HStack>
+                <Box w="100%">
+                  <Text fontWeight="semibold" mb={3}>Product Controls</Text>
+                  <VStack align="start" gap={3} bg="gray.50" p={4} borderRadius="md">
+                    <HStack gap={4} w="100%">
+                      <input
+                        type="checkbox"
+                        checked={isProductMetadataActive('OutOfStock')}
+                        onChange={(e) => updateProductMetadata('OutOfStock', e.target.checked)}
+                        disabled={updating}
+                      />
+                      <VStack align="start" gap={0}>
+                        <Text fontSize="sm" fontWeight="medium">Out of Stock</Text>
+                        <Text fontSize="xs" color="gray.500">
+                          Mark this product as out of stock for current vendor channel
+                        </Text>
+                      </VStack>
+                    </HStack>
 
-                      <HStack gap={4} w="100%">
-                        <input
-                          type="checkbox"
-                          checked={isProductMetadataActive('NotVisible')}
-                          onChange={(e) => updateProductMetadata('NotVisible', e.target.checked)}
-                          disabled={updating}
-                        />
-                        <VStack align="start" gap={0}>
-                          <Text fontSize="sm" fontWeight="medium">Not Visible</Text>
-                          <Text fontSize="xs" color="gray.500">
-                            Hide this product from current sales channel
-                          </Text>
-                        </VStack>
-                      </HStack>
+                    <HStack gap={4} w="100%">
+                      <input
+                        type="checkbox"
+                        checked={isProductMetadataActive('NotVisible')}
+                        onChange={(e) => updateProductMetadata('NotVisible', e.target.checked)}
+                        disabled={updating}
+                      />
+                      <VStack align="start" gap={0}>
+                        <Text fontSize="sm" fontWeight="medium">Not Visible</Text>
+                        <Text fontSize="xs" color="gray.500">
+                          Hide this product from current vendor channel
+                        </Text>
+                      </VStack>
+                    </HStack>
 
+                    {currentSalesChannelId && (
                       <Text fontSize="xs" color="gray.400">
                         Current Sales Channel: {currentSalesChannelId}
                       </Text>
-                    </VStack>
-                  </Box>
-                )}
+                    )}
+                  </VStack>
+                </Box>
               </VStack>
             </GridItem>
           </Grid>
@@ -439,9 +389,7 @@ export default function ProductDetailPage() {
                     <Table.ColumnHeader>SKU</Table.ColumnHeader>
                     <Table.ColumnHeader>Price</Table.ColumnHeader>
                     <Table.ColumnHeader>Options</Table.ColumnHeader>
-                    {currentSalesChannelId && (
-                      <Table.ColumnHeader>Controls</Table.ColumnHeader>
-                    )}
+                    <Table.ColumnHeader>Controls</Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
@@ -486,7 +434,7 @@ export default function ProductDetailPage() {
                             <VStack align="start" gap={1}>
                               {Object.entries(variant.options).map(([key, value]) => (
                                 <Text key={key} fontSize="sm">
-                                  <strong>{key}:</strong> {typeof value === 'object' && value && 'value' in value ? String(value.value) : String(value)}
+                                  <strong>{key}:</strong> {typeof value === 'object' && value && 'value' in value ? String((value as any).value) : String(value)}
                                 </Text>
                               ))}
                             </VStack>
@@ -497,30 +445,28 @@ export default function ProductDetailPage() {
                           )}
                         </Table.Cell>
 
-                        {currentSalesChannelId && (
-                          <Table.Cell>
-                            <VStack align="start" gap={2}>
-                              <HStack gap={2}>
-                                <input
-                                  type="checkbox"
-                                  checked={isVariantMetadataActive(variant, 'OutOfStock')}
-                                  onChange={(e) => updateVariantMetadata(variant.id, 'OutOfStock', e.target.checked)}
-                                  disabled={updating}
-                                />
-                                <Text fontSize="xs">Out of Stock</Text>
-                              </HStack>
-                              <HStack gap={2}>
-                                <input
-                                  type="checkbox"
-                                  checked={isVariantMetadataActive(variant, 'NotVisible')}
-                                  onChange={(e) => updateVariantMetadata(variant.id, 'NotVisible', e.target.checked)}
-                                  disabled={updating}
-                                />
-                                <Text fontSize="xs">Not Visible</Text>
-                              </HStack>
-                            </VStack>
-                          </Table.Cell>
-                        )}
+                        <Table.Cell>
+                          <VStack align="start" gap={2}>
+                            <HStack gap={2}>
+                              <input
+                                type="checkbox"
+                                checked={isVariantMetadataActive(variant, 'OutOfStock')}
+                                onChange={(e) => updateVariantMetadata(variant.id, 'OutOfStock', e.target.checked)}
+                                disabled={updating}
+                              />
+                              <Text fontSize="xs">Out of Stock</Text>
+                            </HStack>
+                            <HStack gap={2}>
+                              <input
+                                type="checkbox"
+                                checked={isVariantMetadataActive(variant, 'NotVisible')}
+                                onChange={(e) => updateVariantMetadata(variant.id, 'NotVisible', e.target.checked)}
+                                disabled={updating}
+                              />
+                              <Text fontSize="xs">Not Visible</Text>
+                            </HStack>
+                          </VStack>
+                        </Table.Cell>
                       </Table.Row>
                     );
                   })}

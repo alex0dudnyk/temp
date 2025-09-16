@@ -1,8 +1,7 @@
 'use client';
 
-import { medusa } from '@/lib/medusa-client';
-import { salesChannelStore } from '@/lib/sales-channel-store';
-import { Badge, Box, Container, Flex, Heading, Image, Spinner, Table, Text, VStack } from '@chakra-ui/react';
+import { medusaFetch } from '@/lib/medusa-client';
+import { Badge, Box, Button, Container, Flex, HStack, Heading, Image, Input, Spinner, Table, Text, VStack } from '@chakra-ui/react';
 import { AdminProduct } from '@medusajs/types';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -11,30 +10,23 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [limit, setLimit] = useState(20);
+  const [offset, setOffset] = useState(0);
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
     async function fetchProducts() {
       try {
-        const salesChannelId = await salesChannelStore.getCurrentUserSalesChannelId();
+        const params = new URLSearchParams();
+        params.set('fields', '*variants,*variants.prices,*images');
+        params.set('limit', String(limit));
+        params.set('offset', String(offset));
+        if (q) params.set('q', q);
 
-        console.log('salesChannelId', salesChannelId);
-
-        // Block access if no sales channel assigned
-        if (!salesChannelId) {
-          setError('No sales channel assigned');
-          setLoading(false);
-          return;
-        }
-
-        const queryParams: any = {
-          fields: '*variants,*variants.prices,*images',
-          limit: 50,
-          sales_channel_id: [salesChannelId]
-        };
-
-        const response = await medusa.admin.product.list(queryParams);
-
-        setProducts(response.products as AdminProduct[]);
+        const response: any = await medusaFetch(`/store/custom-admin/products?${params.toString()}`);
+        setProducts((response?.products || []) as AdminProduct[]);
+        setCount(response?.count || 0);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch products');
       } finally {
@@ -43,7 +35,7 @@ export default function ProductsPage() {
     }
 
     fetchProducts();
-  }, [router]);
+  }, [router, q, limit, offset]);
 
   const getProductPrice = (product: AdminProduct) => {
     if (!product.variants || product.variants.length === 0) return null;
@@ -106,6 +98,11 @@ export default function ProductsPage() {
         <Heading size="lg" textAlign="center" color="gray.700">
           Products Management
         </Heading>
+
+        <HStack>
+          <Input placeholder="Search products..." value={q} onChange={(e) => { setOffset(0); setQ(e.target.value); }} />
+          <Button onClick={() => { setOffset(0); }}>Search</Button>
+        </HStack>
 
         <Box
           w="100%"
@@ -230,6 +227,12 @@ export default function ProductsPage() {
             </Table.Body>
           </Table.Root>
         </Box>
+
+        <HStack justify="space-between">
+          <Button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>Prev</Button>
+          <Text>Showing {products.length} of {count}</Text>
+          <Button disabled={offset + products.length >= count} onClick={() => setOffset(offset + limit)}>Next</Button>
+        </HStack>
 
         {products.length === 0 && (
           <Flex justify="center" align="center" minH="200px">

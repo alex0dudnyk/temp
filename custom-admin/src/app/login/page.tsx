@@ -14,7 +14,7 @@ export default function LoginPage() {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      await medusa.auth.login("user", "emailpass", { email, password });
+      await medusa.auth.login("customer", "emailpass", { email, password });
       router.push('/');
     } catch (e) {
       window.alert('Login failed');

@@ -21,12 +21,26 @@ export const POST = async (req: AuthenticatedMedusaRequest, res: MedusaResponse)
 
   const customerModule = req.scope.resolve(Modules.CUSTOMER);
   const link = req.scope.resolve(ContainerRegistrationKeys.LINK);
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
 
   // Знайти існуючого кастомера за email
   const customers = await customerModule.listCustomers({ email });
   const customer = customers?.[0];
   if (!customer) {
     return res.status(404).json({ message: "Customer not found" });
+  }
+
+  // Заборонити більше ніж один sales_channel на кастомера
+  const { data: existingLinks } = await query.graph({
+    entity: "sales_channel_customer",
+    fields: ["sales_channel_id"],
+    filters: { customer_id: (customer as any).id },
+  });
+  if (existingLinks.length > 0) {
+    return res.status(409).json({
+      message: "Customer is already assigned to a sales channel",
+      existing_sales_channel_id: existingLinks[0].sales_channel_id,
+    });
   }
 
   // Залінкувати з сейлзченелом

@@ -1,21 +1,20 @@
 'use client';
 
-import { medusa } from '@/lib/medusa-client';
-import { salesChannelStore } from '@/lib/sales-channel-store';
+import { medusaFetch } from '@/lib/medusa-client';
 import {
-  Badge,
-  Box,
-  Button,
-  Container,
-  Flex,
-  Grid,
-  GridItem,
-  HStack,
-  Heading,
-  Spinner,
-  Table,
-  Text,
-  VStack
+    Badge,
+    Box,
+    Button,
+    Container,
+    Flex,
+    Grid,
+    GridItem,
+    HStack,
+    Heading,
+    Spinner,
+    Table,
+    Text,
+    VStack
 } from '@chakra-ui/react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -37,15 +36,11 @@ export default function OrderDetailPage() {
 
     async function fetchOrder() {
       try {
-        // Get commission percentage
-        const commission = await salesChannelStore.getCurrentUserCommissionPercentage();
-        setCommissionPercentage(commission);
+        // Optional: commission could be fetched from a dedicated endpoint later
+        setCommissionPercentage(null);
 
-        const response = await medusa.admin.order.retrieve(orderId, {
-          fields: 'total,currency_code,display_id,discount_total,tax_total,discount_tax_total,subtotal,shipping_total,*customer,*payment_collections,*payment_collections.payments,*fulfillments,*items,*items.variant,*items.product,*summary,*shipping_address,*billing_address'
-        });
-
-        setOrder(response.order);
+        const response: any = await medusaFetch(`/store/custom-admin/orders/${orderId}?fields=total,currency_code,display_id,discount_total,tax_total,discount_tax_total,subtotal,shipping_total,*customer,*payment_collections,*payment_collections.payments,*fulfillments,*items,*items.variant,*items.product,*summary,*shipping_address,*billing_address`);
+        setOrder(response.order as AdminOrder);
       } catch (err) {
         console.error('Error fetching order:', err);
         setError(err instanceof Error ? err.message : 'Failed to fetch order details');
@@ -383,7 +378,7 @@ export default function OrderDetailPage() {
                 <HStack justify="space-between" mt={2} pt={2} borderTopWidth={1}>
                   <Text fontSize="md" fontWeight="semibold" color="green.600">Commission:</Text>
                   <Text fontSize="md" fontWeight="semibold" color="green.600">
-                    {salesChannelStore.calculateCommission(order.total, commissionPercentage).toFixed(2)} {order.currency_code.toUpperCase()}
+                    {((order.total * commissionPercentage) / 100).toFixed(2)} {order.currency_code.toUpperCase()}
                   </Text>
                 </HStack>
               )}

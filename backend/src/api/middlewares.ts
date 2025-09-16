@@ -2,6 +2,7 @@ import {
   MedusaNextFunction,
   MedusaRequest,
   MedusaResponse,
+  authenticate,
 } from "@medusajs/framework";
 import { defineMiddlewares } from "@medusajs/medusa";
 import { adminMiddlewares } from "./admin/middlewares";
@@ -45,6 +46,11 @@ export default defineMiddlewares({
     // },
     ...adminMiddlewares,
     ...storeMiddlewares,
+    {
+      method: ["ALL"],
+      matcher: "/customer/publishable-key*",
+      middlewares: [authenticate("customer", ["session", "bearer"])],
+    },
     {
       matcher: "/store/customers/me",
       middlewares: [
