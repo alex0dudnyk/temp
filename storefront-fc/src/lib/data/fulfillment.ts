@@ -2,7 +2,6 @@
 
 import { sdk } from "@/lib/config"
 import { getAuthHeaders, getCacheOptions } from "@/lib/data/cookies"
-import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
 import { HttpTypes } from "@medusajs/types"
 
 export const listCartShippingMethods = async (cartId: string) => {
@@ -31,26 +30,3 @@ export const listCartShippingMethods = async (cartId: string) => {
     })
 }
 
-export const listCartFreeShippingPrices = async (
-  cartId: string
-): Promise<StoreFreeShippingPrice[]> => {
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-
-  const next = {
-    ...(await getCacheOptions("freeShipping")),
-  }
-
-  return sdk.client
-    .fetch<{
-      prices: StoreFreeShippingPrice[]
-    }>(`/store/free-shipping/prices`, {
-      method: "GET",
-      query: { cart_id: cartId },
-      headers,
-      next,
-      cache: "force-cache",
-    })
-    .then((data) => data.prices)
-}

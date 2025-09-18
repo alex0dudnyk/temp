@@ -1,7 +1,7 @@
 "use client"
 
 import React from 'react'
-import { useTranslation } from '@/hooks/use-translation'
+import { useTranslation } from '@/lib/hooks/use-translation'
 import { useLanguage } from '@/lib/context/language-context'
 import ActiveNavLink from "@/modules/layout/components/active-nav-link"
 import { LanguageSwitcher } from "@/modules/layout/components/language-switcher"

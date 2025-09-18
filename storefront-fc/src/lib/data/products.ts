@@ -4,7 +4,7 @@ import { sdk } from "@/lib/config"
 import { getAuthHeaders, getCacheOptions } from "@/lib/data/cookies"
 import { getRegion } from "@/lib/data/regions"
 import { sortProducts } from "@/lib/util/sort-products"
-import { SortOptions } from "@/modules/store/components/refinement-list/sort-products"
+import { SortOptions } from "@/types/sort-options"
 import { HttpTypes } from "@medusajs/types"
 
 export const getProductsById = async ({

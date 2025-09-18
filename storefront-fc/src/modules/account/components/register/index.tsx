@@ -9,7 +9,7 @@ import { HttpTypes } from "@medusajs/types"
 import { Checkbox, Label, Text } from "@medusajs/ui"
 import { ChangeEvent, useActionState, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void

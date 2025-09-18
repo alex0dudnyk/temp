@@ -3,7 +3,6 @@
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
-import { useTheme } from "@/lib/context/theme-context"
 import { useQuantity } from "./quantity-context"
 
 interface GamingProductInfoProps {
@@ -13,7 +12,6 @@ interface GamingProductInfoProps {
 }
 
 export default function GamingProductInfo({ product, region, variantId }: GamingProductInfoProps) {
-  const { theme } = useTheme()
   const variant = product.variants?.find((v) => v.id === variantId)
   const variantPrice = getVariantPrice(variant!)
   const { selectedQuantity, setSelectedQuantity } = useQuantity()
@@ -47,23 +45,19 @@ export default function GamingProductInfo({ product, region, variantId }: Gaming
   }
 
   const getBadgeStyles = () => {
-    if (theme === 'wow') {
-      return {
-        badge: 'bg-yellow-600 text-white',
-        arrow: 'border-t-yellow-600'
-      }
-    } else {
-      return {
-        badge: 'bg-green-600 text-white',
-        arrow: 'border-t-green-600'
-      }
+    return {
+      badge: 'bg-green-600 text-white',
+      arrow: 'border-t-green-600'
     }
   }
 
-  const productImageUrl = product.images?.[0]?.url || product.thumbnail
+  const host = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
+  const url = (product?.images?.[0]?.url || product?.thumbnail).replace("http://localhost:9000", host)
+
+  const productImageUrl = url//product.images?.[0]?.url || product.thumbnail
 
   return (
-    <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card">
+    <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200">
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-4 mb-6">
@@ -113,7 +107,7 @@ export default function GamingProductInfo({ product, region, variantId }: Gaming
                 max={maxQuantity}
                 value={selectedQuantity}
                 onChange={(e) => handleSliderChange(Number(e.target.value))}
-                className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider"
+                className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider"
                 style={{
                   background: maxQuantity > minQuantity ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
                     ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
@@ -131,7 +125,7 @@ export default function GamingProductInfo({ product, region, variantId }: Gaming
                 {product.tags.map((tag) => (
                   <span
                     key={tag.id}
-                    className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"
+                    className="px-3 py-1 rounded-full text-xs font-medium"
                   >
                     #{tag.value}
                   </span>

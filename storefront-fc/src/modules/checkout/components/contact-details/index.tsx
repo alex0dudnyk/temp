@@ -10,7 +10,7 @@ import { useActionState, useCallback } from "react"
 import ContactDetailsForm from "../contact-details-form"
 import ErrorMessage from "../error-message"
 import { SubmitButton } from "../submit-button"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 const ContactDetails = ({
   cart,

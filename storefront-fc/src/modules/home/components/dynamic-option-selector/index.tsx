@@ -1,6 +1,6 @@
 "use client"
 
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 interface OptionSelector {
   title: string
@@ -23,7 +23,7 @@ export default function DynamicOptionSelector({
   }
 
   return (
-    <div className="py-8 theme-selector-section">
+    <div className="py-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold mb-6">

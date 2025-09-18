@@ -2,8 +2,7 @@
 
 import { HttpTypes } from "@medusajs/types"
 import { useState, useEffect } from "react"
-import { useTheme } from "@/lib/context/theme-context"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 interface CollectionSwitcherProps {
   collections: HttpTypes.StoreCollection[]
@@ -17,15 +16,8 @@ export default function CollectionSwitcher({
   onCollectionChange,
 }: CollectionSwitcherProps) {
   const { t } = useTranslation()
-  const { setTheme, getThemeByCollection } = useTheme()
 
   const handleCollectionSelect = (collectionId: string) => {
-    const selectedCollection = collections.find(c => c.id === collectionId)
-    if (selectedCollection) {
-      const newTheme = getThemeByCollection(selectedCollection.title)
-      setTheme(newTheme)
-    }
-    
     onCollectionChange(collectionId)
   }
 

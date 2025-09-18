@@ -9,7 +9,7 @@ import Divider from "@/modules/common/components/divider"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 import { Container } from "@medusajs/ui"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 type SummaryProps = {
   customer: HttpTypes.StoreCustomer | null

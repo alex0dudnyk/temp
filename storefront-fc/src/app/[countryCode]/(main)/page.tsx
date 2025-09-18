@@ -22,16 +22,8 @@ export async function generateStaticParams() {
     )
     return countryCodes.map((countryCode) => ({ countryCode }))
   } catch (error) {
-    // Fallback for development when API is not available
     console.warn("Could not fetch regions, using fallback country codes:", error)
-    return [
-      { countryCode: "us" },
-      { countryCode: "ae" },
-      { countryCode: "sa" },
-      { countryCode: "de" },
-      { countryCode: "fr" },
-      { countryCode: "uk" }
-    ]
+    return 
   }
 }
 
@@ -43,11 +35,7 @@ export default async function Home(props: {
   const { countryCode } = params
 
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white text-xl">Loading...</div>
-      </div>
-    }>
+    <Suspense>
       <GamingHomepage countryCode={countryCode} />
     </Suspense>
   )

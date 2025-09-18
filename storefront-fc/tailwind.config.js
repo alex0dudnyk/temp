@@ -24,20 +24,24 @@ module.exports = {
         "2xlarge": "1920px",
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)"],
+        sans: ["Manrope", "sans-serif"],
+        arabic: ["Noto Sans Arabic", "Manrope", "sans-serif"],
       },
       colors: {
-        fifa: {
+        primary: {
           bg: '#E4F5F0',
           text: '#05295E',
+          'text-inactive': '#061E4299',
+          green: '#00D05D',
         },
-        wow: {
-          bg: {
-            start: '#07162D',
-            end: '#0C254B',
-          },
-          text: '#FFFFFF',
+        secondary: {
+          text: '#000000',
+          'text-inactive': '#00000099',
         },
+        white: '#FFFFFF',
+      },
+      borderRadius: {
+        'main': '20px',
       },
       keyframes: {
         "accordion-open": {

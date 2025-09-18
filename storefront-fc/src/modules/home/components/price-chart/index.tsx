@@ -1,8 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { useTheme } from "@/lib/context/theme-context"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 interface PriceData {
   time: string
@@ -18,7 +17,6 @@ type TimeRange = 'day' | 'week' | 'month'
 
 export default function PriceChart({ productTitle, currentPrice }: PriceChartProps) {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const [selectedRange, setSelectedRange] = useState<TimeRange>('day')
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [priceData, setPriceData] = useState<PriceData[]>([])
@@ -201,7 +199,7 @@ export default function PriceChart({ productTitle, currentPrice }: PriceChartPro
   }
 
   const getThemeColors = () => {
-    if (theme === 'wow') {
+    if (false) {
       return {
         line: '#FFA600',
         area: 'rgba(255, 166, 0, 0.2)',
@@ -221,7 +219,7 @@ export default function PriceChart({ productTitle, currentPrice }: PriceChartPro
   const colors = getThemeColors()
 
   return (
-    <div className="bg-gray-600/30 rounded-xl p-6 border border-gray-500 theme-card price-chart-container">
+    <div className="bg-gray-600/30 rounded-xl p-6 border border-gray-500 price-chart-container">
       <div className="flex items-center justify-between mb-4">
         <div>
           <div className="flex items-center justify-between mb-1">

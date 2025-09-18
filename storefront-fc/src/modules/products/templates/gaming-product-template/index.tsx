@@ -3,12 +3,11 @@
 import { HttpTypes } from "@medusajs/types"
 import { notFound } from "next/navigation"
 import React, { useState, useEffect } from "react"
-import { useTheme } from "@/lib/context/theme-context"
 import { useRouter } from "next/navigation"
 import GamingProductActions from "./gaming-product-actions"
 import GamingProductInfo from "./gaming-product-info"
 import { QuantityProvider } from "./quantity-context"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 type GamingProductTemplateProps = {
   product: HttpTypes.StoreProduct
@@ -26,7 +25,6 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   initialQuantity = 1,
 }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const router = useRouter()
   const [isClient, setIsClient] = useState(false)
   
@@ -34,7 +32,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
     setIsClient(true)
   }, [])
   
-  const currentTheme = isClient ? (theme || 'fc') : 'fc'
+  const currentTheme = 'fc'
   
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
 
@@ -136,7 +134,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       </div>
 
       {/* Dynamic Option Selectors - Full Width */}
-      <div className="theme-selector-section">
+      <div>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <h2 className="text-2xl font-bold text-white whitespace-nowrap">

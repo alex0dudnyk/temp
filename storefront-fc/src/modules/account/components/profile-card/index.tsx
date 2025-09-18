@@ -5,9 +5,9 @@ import Button from "@/modules/common/components/button"
 import Input from "@/modules/common/components/input"
 import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
-import { Container, Text, clx, toast } from "@medusajs/ui"
+import { Container, Text, clx } from "@medusajs/ui"
 import { useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
   const { t } = useTranslation()
@@ -24,13 +24,11 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
 
   const handleSave = async () => {
     setIsSaving(true)
-    await updateCustomer(customerData).catch(() => {
-      toast.error("Error updating customer")
+    await updateCustomer(customerData).catch((error) => {
+      console.error("Error updating customer:", error)
     })
     setIsSaving(false)
     setIsEditing(false)
-
-    toast.success(t('customerUpdated'))
   }
 
   return (

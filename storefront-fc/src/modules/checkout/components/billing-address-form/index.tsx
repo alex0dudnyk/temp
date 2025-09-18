@@ -2,7 +2,7 @@ import CountrySelect from "@/modules/checkout/components/country-select"
 import Input from "@/modules/common/components/input"
 import { HttpTypes } from "@medusajs/types"
 import React, { useEffect, useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 const BillingAddressForm = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
   const { t } = useTranslation()

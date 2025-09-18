@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import { useLanguage } from '@/lib/context/language-context'
-import { useTranslation } from '@/hooks/use-translation'
+import { useTranslation } from '@/lib/hooks/use-translation'
 
 const languages = [
   { code: 'en' as const, name: 'English', flag: '🇺🇸' },

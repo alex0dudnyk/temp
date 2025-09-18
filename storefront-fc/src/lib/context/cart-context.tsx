@@ -13,7 +13,6 @@ import type {
   StoreProduct,
   StoreProductVariant,
 } from "@medusajs/types"
-import { toast } from "@medusajs/ui"
 import { useParams } from "next/navigation"
 import type { PropsWithChildren } from "react"
 import {
@@ -157,7 +156,7 @@ export function CartProvider({
           })),
           countryCode: countryCode as string,
         }).catch((e) => {
-          toast.error("Failed to add to cart")
+          console.error("Failed to add to cart:", e)
           setOptimisticCart(prevCart)
         })
       })
@@ -200,7 +199,7 @@ export function CartProvider({
     setIsUpdatingCart(true)
 
     await deleteLineItem(lineItem).catch((e) => {
-      toast.error("Failed to delete item")
+      console.error("Failed to delete item:", e)
       setOptimisticCart(prevCart)
     })
   }
@@ -261,7 +260,7 @@ export function CartProvider({
         lineId: lineItem,
         data: { quantity },
       }).catch((e) => {
-        toast.error("Failed to update cart quantity")
+        console.error("Failed to update cart quantity:", e)
         setOptimisticCart(prevCart)
       })
     }
@@ -280,7 +279,7 @@ export function CartProvider({
     setIsUpdatingCart(true)
 
     await emptyCart().catch((e) => {
-      toast.error("Failed to empty cart")
+      console.error("Failed to empty cart:", e)
       setOptimisticCart(prevCart)
     })
   }

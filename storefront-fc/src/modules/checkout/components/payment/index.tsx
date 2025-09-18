@@ -14,7 +14,7 @@ import { PaymentElement } from "@stripe/react-stripe-js"
 import { StripePaymentElementOptions } from "@stripe/stripe-js"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useContext, useEffect, useMemo, useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 const Payment = ({
   cart,

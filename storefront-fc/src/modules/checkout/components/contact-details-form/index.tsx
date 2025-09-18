@@ -1,7 +1,7 @@
 import Input from "@/modules/common/components/input"
 import { B2BCart, B2BCustomer } from "@/types"
 import React, { useEffect, useMemo, useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 const ContactDetailsForm = ({
   customer,

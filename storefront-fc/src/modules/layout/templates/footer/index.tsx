@@ -1,7 +1,7 @@
 "use client"
 
 import { Text } from "@medusajs/ui"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 export default function Footer() {
   const { t } = useTranslation()

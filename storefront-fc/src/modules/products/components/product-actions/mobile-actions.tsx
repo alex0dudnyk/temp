@@ -8,7 +8,7 @@ import ChevronDown from "@/modules/common/icons/chevron-down"
 import X from "@/modules/common/icons/x"
 import React, { Fragment, useMemo } from "react"
 import OptionSelect from "./option-select"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 type MobileActionsProps = {
   product: HttpTypes.StoreProduct

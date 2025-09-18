@@ -1,6 +1,6 @@
 "use client"
 
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 import Thumbnail from "./index"
 
 type ThumbnailClientProps = {

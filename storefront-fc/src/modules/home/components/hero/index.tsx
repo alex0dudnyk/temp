@@ -1,13 +1,11 @@
 "use client"
 
-import { useTheme } from "@/lib/context/theme-context"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 export default function Hero() {
-  const { theme } = useTheme()
   const { t } = useTranslation()
   
-  const currentTheme = theme || 'fc'
+  const currentTheme = 'fc'
 
   const getCollectionInfo = () => {
     if (currentTheme === 'wow') {
@@ -27,11 +25,11 @@ export default function Hero() {
 
   return (
     <div className="relative overflow-hidden">
-      {/* Background image based on theme */}
+      {/* Background image */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: `url(${theme === 'wow' ? '/hero-background-wow.jpg' : '/hero-background-fifa.jpg'})`
+          backgroundImage: `url('/hero-background-fifa.jpg')`
         }}
       ></div>
       {/* Overlay for better text readability */}
@@ -55,7 +53,7 @@ export default function Hero() {
           
           <div className="flex-1 flex justify-center lg:justify-end">
             <div className="relative">
-              {theme === 'wow' ? (
+              {false ? (
                 <div className="w-80 h-80 rounded-2xl shadow-2xl overflow-hidden">
                   <img 
                     src="/avatar_wow.jpg" 

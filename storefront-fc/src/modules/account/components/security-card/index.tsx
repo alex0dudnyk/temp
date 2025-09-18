@@ -2,8 +2,8 @@
 
 import Button from "@/modules/common/components/button"
 import { B2BCustomer } from "@/types"
-import { Container, Text, toast } from "@medusajs/ui"
-import { useTranslation } from "@/hooks/use-translation"
+import { Container, Text } from "@medusajs/ui"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 const SecurityCard = ({ customer }: { customer: B2BCustomer }) => {
   const { t } = useTranslation()
@@ -20,7 +20,7 @@ const SecurityCard = ({ customer }: { customer: B2BCustomer }) => {
         <div className="flex items-center justify-end gap-2 bg-neutral-50 p-4">
           <Button
             variant="secondary"
-            onClick={() => toast.info(t('notImplemented'))}
+            onClick={() => console.log(t('notImplemented'))}
           >
             Edit
           </Button>

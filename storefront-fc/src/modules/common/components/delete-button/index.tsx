@@ -2,7 +2,7 @@ import { useCart } from "@/lib/context/cart-context"
 import { clx } from "@medusajs/ui"
 import Spinner from "@/modules/common/icons/spinner"
 import { useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 const DeleteButton = ({
   id,

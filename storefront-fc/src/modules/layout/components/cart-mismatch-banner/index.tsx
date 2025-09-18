@@ -5,7 +5,7 @@ import { ExclamationCircleSolid } from "@medusajs/icons"
 import { Button } from "@medusajs/ui"
 import { useState } from "react"
 import { B2BCart, B2BCustomer } from "types/global"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 function CartMismatchBanner(props: { customer: B2BCustomer; cart: B2BCart }) {
   const { t } = useTranslation()

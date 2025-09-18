@@ -6,13 +6,13 @@ import ErrorMessage from "@/modules/checkout/components/error-message"
 import Button from "@/modules/common/components/button"
 import Spinner from "@/modules/common/icons/spinner"
 import { HttpTypes } from "@medusajs/types"
-import { Container, Text, toast } from "@medusajs/ui"
+import { Container, Text } from "@medusajs/ui"
 import { OnApproveActions, OnApproveData } from "@paypal/paypal-js"
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
 import { usePathname, useRouter } from "next/navigation"
 import React, { useEffect, useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart

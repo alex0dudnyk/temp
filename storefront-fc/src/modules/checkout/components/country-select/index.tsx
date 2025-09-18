@@ -5,7 +5,7 @@ import NativeSelect, {
 } from "@/modules/common/components/native-select"
 import { HttpTypes } from "@medusajs/types"
 import { forwardRef, useImperativeHandle, useMemo, useRef } from "react"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 const CountrySelect = forwardRef<
   HTMLSelectElement,

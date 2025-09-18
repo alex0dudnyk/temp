@@ -6,8 +6,7 @@ import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useQuantity } from "./quantity-context"
-import { useTheme } from "@/lib/context/theme-context"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 interface GamingProductActionsProps {
   product: HttpTypes.StoreProduct
@@ -17,7 +16,6 @@ interface GamingProductActionsProps {
 
 export default function GamingProductActions({ product, region, variantId }: GamingProductActionsProps) {
   const { t } = useTranslation()
-  const { theme } = useTheme()
   const variant = product.variants?.find((v) => v.id === variantId)
   const variantPrice = getVariantPrice(variant!)
   const { selectedQuantity } = useQuantity()
@@ -53,7 +51,7 @@ export default function GamingProductActions({ product, region, variantId }: Gam
   }
 
   const getThemeStyles = () => {
-    if (theme === 'wow') {
+    if (false) {
       return {
         card: 'bg-yellow-600/10 border-yellow-500/30',
         price: 'text-yellow-400',

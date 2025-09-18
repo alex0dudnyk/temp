@@ -8,24 +8,20 @@ import ItemsTemplate from "@/modules/cart/templates/items"
 import Button from "@/modules/common/components/button"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import ShoppingBag from "@/modules/common/icons/shopping-bag"
-import FreeShippingPriceNudge from "@/modules/shipping/components/free-shipping-price-nudge"
 import ActiveNavLink from "@/modules/layout/components/active-nav-link"
 import { HttpTypes } from "@medusajs/types"
-import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
 import { LockClosedSolidMini } from "@medusajs/icons"
 import { Drawer, Text } from "@medusajs/ui"
 import { usePathname } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 type CartDrawerProps = {
   customer: HttpTypes.StoreCustomer | null
-  freeShippingPrices: StoreFreeShippingPrice[]
 }
 
 const CartDrawer = ({
   customer,
-  freeShippingPrices,
   ...props
 }: CartDrawerProps) => {
   const [activeTimer, setActiveTimer] = useState<NodeJS.Timer | undefined>(
@@ -162,13 +158,6 @@ const CartDrawer = ({
                   showTotal={false}
                 />
                 <div className="flex flex-col gap-y-3 w-full p-4">
-                  {cart && freeShippingPrices && (
-                    <FreeShippingPriceNudge
-                      variant="inline"
-                      cart={cart}
-                      freeShippingPrices={freeShippingPrices}
-                    />
-                  )}
                   <div className="flex justify-between">
                     <Text className="text-white">{t('subtotal')}</Text>
                     <Text className="text-white">

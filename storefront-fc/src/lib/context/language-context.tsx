@@ -31,7 +31,6 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     setLanguageState(lang)
     localStorage.setItem('preferred-language', lang)
     
-    // Update document direction for RTL support
     if (lang === 'ar') {
       document.documentElement.dir = 'rtl'
       document.documentElement.lang = 'ar'
@@ -42,12 +41,10 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
   }
 
   useEffect(() => {
-    // Load saved language preference
     const savedLanguage = localStorage.getItem('preferred-language') as Language
     if (savedLanguage && ['en', 'uk', 'ar'].includes(savedLanguage)) {
       setLanguage(savedLanguage)
     } else {
-      // Set default language
       setLanguage('en')
     }
   }, [])

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react"
 import CollectionSwitcher from "../collection-switcher"
 import ProductCard from "../product-card"
 import DynamicOptionSelector from "../dynamic-option-selector"
-import { useTheme } from "@/lib/context/theme-context"
+
 
 interface GamingHomepageClientProps {
   collections: HttpTypes.StoreCollection[]
@@ -18,7 +18,6 @@ export default function GamingHomepageClient({
   collections,
   region,
 }: GamingHomepageClientProps) {
-  const { theme, getThemeByCollection } = useTheme()
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null)
   const [products, setProducts] = useState<HttpTypes.StoreProduct[]>([])
   const [loading, setLoading] = useState(false)
@@ -27,21 +26,6 @@ export default function GamingHomepageClient({
   const [availableOptions, setAvailableOptions] = useState<Record<string, string[]>>({})
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string | undefined>>({})
 
-  useEffect(() => {
-    if (theme !== null && collections.length > 0 && !selectedCollectionId) {
-      const matchingCollection = collections.find(collection => {
-        const collectionTheme = getThemeByCollection(collection.title)
-        return collectionTheme === theme
-      })
-      
-      if (matchingCollection) {
-        setSelectedCollectionId(matchingCollection.id)
-      } else {
-        // Fallback to first collection if no match
-        setSelectedCollectionId(collections[0].id)
-      }
-    }
-  }, [theme, collections, selectedCollectionId, getThemeByCollection])
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -227,7 +211,7 @@ export default function GamingHomepageClient({
           return option
         })}
       />
-      <div className="py-8 bg-gray-900 theme-product-list">
+      <div className="py-8 bg-gray-900">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {loading ? (
             <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">

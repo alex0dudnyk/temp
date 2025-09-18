@@ -4,8 +4,7 @@ import { getVariantPrice } from "@/lib/util/get-variant-price"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
-import { useTheme } from "@/lib/context/theme-context"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 import PriceChart from "../price-chart"
 
 interface ProductCardProps {
@@ -19,7 +18,6 @@ export default function ProductCard({
   region,
   variant,
 }: ProductCardProps) {
-  const { theme } = useTheme()
   const { t } = useTranslation()
   const inventoryQuantity =
     product.variants?.reduce((acc, variant) => {
@@ -57,24 +55,20 @@ export default function ProductCard({
   }
 
   const getBadgeStyles = () => {
-    if (theme === 'wow') {
-      return {
-        badge: 'bg-yellow-600 text-white',
-        arrow: 'border-t-yellow-600'
-      }
-    } else {
-      return {
-        badge: 'bg-green-600 text-white',
-        arrow: 'border-t-green-600'
-      }
+    return {
+      badge: 'bg-green-600 text-white',
+      arrow: 'border-t-green-600'
     }
   }
-  const productImageUrl = product.images?.[0]?.url || product.thumbnail
+  const host = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
+  const url = (product?.images?.[0]?.url || product?.thumbnail).replace("http://localhost:9000", host)
+
+  const productImageUrl = url//product.images?.[0]?.url || product.thumbnail
 
   return (
     <div className="flex flex-col lg:flex-row gap-6">
       {/* Product Card */}
-      <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card flex-1">
+      <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 flex-1">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-4 mb-6">
@@ -124,7 +118,7 @@ export default function ProductCard({
                   max={maxQuantity}
                   value={selectedQuantity}
                   onChange={(e) => handleSliderChange(Number(e.target.value))}
-                  className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider"
+                  className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider"
                   style={{
                     background: maxQuantity > minQuantity ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
                       ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
@@ -142,7 +136,7 @@ export default function ProductCard({
                   {product.tags.map((tag) => (
                     <span
                       key={tag.id}
-                      className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"
+                      className="px-3 py-1 rounded-full text-xs font-medium"
                     >
                       #{tag.value}
                     </span>
@@ -168,7 +162,7 @@ export default function ProductCard({
 
             <LocalizedClientLink
               href={`/products/${product.handle}/${variant.id}?quantity=${selectedQuantity}`}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-200 theme-more-button"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-200"
             >
               {t('more')}
             </LocalizedClientLink>

@@ -3,7 +3,7 @@
 import User from "@/modules/common/icons/user"
 import { B2BCustomer } from "@/types/global"
 import ActiveNavLink from "@/modules/layout/components/active-nav-link"
-import { useTranslation } from "@/hooks/use-translation"
+import { useTranslation } from "@/lib/hooks/use-translation"
 
 export default function AccountButton({
   customer,
