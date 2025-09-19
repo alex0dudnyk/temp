@@ -1,14 +1,14 @@
 "use client"
 
 import User from "@/modules/common/icons/user"
-import { B2BCustomer } from "@/types/global"
+import { HttpTypes } from "@medusajs/types"
 import ActiveNavLink from "@/modules/layout/components/active-nav-link"
 import { useTranslation } from "@/lib/hooks/use-translation"
 
 export default function AccountButton({
   customer,
 }: {
-  customer: B2BCustomer | null
+  customer: HttpTypes.StoreCustomer | null
 }) {
   const { t } = useTranslation()
   
@@ -17,7 +17,7 @@ export default function AccountButton({
       <button className="account-button" data-testid="account-button">
         <User />
         <span>
-          {customer ? customer.first_name : t('logIn')}
+          {customer ? customer.first_name : t('login')}
         </span>
       </button>
     </ActiveNavLink>

@@ -10,7 +10,6 @@ export default function NotFound() {
   
   return (
     <div className="flex flex-col gap-4 items-center justify-center">
-      <DocumentTitle titleKey="pageNotFoundTitle" />
       <h1 className="text-primary">{t('pageNotFound')}</h1>
       <Link
         className="flex gap-x-1 items-center group"
