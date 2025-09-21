@@ -1,16 +1,19 @@
 'use client';
 
 import { medusaFetch } from '@/lib/medusa-client';
-import { Badge, Box, Button, Container, Flex, HStack, Heading, Image, Input, Spinner, Table, Text, VStack } from '@chakra-ui/react';
+import { Badge, Box, Button, Container, Flex, HStack, Heading, Image, Spinner, Table, Text, VStack } from '@chakra-ui/react';
 import { AdminProduct } from '@medusajs/types';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+
+// pagination and search is commented, need a future feature to add it back
+
 export default function ProductsPage() {
   const router = useRouter();
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [q, setQ] = useState("");
+  // const [q, setQ] = useState("");
   const [limit, setLimit] = useState(20);
   const [offset, setOffset] = useState(0);
   const [count, setCount] = useState(0);
@@ -22,9 +25,9 @@ export default function ProductsPage() {
         params.set('fields', '*variants,*variants.prices,*images');
         params.set('limit', String(limit));
         params.set('offset', String(offset));
-        if (q) params.set('q', q);
+        // if (q) params.set('q', q);
 
-        const response: any = await medusaFetch(`/store/custom-admin/products?${params.toString()}`);
+        const response: any = await medusaFetch(`/store/vendor/products?${params.toString()}`);
         setProducts((response?.products || []) as AdminProduct[]);
         setCount(response?.count || 0);
       } catch (err) {
@@ -35,7 +38,12 @@ export default function ProductsPage() {
     }
 
     fetchProducts();
-  }, [router, q, limit, offset]);
+  }, [
+    router,
+    // q,
+    limit,
+    offset
+  ]);
 
   const getProductPrice = (product: AdminProduct) => {
     if (!product.variants || product.variants.length === 0) return null;
@@ -98,11 +106,11 @@ export default function ProductsPage() {
         <Heading size="lg" textAlign="center" color="gray.700">
           Products Management
         </Heading>
-
+{/*
         <HStack>
           <Input placeholder="Search products..." value={q} onChange={(e) => { setOffset(0); setQ(e.target.value); }} />
           <Button onClick={() => { setOffset(0); }}>Search</Button>
-        </HStack>
+        </HStack> */}
 
         <Box
           w="100%"

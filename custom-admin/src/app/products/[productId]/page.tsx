@@ -33,11 +33,10 @@ export default function ProductDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<string[]>([]);
-  const [currentSalesChannelId, setCurrentSalesChannelId] = useState<string | null>(null);
-  const [hiddenProductIds, setHiddenProductIds] = useState<Set<string>>(new Set());
-  const [oosProductIds, setOosProductIds] = useState<Set<string>>(new Set());
-  const [hiddenVariantIds, setHiddenVariantIds] = useState<Set<string>>(new Set());
-  const [oosVariantIds, setOosVariantIds] = useState<Set<string>>(new Set());
+  const [hiddenProductIds, setHiddenProductIds] = useState<string[]>([]);
+  const [oosProductIds, setOosProductIds] = useState<string[]>([]);
+  const [hiddenVariantIds, setHiddenVariantIds] = useState<string[]>([]);
+  const [oosVariantIds, setOosVariantIds] = useState<string[]>([]);
 
   // Helper function to sort product variants by created_at
   const sortProductVariants = (product: AdminProduct): AdminProduct => {
@@ -54,21 +53,26 @@ export default function ProductDetailPage() {
 
     async function fetchProduct() {
       try {
-        const response: any = await medusaFetch(`/store/custom-admin/products/${productId}?fields=*variants,*variants.prices,*variants.options,*variants.metadata,*images,*options,*options.values,+metadata`);
+        const response: any = await medusaFetch(`/store/vendor/products/${productId}?fields=*variants,*variants.prices,*variants.options,*variants.metadata,*images,*options,*options.values,+metadata`);
         setProduct(sortProductVariants(response.product as AdminProduct));
 
-        const [hiddenProducts, oosProducts, hiddenVariants, oosVariants, me]: any[] = await Promise.all([
-          medusaFetch('/store/vendor/visibility/products') as Promise<any>,
-          medusaFetch('/store/vendor/stock/products') as Promise<any>,
-          medusaFetch('/store/vendor/visibility/variants') as Promise<any>,
-          medusaFetch('/store/vendor/stock/variants') as Promise<any>,
-          medusaFetch('/store/vendor') as Promise<any>,
+        const variantIds: string[] = Array.isArray(response?.product?.variants)
+          ? (response.product.variants as any[]).map((v: any) => v.id)
+          : [];
+        const idsQuery = variantIds.length
+          ? `${variantIds.map((id) => `variant_id[]=${encodeURIComponent(id)}`).join('&')}`
+          : '';
+
+        const [nonvisibleProducts, oosProducts, nonvisibleVariants, oosVariants, me]: any[] = await Promise.all([
+          medusaFetch(`/store/vendor/products/nonvisible?product_id=${productId}`) as Promise<any>,
+          medusaFetch(`/store/vendor/products/outofstock?product_id=${productId}`) as Promise<any>,
+          medusaFetch(`/store/vendor/variants/nonvisible?${idsQuery}`) as Promise<any>,
+          medusaFetch(`/store/vendor/variants/outofstock?${idsQuery}`) as Promise<any>,
         ]);
-        setHiddenProductIds(new Set(((hiddenProducts && hiddenProducts.hidden_product_ids) || []) as string[]));
-        setOosProductIds(new Set(((oosProducts && oosProducts.oos_product_ids) || []) as string[]));
-        setHiddenVariantIds(new Set(((hiddenVariants && hiddenVariants.hidden_variant_ids) || []) as string[]));
-        setOosVariantIds(new Set(((oosVariants && oosVariants.oos_variant_ids) || []) as string[]));
-        setCurrentSalesChannelId(Array.isArray(me?.sales_channel_ids) && me.sales_channel_ids.length ? me.sales_channel_ids[0] : null);
+        setHiddenProductIds(nonvisibleProducts?.non_visible_product_ids || []);
+        setOosProductIds(oosProducts?.oos_product_ids || []);
+        setHiddenVariantIds(nonvisibleVariants?.non_visible_variant_ids || []);
+        setOosVariantIds(oosVariants?.oos_variant_ids || []);
       } catch (err) {
         console.error('Error fetching product:', err);
         setError(err instanceof Error ? err.message : 'Failed to fetch product details');
@@ -98,32 +102,6 @@ export default function ProductDetailPage() {
     };
   };
 
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'published': return 'green';
-      case 'draft': return 'yellow';
-      case 'proposed': return 'blue';
-      case 'rejected': return 'red';
-      default: return 'gray';
-    }
-  };
-
-
-  const getInventoryColor = (quantity?: number, manageInventory?: boolean) => {
-    if (!manageInventory) return 'blue';
-    if (quantity === undefined || quantity === null) return 'gray';
-    if (quantity === 0) return 'red';
-    if (quantity < 10) return 'yellow';
-    return 'green';
-  };
-
-  const getInventoryText = (variant: AdminProductVariant) => {
-    if (!variant.manage_inventory) return 'Not tracked';
-    if (variant.inventory_quantity === undefined || variant.inventory_quantity === null) return 'Unknown';
-    if (variant.inventory_quantity === 0) return variant.allow_backorder ? 'Out of stock (backorder allowed)' : 'Out of stock';
-    return variant.inventory_quantity.toString();
-  };
   // Function to update product metadata via vendor endpoints
   const updateProductMetadata = async (key: 'OutOfStock' | 'NotVisible', value: boolean) => {
     if (!product || updating) return;
@@ -131,21 +109,19 @@ export default function ProductDetailPage() {
     setUpdating(true);
     try {
       if (key === 'NotVisible') {
+        await medusaFetch(`/store/vendor/products/${product.id}/nonvisible`, { method: 'POST', body: { value } as any } as any);
         if (value) {
-          await medusaFetch('/store/vendor/visibility/products/hide', { method: 'POST', body: { ids: [product.id] } as any } as any);
-          setHiddenProductIds((prev) => new Set(prev).add(product.id));
+          setHiddenProductIds((prev) => [...prev, product.id]);
         } else {
-          await medusaFetch('/store/vendor/visibility/products/show', { method: 'POST', body: { ids: [product.id] } as any } as any);
-          setHiddenProductIds((prev) => { const s = new Set(prev); s.delete(product.id); return s; });
+          setHiddenProductIds((prev) => prev.filter((id) => id !== product.id));
         }
       }
       if (key === 'OutOfStock') {
+        await medusaFetch(`/store/vendor/products/${product.id}/outofstock`, { method: 'POST', body: { value } as any } as any);
         if (value) {
-          await medusaFetch('/store/vendor/stock/products/mark-oos', { method: 'POST', body: { ids: [product.id] } as any } as any);
-          setOosProductIds((prev) => new Set(prev).add(product.id));
+          setOosProductIds((prev) => [...prev, product.id]);
         } else {
-          await medusaFetch('/store/vendor/stock/products/mark-in-stock', { method: 'POST', body: { ids: [product.id] } as any } as any);
-          setOosProductIds((prev) => { const s = new Set(prev); s.delete(product.id); return s; });
+          setOosProductIds((prev) => prev.filter((id) => id !== product.id));
         }
       }
     } catch (err) {
@@ -163,21 +139,19 @@ export default function ProductDetailPage() {
     setUpdating(true);
     try {
       if (key === 'NotVisible') {
+        await medusaFetch(`/store/vendor/variants/${variantId}/nonvisible`, { method: 'POST', body: { value } as any } as any);
         if (value) {
-          await medusaFetch('/store/vendor/visibility/variants/hide', { method: 'POST', body: { ids: [variantId] } as any } as any);
-          setHiddenVariantIds((prev) => new Set(prev).add(variantId));
+          setHiddenVariantIds((prev) => [...prev, variantId]);
         } else {
-          await medusaFetch('/store/vendor/visibility/variants/show', { method: 'POST', body: { ids: [variantId] } as any } as any);
-          setHiddenVariantIds((prev) => { const s = new Set(prev); s.delete(variantId); return s; });
+          setHiddenVariantIds((prev) => prev.filter((id) => id !== variantId));
         }
       }
       if (key === 'OutOfStock') {
+        await medusaFetch(`/store/vendor/variants/${variantId}/outofstock`, { method: 'POST', body: { value } as any } as any);
         if (value) {
-          await medusaFetch('/store/vendor/stock/variants/mark-oos', { method: 'POST', body: { ids: [variantId] } as any } as any);
-          setOosVariantIds((prev) => new Set(prev).add(variantId));
+          setOosVariantIds((prev) => [...prev, variantId]);
         } else {
-          await medusaFetch('/store/vendor/stock/variants/mark-in-stock', { method: 'POST', body: { ids: [variantId] } as any } as any);
-          setOosVariantIds((prev) => { const s = new Set(prev); s.delete(variantId); return s; });
+          setOosVariantIds((prev) => prev.filter((id) => id !== variantId));
         }
       }
 
@@ -189,18 +163,18 @@ export default function ProductDetailPage() {
     }
   };
 
-  // Helper functions to check metadata state
-  const isProductMetadataActive = (key: 'OutOfStock' | 'NotVisible'): boolean => {
-    if (!product) return false;
-    if (key === 'NotVisible') return hiddenProductIds.has(product.id);
-    if (key === 'OutOfStock') return oosProductIds.has(product.id);
-    return false;
+  const isProductNonVisible = (product: AdminProduct) => {
+    return hiddenProductIds.includes(product.id);
   };
-
-  const isVariantMetadataActive = (variant: AdminProductVariant, key: 'OutOfStock' | 'NotVisible'): boolean => {
-    if (key === 'NotVisible') return hiddenVariantIds.has(variant.id);
-    if (key === 'OutOfStock') return oosVariantIds.has(variant.id);
-    return false;
+  const isProductOutOfStock = (product: AdminProduct) => {
+    return oosProductIds.includes(product.id);
+  };
+  const isVariantNonVisible = (variant: AdminProductVariant) => {
+    return hiddenVariantIds.includes(variant.id);
+  };
+  const isVariantOutOfStock = (variant: AdminProductVariant) => {
+    console.log('oosVariantIds', oosVariantIds);
+    return oosVariantIds.includes(variant.id);
   };
 
   if (loading) {
@@ -327,7 +301,7 @@ export default function ProductDetailPage() {
                     <HStack gap={4} w="100%">
                       <input
                         type="checkbox"
-                        checked={isProductMetadataActive('OutOfStock')}
+                        checked={isProductOutOfStock(product)}
                         onChange={(e) => updateProductMetadata('OutOfStock', e.target.checked)}
                         disabled={updating}
                       />
@@ -342,7 +316,7 @@ export default function ProductDetailPage() {
                     <HStack gap={4} w="100%">
                       <input
                         type="checkbox"
-                        checked={isProductMetadataActive('NotVisible')}
+                        checked={isProductNonVisible(product)}
                         onChange={(e) => updateProductMetadata('NotVisible', e.target.checked)}
                         disabled={updating}
                       />
@@ -353,12 +327,6 @@ export default function ProductDetailPage() {
                         </Text>
                       </VStack>
                     </HStack>
-
-                    {currentSalesChannelId && (
-                      <Text fontSize="xs" color="gray.400">
-                        Current Sales Channel: {currentSalesChannelId}
-                      </Text>
-                    )}
                   </VStack>
                 </Box>
               </VStack>
@@ -450,7 +418,7 @@ export default function ProductDetailPage() {
                             <HStack gap={2}>
                               <input
                                 type="checkbox"
-                                checked={isVariantMetadataActive(variant, 'OutOfStock')}
+                                checked={isVariantOutOfStock(variant)}
                                 onChange={(e) => updateVariantMetadata(variant.id, 'OutOfStock', e.target.checked)}
                                 disabled={updating}
                               />
@@ -459,7 +427,7 @@ export default function ProductDetailPage() {
                             <HStack gap={2}>
                               <input
                                 type="checkbox"
-                                checked={isVariantMetadataActive(variant, 'NotVisible')}
+                                checked={isVariantNonVisible(variant)}
                                 onChange={(e) => updateVariantMetadata(variant.id, 'NotVisible', e.target.checked)}
                                 disabled={updating}
                               />

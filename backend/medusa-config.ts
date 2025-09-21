@@ -84,5 +84,8 @@ module.exports = defineConfig({
         ],
       },
     },
+    [Modules.INDEX]: {
+      resolve: "@medusajs/index",
+    }
   },
 });

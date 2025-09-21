@@ -1,7 +1,7 @@
 'use client';
 
 import { medusaFetch } from '@/lib/medusa-client';
-import { Badge, Box, Button, Container, Flex, HStack, Heading, Input, Spinner, Table, Text, VStack } from '@chakra-ui/react';
+import { Badge, Box, Button, Container, Flex, HStack, Heading, Spinner, Table, Text, VStack } from '@chakra-ui/react';
 import { AdminOrder } from '@medusajs/types';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -24,12 +24,12 @@ export default function OrdersPage() {
         setCommissionPercentage(null);
 
         const params = new URLSearchParams();
-        params.set('fields', 'total,currency_code,display_id,*customer,*payment_collections,*fulfillments,*items,*summary');
+        params.set('fields', 'total,currency_code,display_id,*customer,*payment_collections,*fulfillments,*items,*summary,created_at');
         params.set('limit', String(limit));
         params.set('offset', String(offset));
         if (q) params.set('q', q);
 
-        const response: any = await medusaFetch(`/store/custom-admin/orders?${params.toString()}`);
+        const response: any = await medusaFetch(`/store/vendor/orders?${params.toString()}`);
         setOrders((response?.orders || []) as AdminOrder[]);
         setCount(response?.count || 0);
       } catch (err) {
@@ -126,11 +126,11 @@ export default function OrdersPage() {
         <Heading size="lg" textAlign="center" color="gray.700">
           Orders Management
         </Heading>
-
-        <HStack>
+        {/* TODO: fix search */}
+        {/* <HStack>
           <Input placeholder="Search orders..." value={q} onChange={(e) => { setOffset(0); setQ(e.target.value); }} />
           <Button onClick={() => { setOffset(0); }}>Search</Button>
-        </HStack>
+        </HStack> */}
 
         <Box
           w="100%"
@@ -204,22 +204,21 @@ export default function OrdersPage() {
                   {/* Payment Status */}
                   <Table.Cell textAlign="center">
                     <Badge
-                      colorPalette={getPaymentStatusColor(order.payment_status)}
+                      colorPalette={getPaymentStatusColor(order.payment_collections.length > 0 ? order.payment_collections[0].status : 'No Payments Yet')}
                       variant="solid"
                       textTransform="capitalize"
                     >
-                      {order.payment_status}
+                      {order.payment_collections.length > 0 ? order.payment_collections[0].status : 'No Payments Yet'}
                     </Badge>
                   </Table.Cell>
 
                   {/* Fulfillment Status */}
                   <Table.Cell textAlign="center">
                     <Badge
-                      colorPalette={getFulfillmentStatusColor(order.fulfillment_status)}
                       variant="solid"
                       textTransform="capitalize"
                     >
-                      {order.fulfillment_status.replace('_', ' ')}
+                      {order.fulfillments.length > 0 ? order.fulfillments[0].provider_id : 'No Fulfillment Yet'}
                     </Badge>
                   </Table.Cell>
 
