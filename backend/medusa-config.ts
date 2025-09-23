@@ -77,6 +77,11 @@ module.exports = defineConfig({
               capture: true
             },
           },
+          {
+            resolve: "./src/modules/paytabs",
+            id: "paytabs",
+            options: {},
+          },
         ],
       },
     },
