@@ -40,6 +40,11 @@ const nextConfig = {
       },
     ],
   },
+  experimental: {
+    serverActions: {
+      allowedOrigins: ["secure-global.paytabs.com"],
+    },
+  },
 }
 
 module.exports = nextConfig

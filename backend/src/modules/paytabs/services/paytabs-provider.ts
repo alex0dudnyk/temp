@@ -1,31 +1,31 @@
 import type {
-    AuthorizePaymentInput,
-    AuthorizePaymentOutput,
-    CancelPaymentInput,
-    CancelPaymentOutput,
-    CapturePaymentInput,
-    CapturePaymentOutput,
-    DeletePaymentInput,
-    DeletePaymentOutput,
-    GetPaymentStatusInput,
-    GetPaymentStatusOutput,
-    InitiatePaymentInput,
-    InitiatePaymentOutput,
-    ProviderWebhookPayload,
-    RefundPaymentInput,
-    RefundPaymentOutput,
-    RetrievePaymentInput,
-    RetrievePaymentOutput,
-    SavePaymentMethodInput,
-    SavePaymentMethodOutput,
-    UpdatePaymentInput,
-    UpdatePaymentOutput,
-    WebhookActionResult,
+  AuthorizePaymentInput,
+  AuthorizePaymentOutput,
+  CancelPaymentInput,
+  CancelPaymentOutput,
+  CapturePaymentInput,
+  CapturePaymentOutput,
+  DeletePaymentInput,
+  DeletePaymentOutput,
+  GetPaymentStatusInput,
+  GetPaymentStatusOutput,
+  InitiatePaymentInput,
+  InitiatePaymentOutput,
+  ProviderWebhookPayload,
+  RefundPaymentInput,
+  RefundPaymentOutput,
+  RetrievePaymentInput,
+  RetrievePaymentOutput,
+  SavePaymentMethodInput,
+  SavePaymentMethodOutput,
+  UpdatePaymentInput,
+  UpdatePaymentOutput,
+  WebhookActionResult,
 } from "@medusajs/framework/types"
 import {
-    AbstractPaymentProvider,
-    PaymentActions,
-    PaymentSessionStatus,
+  AbstractPaymentProvider,
+  PaymentActions,
+  PaymentSessionStatus,
 } from "@medusajs/framework/utils"
 import { paytabsCredentials } from "../../../paytabs-credentials"
 import { paytabsVerify } from "../utils/api"
@@ -102,6 +102,7 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
     })
 
     if (!resp.ok) {
+      console.log("resp", await resp.json())
       throw new Error(`PayTabs request failed: ${resp.status}`)
     }
 
@@ -192,6 +193,10 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
     const responseStatus = payload?.body?.payment_result?.response_status
     const amount = payload?.body?.cart_amount
     const sessionId = payload?.body?.cart_id
+
+    console.log('--------------------------------');
+    console.log("payload", payload)
+    console.log('--------------------------------');
 
     const action = mapPaytabsAction(responseStatus)
     if (!action) {

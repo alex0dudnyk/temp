@@ -2,7 +2,7 @@ import Bancontact from "@/modules/common/icons/bancontact"
 import FilePlus from "@/modules/common/icons/file-plus"
 import Ideal from "@/modules/common/icons/ideal"
 import PayPal from "@/modules/common/icons/paypal"
-import { CreditCard } from "@medusajs/icons"
+import { CreditCard, SquareRedSolid } from "@medusajs/icons"
 import React from "react"
 
 /* Map of payment provider_id to their title and icon. Add in any payment providers you want to use. */
@@ -10,6 +10,10 @@ export const paymentInfoMap: Record<
   string,
   { title: string; icon: React.JSX.Element }
 > = {
+  pp_paytabs_paytabs: {
+    title: "Paytabs",
+    icon: <SquareRedSolid />,
+  },
   pp_stripe_stripe: {
     title: "Credit card",
     icon: <CreditCard />,
@@ -42,6 +46,9 @@ export const isPaypal = (providerId?: string) => {
 }
 export const isManual = (providerId?: string) => {
   return providerId?.startsWith("pp_system_default")
+}
+export const isPaytabs = (providerId?: string) => {
+  return providerId?.startsWith("pp_paytabs")
 }
 
 export const currencySymbolMap: Record<string, string> = {

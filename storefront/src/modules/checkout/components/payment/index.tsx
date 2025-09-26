@@ -193,23 +193,25 @@ const Payment = ({
               data-testid="payment-method-error-message"
             />
 
-            <Button
-              size="large"
-              className="mt-6"
-              onClick={handleSubmit}
-              isLoading={isLoading}
-              disabled={
-                (selectedPaymentMethod === "pp_stripe_stripe" &&
-                  activeSession &&
-                  !stripeComplete) ||
-                (!selectedPaymentMethod && !paidByGiftcard)
-              }
-              data-testid="submit-payment-button"
-            >
-              {!activeSession && isStripeFunc(selectedPaymentMethod)
-                ? " Enter payment details"
-                : "Next step"}
-            </Button>
+            {selectedPaymentMethod !== "pp_paytabs_paytabs" && (
+              <Button
+                size="large"
+                className="mt-6"
+                onClick={handleSubmit}
+                isLoading={isLoading}
+                disabled={
+                  (selectedPaymentMethod === "pp_stripe_stripe" &&
+                    activeSession &&
+                    !stripeComplete) ||
+                  (!selectedPaymentMethod && !paidByGiftcard)
+                }
+                data-testid="submit-payment-button"
+              >
+                {!activeSession && isStripeFunc(selectedPaymentMethod)
+                  ? " Enter payment details"
+                  : "Next step"}
+              </Button>
+            )}
           </div>
         </div>
 
