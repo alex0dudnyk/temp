@@ -564,25 +564,29 @@ body {
     border-color: var(--fc-card-border) !important;
   }
 
-  .fc-theme .theme-card:hover {
-    border-color: var(--fc-green-medium) !important;
-    background: var(--fc-green-light) !important;
+  .fc-theme .theme-card .popular-price-badge {
+    background-color: rgba(0, 208, 93, 0.1);
   }
 
-  .fc-theme .theme-card:hover .theme-slider {
-    background: var(--fc-card-bg) !important;
-    border-color: var(--fc-green-dark) !important;
-  }
+  /*.fc-theme .theme-card:hover {*/
+  /*  border-color: var(--fc-green-medium) !important;*/
+  /*  background: var(--fc-green-light) !important;*/
+  /*}*/
 
-  .fc-theme .theme-card:hover .theme-slider::-webkit-slider-track {
-    background: var(--fc-card-bg) !important;
-    border-color: var(--fc-green-dark) !important;
-  }
+  /*.fc-theme .theme-card:hover .theme-slider {*/
+  /*  background: var(--fc-card-bg) !important;*/
+  /*  border-color: var(--fc-green-dark) !important;*/
+  /*}*/
 
-  .fc-theme .theme-card:hover .theme-slider::-moz-range-track {
-    background: var(--fc-card-bg) !important;
-    border-color: var(--fc-green-dark) !important;
-  }
+  /*.fc-theme .theme-card:hover .theme-slider::-webkit-slider-track {*/
+  /*  background: var(--fc-card-bg) !important;*/
+  /*  border-color: var(--fc-green-dark) !important;*/
+  /*}*/
+
+  /*.fc-theme .theme-card:hover .theme-slider::-moz-range-track {*/
+  /*  background: var(--fc-card-bg) !important;*/
+  /*  border-color: var(--fc-green-dark) !important;*/
+  /*}*/
 
   .wow-theme .theme-card {
     background: var(--wow-card-bg) !important;
@@ -1201,10 +1205,10 @@ body {
     min-width: 0; /* Allow flex shrinking */
   }
 
-  .price-chart-container:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  }
+  /*.price-chart-container:hover {*/
+  /*  transform: translateY(-2px);*/
+  /*  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);*/
+  /*}*/
 
   .fc-theme .price-chart-container {
     background: var(--fc-card-bg) !important;

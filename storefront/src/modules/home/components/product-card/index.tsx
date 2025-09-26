@@ -74,101 +74,126 @@ export default function ProductCard({
   return (
     <div className="flex flex-col lg:flex-row gap-6">
       {/* Product Card */}
-      <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card flex-1">
-        <div className="flex items-start justify-between">
+      <div className="bg-gray-600/30 rounded-[20px] p-[20px] border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card flex-1">
+        <div className="">
           <div className="flex-1">
-            <div className="flex items-center gap-4 mb-6">
-              {productImageUrl ? (
-                <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                  <img
-                    src={productImageUrl}
-                    alt={variant.title || product.title}
-                    className="w-full h-full object-cover"
-                  />
+
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-4 mb-6">
+                {productImageUrl ? (
+                  <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+                    <img
+                      src={productImageUrl}
+                      alt={variant.title || product.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center">
+                    <span className="text-2xl">🎮</span>
+                  </div>
+                )}
+                <div>
+                  <h3 className="text-2xl font-bold mb-1">
+                    {variant.title || product.title}
+                  </h3>
+                  <p className="text-sm opacity-70">
+                    {/* Add a translation */}
+                    Delivery methods: Comfort Table
+                    {/*{t('estimatedDeliveryTime')}*/}
+                  </p>
                 </div>
-              ) : (
-                <div className="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center">
-                  <span className="text-2xl">🎮</span>
-                </div>
-              )}
-              <div>
-                <h3 className="text-2xl font-bold mb-2">
-                  {variant.title || product.title}
-                </h3>
-                <p className="text-sm opacity-70">
-                  {t('estimatedDeliveryTime')}
-                </p>
               </div>
+
+                <div className="text-right mb-6">
+                  <div className="mb-2">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm opacity-70">
+                        {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || t('coins')}
+                      </p>
+                      <p>—</p>
+                      <p className="text-2xl font-bold">
+                        {variantPrice ? "$" + (variantPrice.calculated_price_number * selectedQuantity).toFixed(2) : "N/A"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
             </div>
 
-            <div className="mb-6">
+            <div className="mb-2">
+
+              
+              {/*<div className="relative mb-2">*/}
+                {/*<div */}
+                {/*  className="absolute -top-12 transform -translate-x-1/2 z-10"*/}
+                {/*  style={{ left: `${getBadgePosition()}%` }}*/}
+                {/*>*/}
+                {/*  <div className={`${getBadgeStyles().badge} px-3 py-1 rounded-lg text-sm font-medium shadow-lg whitespace-nowrap`}>*/}
+                {/*    {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || t('coins')}*/}
+                {/*  </div>*/}
+                {/*  <div className={`absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent ${getBadgeStyles().arrow}`}></div>*/}
+                {/*</div>*/}
+              {/*</div>*/}
+
+              <input
+                type="range"
+                min={minQuantity}
+                max={maxQuantity}
+                value={selectedQuantity}
+                onChange={(e) => handleSliderChange(Number(e.target.value))}
+                className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
+                style={{
+                  background: maxQuantity > minQuantity ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
+                    ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
+                  }%, var(--fc-green-light, #D1FAE5) ${
+                    ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
+                  }%, var(--fc-green-light, #D1FAE5) 100%)` : 'var(--fc-green-light, #D1FAE5)',
+                }}
+              />
+
               <div className="flex justify-between text-sm opacity-70 mb-2">
                 <span>{t('required')}: {formatQuantity(requiredQuantity)}</span>
                 <span>{t('inStock')}: {formatQuantity((variant.inventory_quantity || 0) * requiredQuantity)}</span>
               </div>
-              
-              <div className="relative">
-                <div 
-                  className="absolute -top-12 transform -translate-x-1/2 z-10"
-                  style={{ left: `${getBadgePosition()}%` }}
-                >
-                  <div className={`${getBadgeStyles().badge} px-3 py-1 rounded-lg text-sm font-medium shadow-lg whitespace-nowrap`}>
-                    {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || t('coins')}
-                  </div>
-                  <div className={`absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent ${getBadgeStyles().arrow}`}></div>
-                </div>
-                
-                <input
-                  type="range"
-                  min={minQuantity}
-                  max={maxQuantity}
-                  value={selectedQuantity}
-                  onChange={(e) => handleSliderChange(Number(e.target.value))}
-                  className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider"
-                  style={{
-                    background: maxQuantity > minQuantity ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
-                      ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
-                    }%, var(--fc-green-light, #D1FAE5) ${
-                      ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
-                    }%, var(--fc-green-light, #D1FAE5) 100%)` : 'var(--fc-green-light, #D1FAE5)',
-                  }}
-                />
-              </div>
+
+              <p className="text-sm opacity-70">
+                {t('estimatedDeliveryTime')}
+              </p>
             </div>
 
-            {product.tags && product.tags.length > 0 && (
-              <div className="mb-6">
-                <div className="flex gap-2 flex-wrap">
-                  {product.tags.map((tag) => (
-                    <span
-                      key={tag.id}
-                      className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"
-                    >
-                      #{tag.value}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
+            {/*{product.tags && product.tags.length > 0 && (*/}
+            {/*  <div className="mb-6">*/}
+            {/*    <div className="flex gap-2 flex-wrap">*/}
+            {/*      {product.tags.map((tag) => (*/}
+            {/*        <span*/}
+            {/*          key={tag.id}*/}
+            {/*          className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"*/}
+            {/*        >*/}
+            {/*          #{tag.value}*/}
+            {/*        </span>*/}
+            {/*      ))}*/}
+            {/*    </div>*/}
+            {/*  </div>*/}
+            {/*)}*/}
           </div>
 
-          <div className="flex flex-col items-end justify-between min-w-[200px]">
-            <div className="text-right mb-6">
-              <div className="mb-2">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm opacity-70">
-                    {t('price')}:
-                  </p>
-                  <p className="text-2xl font-bold">
-                    {variantPrice ? "$" + (variantPrice.calculated_price_number * selectedQuantity).toFixed(2) : "N/A"}
-                  </p>
-                </div>
-              </div>
+          <div className="flex justify-between items-end">
+            <div className="flex items-center gap-2">
+              {/* Add a translation*/}
+              <p className="text-sm opacity-70">
+                Popular Amounts:
+              </p>
+
+              {["300K", "700K", "900K", "10,000K"].map((price, index) =>
+                <p key={index} className="popular-price-badge rounded-full px-3 py-[2px]">{price}</p>
+              )}
             </div>
+
+
 
             <LocalizedClientLink
               href={`/products/${product.handle}/${variant.id}?quantity=${selectedQuantity}`}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-200 theme-more-button"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full transition-colors duration-200 theme-more-button"
             >
               {t('more')}
             </LocalizedClientLink>
