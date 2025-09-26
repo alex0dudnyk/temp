@@ -213,7 +213,7 @@ export default function PriceChart({ productTitle, currentPrice }: PriceChartPro
         line: '#10B981',
         area: 'rgba(16, 185, 129, 0.2)',
         text: '#1F2937',
-        background: '#F0FDF4'
+        background: '#E3F5F0'
       }
     }
   }

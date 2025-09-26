@@ -4,7 +4,7 @@
 
 /* Theme Variables */
 :root {
-  --fc-bg: #F0FDF4;
+  --fc-bg: #E3F5F0;
   --fc-text: #1F2937;
   --fc-accent: #10B981;
   --fc-card-bg: #F9FAFB;
@@ -326,11 +326,11 @@ body {
   /* Header styles */
   .header-container {
     background: white;
-    border-radius: 12px;
-    border: 2px solid var(--fc-accent);
+    border-radius: 20px;
+    border: 1px solid var(--fc-accent);
     max-width: 1200px;
     margin: 0 auto;
-    padding: 16px 24px;
+    padding: 15px 30px;
     color: var(--fc-text);
   }
 
@@ -342,7 +342,7 @@ body {
 
   .nav-link {
     position: relative;
-    padding: 8px 16px;
+    /*padding: 8px 16px;*/
     transition: all 0.2s ease;
   }
 
@@ -355,6 +355,7 @@ body {
     height: 2px;
     background: var(--fc-accent);
     z-index: 1;
+    border-radius: 1px;
   }
 
   .wow-theme .header-container .nav-link.active::after {

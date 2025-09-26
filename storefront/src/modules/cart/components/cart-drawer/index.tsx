@@ -126,7 +126,7 @@ const CartDrawer = ({
         {...(props as any)}
       >
         <Drawer.Trigger asChild>
-          <ActiveNavLink href="/cart" className="cart-button">
+          <ActiveNavLink href="/cart">
             <button className="cart-button" data-testid="cart-button">
               <ShoppingBag />
               <span>
