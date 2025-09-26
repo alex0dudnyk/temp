@@ -5,11 +5,13 @@ import { ExclamationCircleSolid } from "@medusajs/icons"
 import { Button } from "@medusajs/ui"
 import { useState } from "react"
 import { B2BCart, B2BCustomer } from "types/global"
+import { useTranslation } from "@/hooks/use-translation"
 
 function CartMismatchBanner(props: { customer: B2BCustomer; cart: B2BCart }) {
+  const { t } = useTranslation()
   const { customer, cart } = props
   const [isPending, setIsPending] = useState(false)
-  const [actionText, setActionText] = useState("Connect cart")
+  const [actionText, setActionText] = useState(t('connectCart'))
 
   if (!customer || !!cart.customer_id) {
     return
@@ -18,11 +20,11 @@ function CartMismatchBanner(props: { customer: B2BCustomer; cart: B2BCart }) {
   const handleSubmit = async () => {
     try {
       setIsPending(true)
-      setActionText("Connecting..")
+      setActionText(t('connecting'))
 
       await transferCart()
     } catch {
-      setActionText("Connect cart")
+      setActionText(t('connectCart'))
       setIsPending(false)
     }
   }

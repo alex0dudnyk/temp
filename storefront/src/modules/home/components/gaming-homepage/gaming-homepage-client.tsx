@@ -60,6 +60,7 @@ export default function GamingHomepageClient({
         )
         if (!selectedCollection?.products?.length) {
           setProducts([])
+          setFilteredProducts([])
           return
         }
 
@@ -75,9 +76,11 @@ export default function GamingHomepageClient({
         setSelectedOptions({})
 
         setProducts(productsData || [])
+        setFilteredProducts(productsData || [])
       } catch (error) {
         console.error("Error loading products:", error)
         setProducts([])
+        setFilteredProducts([])
       } finally {
         setLoading(false)
       }
@@ -116,7 +119,21 @@ export default function GamingHomepageClient({
       })
     })
 
-    setFilteredProducts(filteredVariants.map(({ product }) => product))
+    const productMap = new Map<string, HttpTypes.StoreProduct>()
+    
+    filteredVariants.forEach(({ product, variant }) => {
+      if (!productMap.has(product.id)) {
+        productMap.set(product.id, {
+          ...product,
+          variants: []
+        })
+      }
+      productMap.get(product.id)!.variants!.push(variant)
+    })
+
+    const filteredProductsArray = Array.from(productMap.values())
+    console.log('Filtered products:', filteredProductsArray.length, 'Selected options:', selectedOptions)
+    setFilteredProducts(filteredProductsArray)
   }, [selectedOptions, products])
 
   const handleCollectionChange = (collectionId: string) => {
@@ -124,6 +141,7 @@ export default function GamingHomepageClient({
   }
 
   const handleOptionChange = (optionTitle: string, value: string) => {
+    console.log('Option changed:', optionTitle, value)
     setSelectedOptions(prev => ({
       ...prev,
       [optionTitle]: value || undefined
@@ -217,9 +235,9 @@ export default function GamingHomepageClient({
                 Loading products...
               </div>
             </div>
-          ) : products.length > 0 ? (
+          ) : products.length > 0 && filteredProducts.length > 0 ? (
             <div className="flex flex-col gap-6">
-              {products.map((product) => {
+              {filteredProducts.map((product) => {
                 const variants = getProductVariants(product)
                 return variants.map((variant, index) => (
                   <ProductCard

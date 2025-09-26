@@ -10,6 +10,7 @@ import { useActionState, useCallback } from "react"
 import ContactDetailsForm from "../contact-details-form"
 import ErrorMessage from "../error-message"
 import { SubmitButton } from "../submit-button"
+import { useTranslation } from "@/hooks/use-translation"
 
 const ContactDetails = ({
   cart,
@@ -18,6 +19,7 @@ const ContactDetails = ({
   cart: B2BCart | null
   customer: B2BCustomer | null
 }) => {
+  const { t } = useTranslation()
   if (!cart) return null
 
   const searchParams = useSearchParams()
@@ -117,8 +119,8 @@ const ContactDetails = ({
                   {requiresApproval &&
                   cartApprovalStatus !== ApprovalStatusType.APPROVED &&
                   !customerIsAdmin
-                    ? "Review order"
-                    : "Next step"}
+                    ? t('reviewOrder')
+                    : t('nextStep')}
                 </SubmitButton>
                 <ErrorMessage
                   error={message}

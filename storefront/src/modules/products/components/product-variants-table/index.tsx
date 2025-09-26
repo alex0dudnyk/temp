@@ -6,6 +6,7 @@ import Button from "@/modules/common/components/button"
 import ShoppingBag from "@/modules/common/icons/shopping-bag"
 import { useState } from "react"
 import BulkTableQuantity from "../bulk-table-quantity"
+import { useTranslation } from "@/hooks/use-translation"
 
 const ProductVariantsTable = ({
   product,
@@ -14,6 +15,7 @@ const ProductVariantsTable = ({
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
 }) => {
+  const { t } = useTranslation()
   const [isAdding, setIsAdding] = useState(false)
   const [lineItemsMap, setLineItemsMap] = useState<
     Map<
@@ -79,7 +81,7 @@ const ProductVariantsTable = ({
             <Table.Row className="bg-gray-600/30 border-none hover:!bg-gray-600/50">
               <Table.HeaderCell className="px-4">SKU</Table.HeaderCell>
               {product.options?.map((option) => {
-                if (option.title === "Default option") {
+                if (option.title === t('defaultOption')) {
                   return null
                 }
                 return (
@@ -110,7 +112,7 @@ const ProductVariantsTable = ({
                 >
                   <Table.Cell className="px-4">{variant.sku}</Table.Cell>
                   {variant.options?.map((option, index) => {
-                    if (option.value === "Default option value") {
+                    if (option.value === t('defaultOptionValue')) {
                       return null
                     }
                     return (
@@ -147,8 +149,8 @@ const ProductVariantsTable = ({
           fill={totalQuantity === 0 ? "none" : "#fff"}
         />
         {totalQuantity === 0
-          ? "Choose product variant(s) above"
-          : "Add to cart"}
+          ? t('chooseProductVariants')
+          : t('addToCart')}
       </Button>
     </div>
   )

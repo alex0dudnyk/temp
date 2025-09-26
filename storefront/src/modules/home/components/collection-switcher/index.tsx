@@ -3,6 +3,7 @@
 import { HttpTypes } from "@medusajs/types"
 import { useState, useEffect } from "react"
 import { useTheme } from "@/lib/context/theme-context"
+import { useTranslation } from "@/hooks/use-translation"
 
 interface CollectionSwitcherProps {
   collections: HttpTypes.StoreCollection[]
@@ -15,6 +16,7 @@ export default function CollectionSwitcher({
   selectedCollectionId,
   onCollectionChange,
 }: CollectionSwitcherProps) {
+  const { t } = useTranslation()
   const { setTheme, getThemeByCollection } = useTheme()
 
   const handleCollectionSelect = (collectionId: string) => {
@@ -32,17 +34,8 @@ export default function CollectionSwitcher({
     if (lowerTitle.includes('wow') || lowerTitle.includes('world of warcraft')) {
       return '⚔️'
     }
-    if (lowerTitle.includes('fifa')) {
+    if (lowerTitle.includes('fc')) {
       return '⚽'
-    }
-    if (lowerTitle.includes('gold')) {
-      return '🪙'
-    }
-    if (lowerTitle.includes('item')) {
-      return '⚔️'
-    }
-    if (lowerTitle.includes('merch')) {
-      return '👕'
     }
     return '🎮'
   }
@@ -52,7 +45,7 @@ export default function CollectionSwitcher({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold sm:text-4xl mb-3">
-            What are you interested in?
+            {t('whatAreYouInterestedIn')}
           </h2>
         </div>
         

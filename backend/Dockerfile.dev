@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y \
     build-essential \
     libvips-dev \
     pkg-config \
+    dos2unix \
     && rm -rf /var/lib/apt/lists/*
 
 # Enable corepack for yarn
@@ -43,8 +44,8 @@ COPY . .
 # Create uploads directory
 RUN mkdir -p static/uploads
 
-# Copy and set permissions for start script
-COPY start.sh ./
+RUN dos2unix start.sh
+
 RUN chmod +x start.sh
 
 # Expose ports

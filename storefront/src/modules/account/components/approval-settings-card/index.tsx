@@ -14,6 +14,7 @@ import {
   toast,
 } from "@medusajs/ui"
 import { useState } from "react"
+import { useTranslation } from "@/hooks/use-translation"
 
 const ApprovalSettingsCard = ({
   company,
@@ -22,6 +23,7 @@ const ApprovalSettingsCard = ({
   company: QueryCompany
   customer: B2BCustomer
 }) => {
+  const { t } = useTranslation()
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -76,7 +78,7 @@ const ApprovalSettingsCard = ({
                   />
                 ) : (
                   <Text className="text-neutral-500">
-                    {requiresAdminApproval ? "Yes" : "No"}
+                    {requiresAdminApproval ? t('yes') : t('no')}
                   </Text>
                 )}
               </div>
@@ -91,8 +93,8 @@ const ApprovalSettingsCard = ({
               <div className="flex items-center gap-x-2 h-3">
                 <Text className="text-neutral-500">
                   {approval_settings?.requires_sales_manager_approval
-                    ? "Yes"
-                    : "No"}
+                    ? t('yes')
+                    : t('no')}
                 </Text>
               </div>
             </div>

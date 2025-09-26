@@ -13,6 +13,7 @@ type ThumbnailProps = {
   className?: string
   type?: "preview" | "full"
   "data-testid"?: string
+  altText?: string
 }
 
 const Thumbnail: React.FC<ThumbnailProps> = ({
@@ -23,6 +24,7 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   className,
   "data-testid": dataTestid,
   type,
+  altText = "Thumbnail",
 }) => {
   const initialImage = thumbnail || images?.[0]?.url
 
@@ -39,7 +41,7 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
       })}
       data-testid={dataTestid}
     >
-      <ImageOrPlaceholder image={initialImage} size={size} type={type} />
+      <ImageOrPlaceholder image={initialImage} size={size} type={type} altText={altText} />
     </div>
   )
 }
@@ -48,13 +50,14 @@ const ImageOrPlaceholder = ({
   image,
   size,
   type,
-}: Pick<ThumbnailProps, "size" | "type"> & {
+  altText,
+}: Pick<ThumbnailProps, "size" | "type" | "altText"> & {
   image?: string
 }) => {
   return image ? (
     <Image
       src={image}
-      alt="Thumbnail"
+      alt={altText}
       className={clx("absolute inset-0 object-contain", {
         "p-4": type === "full",
         "p-2": type === "preview",

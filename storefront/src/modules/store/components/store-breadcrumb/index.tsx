@@ -1,4 +1,7 @@
+"use client"
+
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import { useTranslation } from "@/hooks/use-translation"
 
 const StoreBreadcrumbItem = ({
   title,
@@ -20,11 +23,13 @@ const StoreBreadcrumbItem = ({
 }
 
 const StoreBreadcrumb = () => {
+  const { t } = useTranslation()
+  
   return (
     <ul className="flex items-center gap-x-3 text-sm">
-      <StoreBreadcrumbItem title="Products" key="base" />
+      <StoreBreadcrumbItem title={t('products')} key="base" />
       <span className="text-neutral-500">{">"}</span>
-      <StoreBreadcrumbItem title="All products" handle="/store" />
+      <StoreBreadcrumbItem title={t('allProducts')} handle="/store" />
     </ul>
   )
 }

@@ -1,0 +1,259 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+:root {
+  --primary-bg: #E4F5F0;
+  --primary-text: #05295E;
+  --primary-text-inactive: #061E4299;
+  --black: #000000;
+  --black-inactive: #00000099;
+  --white: #FFFFFF;
+  --primary-green: #00D05D;
+  --button-gradient: linear-gradient(90.69deg, #00D05D 4.93%, #04AD9F 95.07%);
+  --border-radius: 20px;
+  --border-width: 1px;
+}
+
+html, body {
+  min-height: 100svh;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-family: 'Manrope', sans-serif;
+  font-weight: 500;
+}
+
+[dir="rtl"] {
+  font-family: 'Noto Sans Arabic', sans-serif;
+}
+
+[dir="rtl"] body {
+  font-family: 'Noto Sans Arabic', sans-serif;
+}
+
+.text-primary {
+  color: var(--primary-text);
+}
+
+.text-primary-inactive {
+  color: var(--primary-text-inactive);
+}
+
+.black {
+  color: var(--black);
+}
+
+.black-inactive {
+  color: var(--black-inactive);
+}
+
+.white {
+  color: var(--white);
+}
+
+.font-400 { font-weight: 400; }
+.font-500 { font-weight: 500; }
+.font-600 { font-weight: 600; }
+.font-700 { font-weight: 700; }
+
+/* Header styles */
+.header-container {
+  background: var(--white);
+  border-radius: var(--border-radius);
+  border: var(--border-width) solid var(--primary-green);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  color: var(--black);
+}
+
+.nav-link {
+  position: relative;
+  padding: 8px 16px;
+  transition: all 0.2s ease;
+  color: var(--black-inactive);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.nav-link:hover {
+  color: var(--black);
+}
+
+.header-container .nav-link.active {
+  color: var(--black);
+}
+
+.header-container .nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: var(--border-width);
+  background: var(--primary-green);
+  z-index: 1;
+}
+
+.social-icon {
+  width: 24px;
+  height: 24px;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+  color: var(--black-inactive);
+}
+
+.social-icon:hover {
+  opacity: 1;
+  color: var(--black);
+}
+
+/* Language selector container */
+.language-selector-container {
+  display: flex;
+  align-items: center;
+}
+
+/* Header button styles */
+.header-container button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Account and Cart button styles */
+.header-container [data-testid="account-button"],
+.header-container [data-testid="cart-button"] {
+  color: var(--black);
+}
+
+.header-container .account-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--black);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.header-container .account-button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.header-container .cart-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--black);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.header-container .cart-button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.header-container .cart-badge {
+  background: var(--primary-green);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 10px;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Icon styles for header */
+.header-container .account-button svg,
+.header-container .cart-button svg {
+  width: 20px;
+  height: 20px;
+  color: var(--black);
+}
+
+/* Mobile responsive styles for header */
+@media (max-width: 768px) {
+  .header-container {
+    padding: 12px 16px;
+  }
+  
+  .header-container .nav-link:not(.home-link) {
+    display: none;
+  }
+  
+  .header-container .social-icons {
+    display: none;
+  }
+  
+  .header-container .logo-text {
+    font-size: 1rem;
+  }
+  
+  .header-container .language-selector-container {
+    display: none;
+  }
+  
+  .header-container .flex.items-center.space-x-6 {
+    gap: 1rem;
+  }
+  
+  /* Ensure account and cart buttons are visible on mobile */
+  .header-container [data-testid="account-button"],
+  .header-container [data-testid="cart-button"],
+  .header-container .account-button,
+  .header-container .cart-button {
+    display: flex !important;
+  }
+  
+  /* Hide text in buttons on mobile, show only icons */
+  .header-container .account-button span,
+  .header-container .cart-button span {
+    display: none;
+  }
+  
+  /* Hide cart badge on mobile */
+  .header-container .cart-badge {
+    display: none;
+  }
+  
+  /* Ensure the container with account and cart buttons is visible */
+  .header-container .flex.items-center.space-x-4:last-child {
+    display: flex !important;
+  }
+}
+
+/* RTL specific header adjustments */
+[dir="rtl"] .header-container {
+  text-align: right;
+}
+
+[dir="rtl"] .language-selector-container {
+  order: -1;
+}
+
+[dir="rtl"] .header-container .nav-link {
+  text-align: right;
+}
+
+[dir="rtl"] .header-container .social-icons {
+  flex-direction: row-reverse;
+}

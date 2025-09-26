@@ -2,6 +2,7 @@ import { useCart } from "@/lib/context/cart-context"
 import { clx } from "@medusajs/ui"
 import Spinner from "@/modules/common/icons/spinner"
 import { useState } from "react"
+import { useTranslation } from "@/hooks/use-translation"
 
 const DeleteButton = ({
   id,
@@ -12,6 +13,7 @@ const DeleteButton = ({
   className?: string
   disabled?: boolean
 }) => {
+  const { t } = useTranslation()
   const [isDeleting, setIsDeleting] = useState(false)
 
   const { handleDeleteItem } = useCart()
@@ -36,7 +38,7 @@ const DeleteButton = ({
         onClick={() => handleDelete(id)}
         disabled={disabled}
       >
-        {isDeleting ? <Spinner size={12} /> : "Remove"}
+        {isDeleting ? <Spinner size={12} /> : t('remove')}
       </button>
     </div>
   )
