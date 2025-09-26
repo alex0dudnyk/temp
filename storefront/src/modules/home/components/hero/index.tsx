@@ -15,6 +15,11 @@ export default function Hero() {
         title: t('worldOfWarcraft'),
         description: t('wowGoldDescription')
       }
+    } else if (currentTheme === 'fifa') {
+      return {
+        title: t('fifa'),
+        description: t('fifaPointsDescription')
+      }
     } else {
       return {
         title: t('eaSportsFC'),
