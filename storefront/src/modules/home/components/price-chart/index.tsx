@@ -210,7 +210,7 @@ export default function PriceChart({ productTitle, currentPrice }: PriceChartPro
       }
     } else {
       return {
-        line: '#10B981',
+        line: '#66e39e',
         area: 'rgba(16, 185, 129, 0.2)',
         text: '#1F2937',
         background: '#E3F5F0'

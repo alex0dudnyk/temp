@@ -6,12 +6,13 @@
 :root {
   --fc-bg: #E3F5F0;
   --fc-text: #1F2937;
-  --fc-accent: #10B981;
+  --fc-accent: #66e39e;
   --fc-card-bg: #F9FAFB;
   --fc-card-border: #E5E7EB;
   --fc-green-light: #D1FAE5;
   --fc-green-medium: #A7F3D0;
-  --fc-green-dark: #059669;
+  --fc-green-dimmed: #33da7e;
+  --fc-green-dark: #00d05d;
   --wow-bg-start: #14223D;
   --wow-bg-end: #14223D;
   --wow-text: #FFFFFF;
@@ -485,7 +486,7 @@ body {
   }
 
   .header-container .cart-badge {
-    background: var(--fc-accent);
+    background: var(--fc-green-dark);
     color: white;
     font-size: 12px;
     font-weight: 600;
@@ -649,6 +650,10 @@ body {
   /* FC theme buttons and interactive elements */
   .fc-theme .bg-blue-600 {
     background: var(--fc-accent) !important;
+  }
+
+  .fc-theme .outline-blue-700 {
+    outline: 1px solid var(--fc-green-dimmed) !important;
   }
 
   .fc-theme .hover\:bg-blue-700:hover {

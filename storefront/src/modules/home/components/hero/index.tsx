@@ -31,7 +31,7 @@ export default function Hero() {
   const collectionInfo = getCollectionInfo()
 
   return (
-    <div className="relative overflow-hidden pt-[140px]">
+    <div className="relative overflow-hidden pt-[140px] h-[640px]">
       {/* Background image based on theme */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -49,7 +49,7 @@ export default function Hero() {
           <div className="flex justify-center lg:justify-start">
             <div className="relative">
               {theme === 'wow' ? (
-                <div className="w-80 h-80 rounded-2xl shadow-2xl overflow-hidden">
+                <div className="ml-[40px] w-[200px] h-[200px] rounded-2xl shadow-2xl overflow-hidden">
                   <img
                     src="/avatar_wow.jpg"
                     alt="WOW Demon"
