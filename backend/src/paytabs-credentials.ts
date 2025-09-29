@@ -4,7 +4,7 @@ export type PaytabsCredentials = {
   clientKey: string
   region: string
   mode: "sandbox" | "production"
-  returnUrl: string
+  returnUrl?: string
   domain: string
   defaultSignatureKey?: string
 }
@@ -15,7 +15,7 @@ export const paytabsCredentials: PaytabsCredentials = {
   clientKey: "CVK2BB-VD6G6B-72K6NV-TRV96Q",
   region: "GLOBAL",
   mode: "sandbox",
-  returnUrl: "https://fresh-plants-scream.loca.lt/at/checkout",
-  domain: "https://honest-bars-train.loca.lt",
+  returnUrl: "https://dev-gc.slife.guru//at/checkout",
+  domain: "https://dev-gc.slife.guru/",
   defaultSignatureKey: "",
 }

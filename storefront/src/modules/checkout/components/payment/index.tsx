@@ -34,6 +34,10 @@ const Payment = ({
     activeSession?.provider_id ?? ""
   )
 
+  const handlePaymentMethodChange = (value: string) => {
+    setSelectedPaymentMethod(value)
+  }
+
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -142,7 +146,7 @@ const Payment = ({
             <>
               <RadioGroup
                 value={selectedPaymentMethod}
-                onChange={(value: string) => setSelectedPaymentMethod(value)}
+                onChange={(value: string) => handlePaymentMethodChange(value)}
               >
                 {availablePaymentMethods
                   .sort((a, b) => {

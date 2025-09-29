@@ -102,6 +102,13 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         />
       )
     default:
+      return (
+        <PaytabsPaymentButton
+          notReady={notReady}
+          cart={cart}
+          data-testid={dataTestId}
+        />
+      )
       return <Button disabled>Select a payment method</Button>
   }
 }
@@ -472,6 +479,8 @@ const PaytabsPaymentButton = ({
         ]
 
       const redirect_url = paymentSession?.data?.redirect_url
+
+      setSubmitting(false)
 
       if (typeof redirect_url === "string") {
         setPaytabsRedirectUrl(redirect_url)
