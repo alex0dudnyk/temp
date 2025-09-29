@@ -184,15 +184,10 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
       [this.options_.serverKey, this.options_.defaultSignatureKey]
     )
 
-    console.log('--------------------------------');
-    console.log("webhookData.headers", webhookData.headers)
-    console.log('--------------------------------');
-
-    console.log('--------------------------------');
-    console.log("webhookData.rawData", webhookData.rawData)
-    console.log('--------------------------------');
-
     if (!isValid) {
+      console.log('--------------------------------');
+      console.log("isValid", isValid)
+      console.log('--------------------------------');
       return { action: PaymentActions.NOT_SUPPORTED }
     }
 
@@ -204,6 +199,9 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
 
     const action = mapPaytabsAction(responseStatus)
     if (!action) {
+      console.log('--------------------------------');
+      console.log("!action", action)
+      console.log('--------------------------------');
       return { action: PaymentActions.NOT_SUPPORTED }
     }
 
