@@ -11,8 +11,10 @@ export async function POST(
   const form = await request.formData()
   const respStatus = String(form.get("respStatus") ?? "")
 
+  const { countryCode } = await params
+
   const origin = new URL(request.url).origin
-  const basePath = `/${params.countryCode}/checkout`
+  const basePath = `/${countryCode}/checkout`
   const target = respStatus === "A" ? `${basePath}?status=success` : basePath
 
   return NextResponse.redirect(new URL(target, origin))
