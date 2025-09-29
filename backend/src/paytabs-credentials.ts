@@ -15,7 +15,7 @@ export const paytabsCredentials: PaytabsCredentials = {
   clientKey: "CVK2BB-VD6G6B-72K6NV-TRV96Q",
   region: "GLOBAL",
   mode: "sandbox",
-  returnUrl: "https://dev-gc.slife.guru//at/checkout",
+  returnUrl: "https://dev-gc.slife.guru/at/checkout/return",
   domain: "https://dev-gc.slife.guru/",
   defaultSignatureKey: "",
 }
