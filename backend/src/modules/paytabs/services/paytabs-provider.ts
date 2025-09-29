@@ -202,6 +202,14 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
       console.log('--------------------------------');
       console.log("!action", action)
       console.log('--------------------------------');
+      console.log("payload", payload)
+      console.log('--------------------------------');
+      console.log("body", payload?.body)
+      console.log('--------------------------------');
+      console.log(" payload?.body?.payment_result",  payload?.body?.payment_result)
+      console.log('--------------------------------');
+      console.log("payload?.body?.payment_result?.response_status", payload?.body?.payment_result?.response_status)
+      console.log('--------------------------------');
       return { action: PaymentActions.NOT_SUPPORTED }
     }
 
