@@ -42,7 +42,7 @@ const nextConfig = {
   },
   experimental: {
     serverActions: {
-      allowedOrigins: ["secure-global.paytabs.com"],
+      allowedOrigins: ["secure-global.paytabs.com/", "dev-gc.slife.guru/"],
     },
   },
 }
