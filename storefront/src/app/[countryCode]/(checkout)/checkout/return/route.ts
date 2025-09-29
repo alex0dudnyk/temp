@@ -1,4 +1,3 @@
-import { getBaseURL } from "@/lib/util/env"
 import { NextRequest, NextResponse } from "next/server"
 
 /**
@@ -16,8 +15,7 @@ export async function POST(
 
   const basePath = `/${countryCode}/checkout`
   const target = respStatus === "A" ? `${basePath}?status=success` : basePath
-  console.log("--------------------------------")
-  console.log(getBaseURL() + target)
-  console.log("--------------------------------")
-  return NextResponse.redirect(getBaseURL() + target)
+  // Будуємо абсолютну URL на базі поточного запиту, щоб уникнути некоректних BASE_URL
+  const absolute = new URL(target, request.url)
+  return NextResponse.redirect(absolute.toString())
 }
