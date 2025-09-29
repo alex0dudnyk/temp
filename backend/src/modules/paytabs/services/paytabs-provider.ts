@@ -154,7 +154,7 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
   async capturePayment(_: CapturePaymentInput): Promise<CapturePaymentOutput> {
     // Manual capture наразі не імплементуємо
     console.log('--------------------------------');
-    console.log("capturePayment input", input)
+    console.log("capturePayment input", _)
     console.log('--------------------------------');
     return { data: {} }
   }
