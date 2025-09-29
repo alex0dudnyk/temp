@@ -218,10 +218,10 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
 
     const result = {
       action,
+      status,
       data: {
         session_id: sessionId,
         amount,
-        status,
       },
     };
 
