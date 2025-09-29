@@ -9,6 +9,7 @@ import GamingProductActions from "./gaming-product-actions"
 import GamingProductInfo from "./gaming-product-info"
 import { QuantityProvider } from "./quantity-context"
 import { useTranslation } from "@/hooks/use-translation"
+import ToggleSwitcher from "@/modules/home/components/toggle-switch"
 
 type GamingProductTemplateProps = {
   product: HttpTypes.StoreProduct
@@ -94,7 +95,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen product-page pt-[140px]">
       {/* Hero Section */}
       <div className="py-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -115,12 +116,14 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
                 )}
               </div>
             </div>
-            
+
             {/* Right - Product Info */}
             <div className="flex-1">
-              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 ${
-                currentTheme === 'wow' ? 'text-yellow-400' : 'text-green-500'
-              }`}>
+              <h1
+                className={`text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 ${
+                  currentTheme === "wow" ? "text-yellow-400" : "text-green-500"
+                }`}
+              >
                 {variant?.title || product.title}
               </h1>
               <p className="text-lg text-gray-300 max-w-2xl">
@@ -136,27 +139,26 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       <div className="theme-selector-section">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
-            <h2 className="text-2xl font-bold text-white whitespace-nowrap">
-              {t('choosedOptions')}
-            </h2>
+            {/*<h2 className="text-2xl font-bold text-white whitespace-nowrap">*/}
+            {/*  {t('choosedOptions')}*/}
+            {/*</h2>*/}
 
             <div className="flex items-center gap-4">
               {Object.entries(availableOptions).map(([optionTitle, values]) => (
                 <div key={optionTitle} className="flex items-center gap-2">
-                  <label className="font-medium capitalize text-white">
-                    {optionTitle}:
-                  </label>
-                  <select
-                    value={selectedOptions[optionTitle] || ""}
-                    onChange={(e) => handleOptionChange(optionTitle, e.target.value)}
-                    className="bg-gray-600/50 border border-gray-500 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500 min-w-[120px] text-white"
-                  >
-                    {values.map((value) => (
-                      <option key={value} value={value} className="bg-gray-700">
-                        {value}
-                      </option>
-                    ))}
-                  </select>
+                  {/*<label className="font-medium capitalize text-white">*/}
+                  {/*  {optionTitle}:*/}
+                  {/*</label>*/}
+
+                  <ToggleSwitcher
+                    options={values.map((value) => ({
+                      label: value,
+                      value: value
+                    }))}
+                    selectedValue={selectedOptions[optionTitle] || ""}
+                    onChange={(value) => handleOptionChange(optionTitle, value)}
+                    optionClassName="w-[130px] h-[48px]"
+                  ></ToggleSwitcher>
                 </div>
               ))}
             </div>
@@ -171,18 +173,18 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
             <div className="flex flex-col lg:flex-row gap-8">
               {/* Price and Quantity Card */}
               <div className="flex-1">
-                <GamingProductInfo 
-                  product={product} 
-                  region={region} 
+                <GamingProductInfo
+                  product={product}
+                  region={region}
                   variantId={variantId}
                 />
               </div>
 
               {/* Buy Card */}
               <div className="flex-1">
-                <GamingProductActions 
-                  product={product} 
-                  region={region} 
+                <GamingProductActions
+                  product={product}
+                  region={region}
                   variantId={variantId}
                 />
               </div>
@@ -194,14 +196,18 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       {/* Description Section - Full Width */}
       <div className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-white mb-8">{t('description')}</h2>
-          
+          <h2 className="text-3xl font-bold text-white mb-8">
+            {t("description")}
+          </h2>
+
           <div className="prose prose-invert max-w-none">
             <div className="text-gray-300 space-y-4">
               {product.description ? (
-                <div dangerouslySetInnerHTML={{ __html: product.description }} />
+                <div
+                  dangerouslySetInnerHTML={{ __html: product.description }}
+                />
               ) : (
-                <p>{t('noDescriptionAvailable')}</p>
+                <p>{t("noDescriptionAvailable")}</p>
               )}
             </div>
           </div>

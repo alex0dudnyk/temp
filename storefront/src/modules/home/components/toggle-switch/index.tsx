@@ -15,7 +15,7 @@ export default function ToggleSwitcher({
   selectedValue,
   onChange,
   className = "",
-  optionClassName,
+  optionClassName
 }: ToggleSwitcherProps) {
   return (
     <div className={`flex rounded-[20px] bg-[white] w-fit border border-gray-200 ${className}`}>
@@ -29,7 +29,7 @@ export default function ToggleSwitcher({
           <button
             key={option.value}
             onClick={() => onChange(option.value)}
-            className={`px-4 py-2 rounded-[20px] h-full font-medium transition-all duration-100
+            className={`px-4 py-2 rounded-[20px] h-full font-medium
               ${selected
               ? "bg-blue-600 text-white outline outline-[1px] outline-blue-700 z-10"
               : "bg-transparent text-gray-800 hover:bg-gray-200 opacity-50"

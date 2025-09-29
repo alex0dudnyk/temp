@@ -5,6 +5,7 @@
 /* Theme Variables */
 :root {
   --fc-bg: #E3F5F0;
+  --fc-bg-hsl: hsl(167, 41%, 91%);
   --fc-text: #1F2937;
   --fc-accent: #66e39e;
   --fc-card-bg: #F9FAFB;
@@ -598,6 +599,16 @@ body {
     background: var(--wow-blue-dark) !important;
   }
 
+  /* Theme-aware product page background */
+  .fc-theme .product-page {
+    background-image:
+            linear-gradient(to bottom, hsl(from var(--fc-bg-hsl) h s l/0.5) 0%, var(--fc-bg) 400px),
+            url('/hero-background-fifa.jpg');
+    background-size: contain;
+    background-position: top;
+    background-repeat: no-repeat
+  }
+
   /* Theme-aware product list background */
   .fc-theme .theme-product-list {
     background: var(--fc-bg) !important;
@@ -608,9 +619,9 @@ body {
   }
 
   /* Theme-aware selector section */
-  .fc-theme .theme-selector-section {
-    background: var(--fc-bg) !important;
-  }
+  /*.fc-theme .theme-selector-section {*/
+  /*  background: var(--fc-bg) !important;*/
+  /*}*/
 
   .wow-theme .theme-selector-section {
     background: var(--wow-bg-start) !important;
