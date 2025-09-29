@@ -213,8 +213,12 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
       return { action: PaymentActions.NOT_SUPPORTED }
     }
 
+    const status =
+      mapPaytabsStatusToMedusa(responseStatus)
+
     const result = {
       action,
+      status,
       data: {
         session_id: sessionId,
         amount,
@@ -226,6 +230,26 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
     console.log('--------------------------------');
 
     return result;
+  }
+}
+
+function mapPaytabsStatusToMedusa(responseStatus?: string) {
+  switch ((responseStatus || "").toUpperCase()) {
+    case "A": // Authorized / Captured depending on flow; для Hosted sale вважаємо captured
+    case "CAPTURED":
+    case "SUCCESS":
+      return PaymentSessionStatus.CAPTURED
+    case "H": // On Hold / Pending
+    case "PENDING":
+      return PaymentSessionStatus.PENDING
+    case "E": // Error / Failed
+    case "FAILED":
+      return PaymentSessionStatus.ERROR
+    case "C": // Canceled
+    case "CANCELLED":
+      return PaymentSessionStatus.CANCELED
+    default:
+      return PaymentSessionStatus.PENDING
   }
 }
 
