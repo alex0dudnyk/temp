@@ -1,3 +1,4 @@
+import { getBaseURL } from "@/lib/util/env"
 import { NextRequest, NextResponse } from "next/server"
 
 /**
@@ -13,9 +14,8 @@ export async function POST(
 
   const { countryCode } = await params
 
-  const origin = new URL(request.url).origin
   const basePath = `/${countryCode}/checkout`
   const target = respStatus === "A" ? `${basePath}?status=success` : basePath
 
-  return NextResponse.redirect(new URL(target, origin))
+  return NextResponse.redirect(new URL(target, getBaseURL()))
 }
