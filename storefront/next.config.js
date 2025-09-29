@@ -6,6 +6,7 @@ checkEnvVariables()
  * @type {import('next').NextConfig}
  */
 const nextConfig = {
+  allowedDevOrigins: ["secure-global.paytabs.com/", "dev-gc.slife.guru/"],
   reactStrictMode: true,
   devIndicators: false,
   typescript: {
