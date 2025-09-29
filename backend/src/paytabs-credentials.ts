@@ -17,5 +17,5 @@ export const paytabsCredentials: PaytabsCredentials = {
   mode: "sandbox",
   returnUrl: "https://dev-gc.slife.guru/checkout/return",
   domain: "dev-gc.slife.guru/",
-  defaultSignatureKey: "",
+  defaultSignatureKey: "4d34c2445c743cb73fd02a83638f0fcdcb33cc145ef9f5f03b5b4a2cb5511150",
 }
