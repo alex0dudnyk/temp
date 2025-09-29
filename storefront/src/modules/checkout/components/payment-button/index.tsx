@@ -1,17 +1,22 @@
 "use client"
 
-import { isManual, isPaypal, isStripe } from "@/lib/constants"
-import { createCartApproval, placeOrder } from "@/lib/data/cart"
+import { isManual, isPaypal, isPaytabs, isStripe } from "@/lib/constants"
+import {
+  createCartApproval,
+  initiatePaymentSession,
+  placeOrder,
+} from "@/lib/data/cart"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import Button from "@/modules/common/components/button"
 import Spinner from "@/modules/common/icons/spinner"
 import { B2BCart } from "@/types"
 import { ApprovalStatusType } from "@/types/approval/module"
+import { StorePaymentSession } from "@medusajs/types"
 import { Container, Text, toast } from "@medusajs/ui"
 import { OnApproveActions, OnApproveData } from "@paypal/paypal-js"
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import React, { useEffect, useState } from "react"
 import { useTranslation } from "@/hooks/use-translation"
 
@@ -66,6 +71,24 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 
   const paymentSession = cart.payment_collection?.payment_sessions?.[0]
 
+  const searchParams = useSearchParams()
+
+  ;(async () => {
+    const status = (await searchParams).get("status")
+    const success = status === "success"
+    if (
+      success &&
+      paymentSession &&
+      checkIsPaymentSessionSuccesseed(paymentSession)
+    ) {
+      setTimeout(() => {
+        completeCart(cart).catch((err) => {
+          toast.error(err.message)
+        })
+      }, 10000)
+    }
+  })()
+
   switch (true) {
     case isStripe(paymentSession?.provider_id):
       return (
@@ -91,7 +114,22 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           data-testid={dataTestId}
         />
       )
+    case isPaytabs(paymentSession?.provider_id):
+      return (
+        <PaytabsPaymentButton
+          notReady={notReady}
+          cart={cart}
+          data-testid={dataTestId}
+        />
+      )
     default:
+      return (
+        <PaytabsPaymentButton
+          notReady={notReady}
+          cart={cart}
+          data-testid={dataTestId}
+        />
+      )
       return <Button disabled>Select a payment method</Button>
   }
 }
@@ -424,6 +462,79 @@ const ManualTestPaymentButton = ({
       />
     </>
   )
+}
+
+const PaytabsPaymentButton = ({
+  cart,
+  notReady,
+}: {
+  cart: B2BCart
+  notReady: boolean
+}) => {
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [paytabsRedirectUrl, setPaytabsRedirectUrl] = useState<string | null>(
+    null
+  )
+
+  const onPaymentCompleted = async () => {
+    await completeCart(cart)
+      .catch((err) => {
+        setErrorMessage(err.message)
+      })
+      .finally(() => {
+        setSubmitting(false)
+      })
+  }
+
+  const handlePayment = async () => {
+    if (!paytabsRedirectUrl) {
+      setSubmitting(true)
+      const { payment_collection } = await initiatePaymentSession(cart, {
+        provider_id: "pp_paytabs_paytabs",
+      })
+
+      const paymentSession =
+        payment_collection?.payment_sessions?.[
+          payment_collection.payment_sessions.length - 1
+        ]
+
+      const redirect_url = paymentSession?.data?.redirect_url
+
+      setSubmitting(false)
+
+      if (typeof redirect_url === "string") {
+        setPaytabsRedirectUrl(redirect_url)
+        window.open(redirect_url)
+      }
+    } else {
+      window.open(paytabsRedirectUrl)
+    }
+  }
+
+  return (
+    <>
+      <Button
+        className="w-full"
+        disabled={notReady}
+        isLoading={submitting}
+        onClick={handlePayment}
+        size="large"
+        data-testid="submit-order-button"
+      >
+        Go to Paytabs
+      </Button>
+      <ErrorMessage
+        error={errorMessage}
+        data-testid="manual-payment-error-message"
+      />
+    </>
+  )
+}
+
+function checkIsPaymentSessionSuccesseed(paymentSession: StorePaymentSession) {
+  // TODO: implement backend session validation
+  return true
 }
 
 export default PaymentButton
