@@ -192,10 +192,10 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
     }
 
     const payload = webhookData as any
-    const tranRef = payload?.body?.tran_ref || payload?.query?.tran_ref
-    const responseStatus = payload?.body?.payment_result?.response_status
-    const amount = payload?.body?.cart_amount
-    const sessionId = payload?.body?.cart_id
+    const tranRef = payload?.data?.tran_ref || payload?.query?.tran_ref
+    const responseStatus = payload?.data?.payment_result?.response_status
+    const amount = payload?.data?.cart_amount
+    const sessionId = payload?.data?.cart_id
 
     const action = mapPaytabsAction(responseStatus)
     if (!action) {
@@ -204,11 +204,11 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
       console.log('--------------------------------');
       console.log("payload", payload)
       console.log('--------------------------------');
-      console.log("body", payload?.body)
+      console.log("data", payload?.data)
       console.log('--------------------------------');
-      console.log(" payload?.body?.payment_result",  payload?.body?.payment_result)
+      console.log(" payload?.data?.payment_result",  payload?.data?.payment_result)
       console.log('--------------------------------');
-      console.log("payload?.body?.payment_result?.response_status", payload?.body?.payment_result?.response_status)
+      console.log("payload?.data?.payment_result?.response_status", payload?.data?.payment_result?.response_status)
       console.log('--------------------------------');
       return { action: PaymentActions.NOT_SUPPORTED }
     }
