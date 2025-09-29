@@ -15,6 +15,7 @@ export async function POST(
 
   const basePath = `/${countryCode}/checkout`
   const target = respStatus === "A" ? `${basePath}?status=success` : basePath
-  const absolute = new URL(target, request.url)
+  // TODO: fix
+  const absolute = new URL(target, "https://dev-gc.slife.guru/") // REDO THIS SHIT, PROBLEM WITH getBaseURL returns localhost:8000
   return NextResponse.redirect(absolute, 303)
 }
