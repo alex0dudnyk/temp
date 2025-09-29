@@ -10,6 +10,7 @@ import { HttpTypes } from "@medusajs/types"
 import { Checkbox, Label, RadioGroup, Select, Text } from "@medusajs/ui"
 import { ChangeEvent, useActionState, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslation } from "@/hooks/use-translation"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -62,6 +63,7 @@ const placeholder = ({
 }
 
 const Register = ({ setCurrentView, regions }: Props) => {
+  const { t } = useTranslation()
   const [message, formAction] = useActionState(signup, null)
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [formData, setFormData] = useState<FormData>(initialFormData)
@@ -145,7 +147,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
             </RadioGroup>
           </div>
           <Input
-            label="Email"
+            label={t('email')}
             name="email"
             required
             type="email"
@@ -156,7 +158,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
             onChange={handleChange}
           />
           <Input
-            label="First name"
+            label={t('firstName')}
             name="first_name"
             required
             autoComplete="given-name"
@@ -166,7 +168,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
             onChange={handleChange}
           />
           <Input
-            label="Last name"
+            label={t('lastName')}
             name="last_name"
             required
             autoComplete="family-name"
@@ -177,7 +179,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
           />
           {isB2B && (
             <Input
-              label="Company name"
+              label={t('companyName')}
               name="company_name"
               required
               autoComplete="organization"
@@ -188,7 +190,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
             />
           )}
           <Input
-            label="Password"
+            label={t('password')}
             name="password"
             required
             type="password"
@@ -201,7 +203,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
           {isB2B && (
             <>
               <Input
-                label="Company address"
+                label={t('companyAddress')}
                 name="company_address"
                 required
                 autoComplete="address"
@@ -211,7 +213,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
                 onChange={handleChange}
               />
               <Input
-                label="Company city"
+                label={t('companyCity')}
                 name="company_city"
                 required
                 autoComplete="city"
@@ -221,7 +223,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
                 onChange={handleChange}
               />
               <Input
-                label="Company state"
+                label={t('companyState')}
                 name="company_state"
                 autoComplete="state"
                 data-testid="company-state-input"
@@ -230,7 +232,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
                 onChange={handleChange}
               />
               <Input
-                label="Company zip"
+                label={t('companyZip')}
                 name="company_zip"
                 required
                 autoComplete="postal-code"
@@ -250,7 +252,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
                 <Select.Trigger className="rounded-full h-10 px-4">
                   <Select.Value
                     placeholder={placeholder({
-                      placeholder: "Select a country",
+                      placeholder: t('selectCountry'),
                       required: true,
                     })}
                   />
@@ -274,7 +276,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
                 <Select.Trigger className="rounded-full h-10 px-4">
                   <Select.Value
                     placeholder={placeholder({
-                      placeholder: "Select a currency",
+                      placeholder: t('selectCurrency'),
                       required: true,
                     })}
                   />

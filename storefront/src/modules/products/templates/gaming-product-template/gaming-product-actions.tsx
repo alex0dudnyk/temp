@@ -7,6 +7,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useQuantity } from "./quantity-context"
 import { useTheme } from "@/lib/context/theme-context"
+import { useTranslation } from "@/hooks/use-translation"
 
 interface GamingProductActionsProps {
   product: HttpTypes.StoreProduct
@@ -15,6 +16,7 @@ interface GamingProductActionsProps {
 }
 
 export default function GamingProductActions({ product, region, variantId }: GamingProductActionsProps) {
+  const { t } = useTranslation()
   const { theme } = useTheme()
   const variant = product.variants?.find((v) => v.id === variantId)
   const variantPrice = getVariantPrice(variant!)
@@ -27,14 +29,7 @@ export default function GamingProductActions({ product, region, variantId }: Gam
   if (typeof variant?.metadata?.required_quantity === 'number') {
     requiredQuantity = variant.metadata.required_quantity
   } else {
-    if (product.collection?.title?.toLowerCase().includes('wow')) {
-      const titleMatch = variant?.title?.match(/(\d+)/)
-      requiredQuantity = titleMatch ? parseInt(titleMatch[1]) : 1000
-    } else if (product.collection?.title?.toLowerCase().includes('fifa')) {
-      requiredQuantity = 2000
-    } else {
-      requiredQuantity = 1000
-    }
+    requiredQuantity = 1
   }
 
   const formatPrice = (price: number) => {
@@ -124,7 +119,7 @@ export default function GamingProductActions({ product, region, variantId }: Gam
         disabled={isAdding}
         className={`w-full ${getThemeStyles().button} disabled:from-gray-500 disabled:to-gray-600 text-white font-bold py-4 px-8 rounded-lg transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg disabled:cursor-not-allowed`}
       >
-        {isAdding ? 'Adding to Cart...' : 'Buy Now'}
+        {isAdding ? t('addingToCart') : t('buyNow')}
       </button>
     </div>
   )

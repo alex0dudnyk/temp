@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 import GamingProductActions from "./gaming-product-actions"
 import GamingProductInfo from "./gaming-product-info"
 import { QuantityProvider } from "./quantity-context"
+import { useTranslation } from "@/hooks/use-translation"
 
 type GamingProductTemplateProps = {
   product: HttpTypes.StoreProduct
@@ -24,6 +25,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   variantId,
   initialQuantity = 1,
 }) => {
+  const { t } = useTranslation()
   const { theme } = useTheme()
   const router = useRouter()
   const [isClient, setIsClient] = useState(false)
@@ -32,7 +34,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
     setIsClient(true)
   }, [])
   
-  const currentTheme = isClient ? (theme || 'fifa') : 'fifa'
+  const currentTheme = isClient ? (theme || 'fc') : 'fc'
   
   if (!product || !product.id) {
     return notFound()
@@ -135,7 +137,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <h2 className="text-2xl font-bold text-white whitespace-nowrap">
-              Choosed options:
+              {t('choosedOptions')}
             </h2>
 
             <div className="flex items-center gap-4">
@@ -192,14 +194,14 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       {/* Description Section - Full Width */}
       <div className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-white mb-8">Description</h2>
+          <h2 className="text-3xl font-bold text-white mb-8">{t('description')}</h2>
           
           <div className="prose prose-invert max-w-none">
             <div className="text-gray-300 space-y-4">
               {product.description ? (
                 <div dangerouslySetInnerHTML={{ __html: product.description }} />
               ) : (
-                <p>No description available for this product.</p>
+                <p>{t('noDescriptionAvailable')}</p>
               )}
             </div>
           </div>

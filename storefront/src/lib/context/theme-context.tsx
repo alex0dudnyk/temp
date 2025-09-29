@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react'
 
-export type Theme = 'fifa' | 'wow'
+export type Theme = 'fc' | 'wow'
 
 interface ThemeContextType {
   theme: Theme | null
@@ -23,15 +23,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (savedTheme) {
         setTheme(savedTheme)
       } else {
-        setTheme('fifa')
+        setTheme('fc')
       }
     }
   }, [])
 
   const getThemeByCollection = (collectionTitle: string): Theme => {
     const lowerTitle = collectionTitle.toLowerCase()
-    if (lowerTitle.includes('fifa')) {
-      return 'fifa'
+    if (lowerTitle.includes('fc')) {
+      return 'fc'
     }
     return 'wow' 
   }
@@ -40,13 +40,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     
     const root = document.documentElement
     
-    if (theme === 'fifa') {
-      root.setAttribute('data-theme', 'fifa')
+    if (theme === 'fc') {
+      root.setAttribute('data-theme', 'fc')
       root.classList.remove('wow-theme')
-      root.classList.add('fifa-theme')
+      root.classList.add('fc-theme')
     } else {
       root.setAttribute('data-theme', 'wow')
-      root.classList.remove('fifa-theme')
+      root.classList.remove('fc-theme')
       root.classList.add('wow-theme')
     }
     

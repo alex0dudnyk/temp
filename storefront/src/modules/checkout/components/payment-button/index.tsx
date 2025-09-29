@@ -18,6 +18,7 @@ import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import React, { useEffect, useState } from "react"
+import { useTranslation } from "@/hooks/use-translation"
 
 type PaymentButtonProps = {
   cart: B2BCart
@@ -40,6 +41,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   cart,
   "data-testid": dataTestId,
 }) => {
+  const { t } = useTranslation()
   const notReady =
     !cart ||
     !cart.shipping_address ||
@@ -175,7 +177,7 @@ const RequestApprovalButton = ({
           onClick={createApproval}
           isLoading={submitting}
         >
-          {isPendingAdminApproval ? "Approval Requested" : "Request Approval"}
+          {isPendingAdminApproval ? t('approvalRequested') : t('requestApproval')}
         </Button>
       </Container>
     </>
