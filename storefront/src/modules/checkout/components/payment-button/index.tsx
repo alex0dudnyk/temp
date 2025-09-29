@@ -79,9 +79,11 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
       paymentSession &&
       checkIsPaymentSessionSuccesseed(paymentSession)
     ) {
-      completeCart(cart).catch((err) => {
-        toast.error(err.message)
-      })
+      setTimeout(() => {
+        completeCart(cart).catch((err) => {
+          toast.error(err.message)
+        })
+      }, 10000)
     }
   })()
 

@@ -194,10 +194,6 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
     const amount = payload?.body?.cart_amount
     const sessionId = payload?.body?.cart_id
 
-    console.log('--------------------------------');
-    console.log("payload", payload)
-    console.log('--------------------------------');
-
     const action = mapPaytabsAction(responseStatus)
     if (!action) {
       return { action: PaymentActions.NOT_SUPPORTED }
@@ -215,7 +211,7 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
 
 function mapPaytabsStatusToMedusa(responseStatus?: string) {
   switch ((responseStatus || "").toUpperCase()) {
-    case "A": // Authorized / Captured depending on flow; для Hosted sale вважаємо captured
+    case "A": // Authorized / Captured depending on flow;
     case "CAPTURED":
     case "SUCCESS":
       return PaymentSessionStatus.CAPTURED
