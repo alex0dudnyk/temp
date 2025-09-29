@@ -11,11 +11,12 @@ import Button from "@/modules/common/components/button"
 import Spinner from "@/modules/common/icons/spinner"
 import { B2BCart } from "@/types"
 import { ApprovalStatusType } from "@/types/approval/module"
+import { StorePaymentSession } from "@medusajs/types"
 import { Container, Text, toast } from "@medusajs/ui"
 import { OnApproveActions, OnApproveData } from "@paypal/paypal-js"
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import React, { useEffect, useState } from "react"
 
 type PaymentButtonProps = {
@@ -67,6 +68,22 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   }
 
   const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+
+  const searchParams = useSearchParams()
+
+  ;(async () => {
+    const status = (await searchParams).get("status")
+    const success = status === "success"
+    if (
+      success &&
+      paymentSession &&
+      checkIsPaymentSessionSuccesseed(paymentSession)
+    ) {
+      completeCart(cart).catch((err) => {
+        toast.error(err.message)
+      })
+    }
+  })()
 
   switch (true) {
     case isStripe(paymentSession?.provider_id):
@@ -509,6 +526,11 @@ const PaytabsPaymentButton = ({
       />
     </>
   )
+}
+
+function checkIsPaymentSessionSuccesseed(paymentSession: StorePaymentSession) {
+  // TODO: implement backend session validation
+  return true
 }
 
 export default PaymentButton
