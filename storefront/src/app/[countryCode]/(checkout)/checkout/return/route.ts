@@ -1,3 +1,4 @@
+import { getBaseURL } from "@/lib/util/env"
 import { NextRequest, NextResponse } from "next/server"
 
 /**
@@ -8,6 +9,10 @@ export async function POST(
   request: NextRequest,
   { params }: { params: { countryCode: string } }
 ) {
+  console.log("--------------------------------")
+  console.log("request.url", request.url)
+  console.log("getBaseURL", getBaseURL())
+  console.log("--------------------------------")
   const form = await request.formData()
   const respStatus = String(form.get("respStatus") ?? "")
 
