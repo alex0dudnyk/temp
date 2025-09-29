@@ -123,7 +123,9 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
 
   async getPaymentStatus(input: GetPaymentStatusInput): Promise<GetPaymentStatusOutput> {
     const tranRef = (input?.data as any)?.tran_ref as string | undefined
-
+    console.log('--------------------------------');
+    console.log("getPaymentStatus input", input)
+    console.log('--------------------------------');
     if (!tranRef) {
       return { data: input?.data as any, status: PaymentSessionStatus.PENDING }
     }
@@ -141,11 +143,19 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
 
   async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
     // Не робимо manual authorize; повертаємо поточний статус
+
+    console.log('--------------------------------');
+    console.log("authorizePayment input", input)
+    console.log('--------------------------------');
+
     return this.getPaymentStatus(input)
   }
 
   async capturePayment(_: CapturePaymentInput): Promise<CapturePaymentOutput> {
     // Manual capture наразі не імплементуємо
+    console.log('--------------------------------');
+    console.log("capturePayment input", input)
+    console.log('--------------------------------');
     return { data: {} }
   }
 
