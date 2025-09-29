@@ -16,6 +16,6 @@ export const paytabsCredentials: PaytabsCredentials = {
   region: "GLOBAL",
   mode: "sandbox",
   returnUrl: "https://dev-gc.slife.guru/checkout/return",
-  domain: "https://dev-gc.slife.guru/",
+  domain: "dev-gc.slife.guru/",
   defaultSignatureKey: "",
 }
