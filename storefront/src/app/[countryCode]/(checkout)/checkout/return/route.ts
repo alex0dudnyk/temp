@@ -14,8 +14,8 @@ export async function POST(
 
   const { countryCode } = await params
 
-  const basePath = `/${countryCode}/checkout`
+  const basePath = getBaseURL() + `/${countryCode}/checkout`
   const target = respStatus === "A" ? `${basePath}?status=success` : basePath
 
-  return NextResponse.redirect(new URL(target, getBaseURL()))
+  return NextResponse.redirect(target)
 }
