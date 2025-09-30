@@ -7,10 +7,11 @@
   --fc-bg: #E3F5F0;
   --fc-bg-hsl: hsl(167, 41%, 91%);
   --fc-text: #1F2937;
+  --fc-primary: #05295e;
   --fc-accent: #66e39e;
-  --fc-card-bg: #F9FAFB;
+  --fc-card-bg: #F1FAF7;
   --fc-card-border: #E5E7EB;
-  --fc-green-light: #D1FAE5;
+  --fc-green-light: #C1F2D8;
   --fc-green-medium: #A7F3D0;
   --fc-green-dimmed: #33da7e;
   --fc-green-dark: #00d05d;
@@ -686,18 +687,18 @@ body {
   /* FC theme slider */
   .fc-theme .theme-slider {
     background: var(--fc-green-light) !important;
-    border: 1px solid var(--fc-green-medium) !important;
+    /*border: 1px solid var(--fc-green-medium) !important;*/
   }
 
   .fc-theme .theme-slider::-webkit-slider-track {
     background: var(--fc-green-light) !important;
-    border: 1px solid var(--fc-green-medium) !important;
+    /*border: 1px solid var(--fc-green-medium) !important;*/
   }
 
   .fc-theme .theme-slider::-webkit-slider-thumb {
-    background: var(--fc-accent) !important;
-    border: 2px solid white !important;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+    background: white !important;
+    /*border: 2px solid white !important;*/
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   }
 
   .fc-theme .theme-slider::-moz-range-track {
@@ -731,11 +732,11 @@ body {
 
   /* FC theme more button */
   .fc-theme .theme-more-button {
-    background: var(--fc-accent) !important;
+    background: var(--fc-green-dark) !important;
   }
 
   .fc-theme .theme-more-button:hover {
-    background: var(--fc-green-dark) !important;
+    background: var(--fc-accent) !important;
   }
 
   /* WOW theme buttons and interactive elements */
@@ -1204,6 +1205,10 @@ body {
   
   .fc-theme .text-ui-fg-base {
     color: var(--fc-text) !important;
+  }
+
+  .fc-theme .text-primary {
+    color: var(--fc-primary) !important;
   }
   
   .wow-theme .text-ui-fg-base {
