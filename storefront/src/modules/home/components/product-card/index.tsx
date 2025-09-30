@@ -192,7 +192,7 @@ export default function ProductCard({ product, region, variant }: ProductCardPro
               <p className="text-sm opacity-70">Popular Amounts:</p>
               {popularAmounts.map((amount, index) => (
                 <p key={index} className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]">
-                  {Math.floor(amount / 1000)}K
+                  {formatQuantity(amount)}
                 </p>
               ))}
             </div>

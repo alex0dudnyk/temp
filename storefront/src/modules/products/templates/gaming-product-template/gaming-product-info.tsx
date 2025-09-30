@@ -5,6 +5,7 @@ import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
 import { useTheme } from "@/lib/context/theme-context"
 import { useQuantity } from "./quantity-context"
+import { useTranslation } from "@/hooks/use-translation"
 
 interface GamingProductInfoProps {
   product: HttpTypes.StoreProduct
@@ -13,12 +14,14 @@ interface GamingProductInfoProps {
 }
 
 export default function GamingProductInfo({ product, region, variantId }: GamingProductInfoProps) {
+  const { t } = useTranslation()
   const { theme } = useTheme()
   const variant = product.variants?.find((v) => v.id === variantId)
   const variantPrice = getVariantPrice(variant!)
   const { selectedQuantity, setSelectedQuantity } = useQuantity()
 
   let requiredQuantity = 1
+  const popularAmounts = [300000, 700000, 900000, 10000000]
   
   if (typeof variant?.metadata?.required_quantity === 'number') {
     requiredQuantity = variant.metadata.required_quantity
@@ -63,57 +66,35 @@ export default function GamingProductInfo({ product, region, variantId }: Gaming
   const productImageUrl = product.images?.[0]?.url || product.thumbnail
 
   return (
-    <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card">
+    <div className="bg-gray-600/30 rounded-[20px] p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card">
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          <div className="flex items-center gap-4 mb-6">
-            {productImageUrl ? (
-              <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                <img
-                  src={productImageUrl}
-                  alt={variant?.title || product.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            ) : (
-              <div className="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center">
-                <span className="text-2xl">🎮</span>
-              </div>
-            )}
-            <div>
-              <h3 className="text-2xl font-bold mb-2">
-                {variant?.title || product.title}
-              </h3>
-              <p className="text-sm opacity-70">
-                Estimated Delivery Time: 2-4 hours
-              </p>
+          {/* Translation needed */}
+          <div className="flex items-center mb-5 text-2xl font-semibold">
+            <p className="mr-2">Price:</p>
+            <p className="mr-5 text-primary">{formatQuantity(requiredQuantity)} {product.type?.value || 'Coins'}</p>
+            <hr className="flex-1 border-[rgba(0,0,0,0.2)]" />
+            <p className="ml-5 text-primary">{variantPrice ? "$" + (variantPrice.calculated_price_number).toFixed(2) : "N/A"}</p>
+          </div>
+
+          <div className="w-full bg-[#D9F6E8] rounded-[20px] mb-6 grid grid-cols-[7fr_10fr] text-center text-xl font-semibold border border-[#C3DDD1]">
+            <div className="grid place-items-center">
+              {variantPrice ? "$" + (variantPrice.calculated_price_number * selectedQuantity).toFixed(2) : "N/A"}
+            </div>
+            <div className="grid place-items-center bg-[#BDEFDB] outline outline-1 outline-[#9BC6B4] rounded-[20px] py-4">
+              {formatQuantity(selectedQuantity * requiredQuantity)}
             </div>
           </div>
 
           <div className="mb-6">
-            <div className="flex justify-between text-sm opacity-70 mb-2">
-              <span>Required: {formatQuantity(requiredQuantity)}</span>
-              <span>In Stock: {formatQuantity((variant?.inventory_quantity || 0) * requiredQuantity)}</span>
-            </div>
-            
             <div className="relative">
-              <div 
-                className="absolute -top-12 transform -translate-x-1/2 z-10"
-                style={{ left: `${getBadgePosition()}%` }}
-              >
-                <div className={`${getBadgeStyles().badge} px-3 py-1 rounded-lg text-sm font-medium shadow-lg whitespace-nowrap`}>
-                  {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || 'Coins'}
-                </div>
-                <div className={`absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent ${getBadgeStyles().arrow}`}></div>
-              </div>
-              
               <input
                 type="range"
                 min={minQuantity}
                 max={maxQuantity}
                 value={selectedQuantity}
                 onChange={(e) => handleSliderChange(Number(e.target.value))}
-                className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider"
+                className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
                 style={{
                   background: maxQuantity > minQuantity ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
                     ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
@@ -122,36 +103,50 @@ export default function GamingProductInfo({ product, region, variantId }: Gaming
                   }%, var(--fc-green-light, #D1FAE5) 100%)` : 'var(--fc-green-light, #D1FAE5)',
                 }}
               />
+
+              <div className="flex justify-between text-sm opacity-70 mb-2">
+              <span>
+                {t("required")}: {formatQuantity(requiredQuantity)}
+              </span>
+                <span>
+                {t("inStock")}:{" "}
+                  {formatQuantity(
+                    (variant.inventory_quantity || 0) * requiredQuantity
+                  )}
+              </span>
+              </div>
             </div>
           </div>
 
-          {product.tags && product.tags.length > 0 && (
-            <div className="mb-6">
-              <div className="flex gap-2 flex-wrap">
-                {product.tags.map((tag) => (
-                  <span
-                    key={tag.id}
-                    className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"
-                  >
-                    #{tag.value}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+          {/*{product.tags && product.tags.length > 0 && (*/}
+          {/*  <div className="mb-6">*/}
+          {/*    <div className="flex gap-2 flex-wrap">*/}
+          {/*      {product.tags.map((tag) => (*/}
+          {/*        <span*/}
+          {/*          key={tag.id}*/}
+          {/*          className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"*/}
+          {/*        >*/}
+          {/*          #{tag.value}*/}
+          {/*        </span>*/}
+          {/*      ))}*/}
+          {/*    </div>*/}
+          {/*  </div>*/}
+          {/*)}*/}
 
-        <div className="flex flex-col items-end justify-between min-w-[200px]">
-          <div className="text-right mb-6">
-            <div className="mb-2">
-              <div className="flex items-center gap-2">
-                <p className="text-sm opacity-70">
-                  Price:
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-2">
+              {/* Add a translation*/}
+              <p className="text-sm opacity-70">Popular Amounts:</p>
+              {popularAmounts.map((amount, index) => (
+                <p key={index} className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]">
+                  {formatQuantity(amount)}
                 </p>
-                <p className="text-2xl font-bold">
-                  {variantPrice ? "$" + (variantPrice.calculated_price_number * selectedQuantity).toFixed(2) : "N/A"}
-                </p>
-              </div>
+              ))}
+            </div>
+
+            <div className="text-sm">
+              {/* Translation needed */}
+              <span className="opacity-70">Delivery methods:</span> Comfort Trade
             </div>
           </div>
         </div>
