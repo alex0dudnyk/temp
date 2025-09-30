@@ -132,16 +132,9 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
 
             {/* Right - Product Info */}
             <div className="flex-1">
-              <h1
-                className={`text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 ${
-                  currentTheme === "wow" ? "text-yellow-400" : "text-green-500"
-                }`}
-              >
-                {variant?.title || product.title}
-              </h1>
-              <p className="text-lg text-gray-300 max-w-2xl">
-                {product.subtitle ||
-                  "Lorem Ipsum Dolor Sit Amet Consectetur. Nunc Justo Nulla Eget Ac Tellus."}
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">{variant?.title || product.title}</h1>
+              <p className="text-lg max-w-2xl text-gray-600">
+                {product.subtitle || "Lorem Ipsum Dolor Sit Amet Consectetur. Nunc Justo Nulla Eget Ac Tellus."}
               </p>
             </div>
           </div>
@@ -189,7 +182,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       </div>
 
       {/* Main Content Section */}
-      <div className="pt-5">
+      <div className="pt-5 pb-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <QuantityProvider initialQuantity={initialQuantity}>
             <div className="grid grid-rows-1 lg:grid-cols-[7fr_5fr] gap-5">
