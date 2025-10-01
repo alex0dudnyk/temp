@@ -2,6 +2,7 @@ import { Modules, defineConfig, loadEnv } from "@medusajs/framework/utils";
 import { APPROVAL_MODULE } from "./src/modules/approval";
 import { COMPANY_MODULE } from "./src/modules/company";
 import { QUOTE_MODULE } from "./src/modules/quote";
+import { VENDOR_MODULE } from "./src/modules/vendor";
 
 loadEnv(process.env.NODE_ENV!, process.cwd());
 
@@ -41,6 +42,9 @@ module.exports = defineConfig({
     }),
   },
   modules: {
+    [VENDOR_MODULE]: {
+      resolve: "./modules/vendor",
+    },
     [COMPANY_MODULE]: {
       resolve: "./modules/company",
     },
@@ -77,8 +81,25 @@ module.exports = defineConfig({
               capture: true
             },
           },
+          {
+            resolve: "./src/modules/paytabs",
+            id: "paytabs",
+            options: {
+              profileId: process.env.PAYTABS_PROFILE_ID,
+              serverKey: process.env.PAYTABS_SERVER_KEY,
+              clientKey: process.env.PAYTABS_CLIENT_KEY,
+              region: process.env.PAYTABS_REGION || "GLOBAL",
+              mode: process.env.PAYTABS_MODE || "sandbox",
+              domain: process.env.MEDUSA_BACKEND_URL?.replace("http://", "").replace("https://", ""),
+              defaultSignatureKey: process.env.PAYTABS_DEFAULT_SIGNATURE_KEY,
+              returnUrl: process.env.MEDUSA_BACKEND_URL + "/checkout/return",
+            },
+          },
         ],
       },
     },
+    [Modules.INDEX]: {
+      resolve: "@medusajs/index",
+    }
   },
 });

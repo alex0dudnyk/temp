@@ -1,7 +1,5 @@
 'use client';
 
-import { medusa } from '@/lib/medusa-client';
-import { salesChannelStore } from '@/lib/sales-channel-store';
 import {
   Badge,
   Box,
@@ -20,6 +18,7 @@ import {
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { medusaFetch } from '@/lib/medusa-client';
 import { AdminOrder } from '@medusajs/types';
 
 export default function OrderDetailPage() {
@@ -37,15 +36,11 @@ export default function OrderDetailPage() {
 
     async function fetchOrder() {
       try {
-        // Get commission percentage
-        const commission = await salesChannelStore.getCurrentUserCommissionPercentage();
-        setCommissionPercentage(commission);
+        // Optional: commission could be fetched from a dedicated endpoint later
+        setCommissionPercentage(null);
 
-        const response = await medusa.admin.order.retrieve(orderId, {
-          fields: 'total,currency_code,display_id,discount_total,tax_total,discount_tax_total,subtotal,shipping_total,*customer,*payment_collections,*payment_collections.payments,*fulfillments,*items,*items.variant,*items.product,*summary,*shipping_address,*billing_address'
-        });
-
-        setOrder(response.order);
+        const response: any = await medusaFetch(`/store/vendor/orders/${orderId}?fields=total,currency_code,display_id,discount_total,tax_total,discount_tax_total,subtotal,shipping_total,*customer,*payment_collections,*payment_collections.payments,*fulfillments,*items,*items.variant,*items.product,*summary,*shipping_address,*billing_address,created_at`);
+        setOrder(response.order as AdminOrder);
       } catch (err) {
         console.error('Error fetching order:', err);
         setError(err instanceof Error ? err.message : 'Failed to fetch order details');
@@ -203,14 +198,14 @@ export default function OrderDetailPage() {
                 <VStack align="start" gap={2}>
                   <HStack gap={4}>
                     <Text fontSize="sm"><strong>Payment Status:</strong></Text>
-                    <Badge colorPalette={getPaymentStatusColor(order.payment_status)}>
-                      {order.payment_status}
+                    <Badge>
+                      {order.payment_collections.length > 0 ? order.payment_collections[0].status : 'No Payments Yet'}
                     </Badge>
                   </HStack>
                   <HStack gap={4}>
                     <Text fontSize="sm"><strong>Fulfillment Status:</strong></Text>
-                    <Badge colorPalette={getFulfillmentStatusColor(order.fulfillment_status)}>
-                      {order.fulfillment_status.replace('_', ' ')}
+                    <Badge>
+                      {order.fulfillments.length > 0 ? order.fulfillments[0].provider_id : 'No Fulfillment Yet'}
                     </Badge>
                   </HStack>
                 </VStack>
@@ -383,7 +378,7 @@ export default function OrderDetailPage() {
                 <HStack justify="space-between" mt={2} pt={2} borderTopWidth={1}>
                   <Text fontSize="md" fontWeight="semibold" color="green.600">Commission:</Text>
                   <Text fontSize="md" fontWeight="semibold" color="green.600">
-                    {salesChannelStore.calculateCommission(order.total, commissionPercentage).toFixed(2)} {order.currency_code.toUpperCase()}
+                    {((order.total * commissionPercentage) / 100).toFixed(2)} {order.currency_code.toUpperCase()}
                   </Text>
                 </HStack>
               )}

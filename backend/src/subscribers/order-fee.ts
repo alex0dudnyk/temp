@@ -15,23 +15,27 @@ export default async function orderPlacedFee({
   const order = container.resolve(Modules.ORDER)
   const salesChannel = container.resolve(Modules.SALES_CHANNEL)
 
-  // get order with totals + sales channel
-  const o = await order.retrieveOrder(orderId, { relations: ["sales_channel"] })
+  const o = await order.retrieveOrder(orderId)
   if (!o) return
 
-  const scId = (o as any).sales_channel_id || (o as any).sales_channel?.id
+  const scId = (o as any).sales_channel_id
   if (!scId) return
 
   const sc = await salesChannel.retrieveSalesChannel(scId)
   const feePct = Number(sc?.metadata?.fee_percent ?? 0)
   if (!feePct) return
 
-  // subtotal could be on o.summary or o.currency prices depending on your setup; fallback simple calculation.
   const subtotal = Number((o as any).subtotal ?? 0)
   const fee = Math.round((subtotal * feePct) / 100)
 
-  // persist to order metadata
-  await order.updateOrders([{ id: orderId, metadata: { ...(o as any).metadata, platform_fee_cents: fee, platform_fee_percent: feePct } }])
+  await order.updateOrders([{
+    id: orderId,
+    metadata: {
+      ...(o as any).metadata,
+      platform_fee_cents: fee,
+      platform_fee_percent: feePct
+    }
+  }])
 }
 
 // subscribe to order.placed

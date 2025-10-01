@@ -1,6 +1,6 @@
 'use client';
 
-import { medusa } from '@/lib/medusa-client';
+import { bootstrapPublishableKey, medusa } from '@/lib/medusa-client';
 import { Button, Flex, Heading, Input, Stack } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -14,9 +14,13 @@ export default function LoginPage() {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      await medusa.auth.login("user", "emailpass", { email, password });
+      await medusa.auth.login("customer", "emailpass", { email, password });
+
+      await bootstrapPublishableKey();
+
       router.push('/');
     } catch (e) {
+      console.error("error", e);
       window.alert('Login failed');
     } finally {
       setLoading(false);

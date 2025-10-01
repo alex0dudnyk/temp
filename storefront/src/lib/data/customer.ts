@@ -36,7 +36,7 @@ export const retrieveCustomer = async (): Promise<B2BCustomer | null> => {
     .fetch<{ customer: B2BCustomer }>(`/store/customers/me`, {
       method: "GET",
       query: {
-        fields: "*employee, *orders",
+        fields: "*orders",
       },
       headers,
       next,
@@ -66,7 +66,7 @@ export async function signup(_currentState: unknown, formData: FormData) {
   const password = formData.get("password") as string
   const customerType = formData.get("customer_type") as string
   const isB2B = customerType === "B2B"
-  
+
   const customerForm = {
     email: formData.get("email") as string,
     first_name: formData.get("first_name") as string,
@@ -128,7 +128,7 @@ export async function signup(_currentState: unknown, formData: FormData) {
     revalidateTag(cacheTag)
 
     await transferCart()
-    
+
     return "success"
   } catch (error: any) {
     console.log("error", error)

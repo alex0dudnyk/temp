@@ -1,7 +1,12 @@
 "use client"
 
-import { isManual, isPaypal, isStripe } from "@/lib/constants"
-import { createCartApproval, placeOrder } from "@/lib/data/cart"
+import { useTranslation } from "@/hooks/use-translation"
+import { isManual, isPaypal, isPaytabs, isStripe } from "@/lib/constants"
+import {
+  createCartApproval,
+  getPaymentSessionStatus,
+  placeOrder,
+} from "@/lib/data/cart"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import Button from "@/modules/common/components/button"
 import Spinner from "@/modules/common/icons/spinner"
@@ -11,9 +16,8 @@ import { Container, Text, toast } from "@medusajs/ui"
 import { OnApproveActions, OnApproveData } from "@paypal/paypal-js"
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import React, { useEffect, useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
 
 type PaymentButtonProps = {
   cart: B2BCart
@@ -37,12 +41,6 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   "data-testid": dataTestId,
 }) => {
   const { t } = useTranslation()
-  const notReady =
-    !cart ||
-    !cart.shipping_address ||
-    !cart.billing_address ||
-    !cart.email ||
-    (cart.shipping_methods?.length ?? 0) < 1
 
   const { requires_admin_approval, requires_sales_manager_approval } =
     cart.company?.approval_settings || {}
@@ -52,6 +50,12 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 
   const cartApprovalStatus = cart?.approval_status?.status
 
+  const [isPaymentCompleted, setIsPaymentCompleted] = useState(false)
+
+  useEffect(() => {
+    console.log("isPaymentCompleted", isPaymentCompleted)
+  }, [isPaymentCompleted])
+
   // TODO: Add this once gift cards are implemented
   // const paidByGiftcard =
   //   cart?.gift_cards && cart?.gift_cards?.length > 0 && cart?.total === 0
@@ -60,11 +64,42 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   //   return <GiftCardPaymentButton />
   // }
 
+  const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+
+  const notReady =
+    !cart ||
+    !cart.shipping_address ||
+    !cart.billing_address ||
+    !cart.email ||
+    ((cart.shipping_methods?.length ?? 0) < 1 &&
+      isPaytabs(paymentSession?.provider_id) &&
+      !isPaymentCompleted)
+
   if (requiresApproval && cartApprovalStatus !== ApprovalStatusType.APPROVED) {
     return <RequestApprovalButton cart={cart} notReady={notReady} />
   }
 
-  const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+  const searchParams = useSearchParams()
+
+  useEffect(() => {
+    const checkPaymentAndComplete = async () => {
+      const status = (await searchParams).get("status")
+      const success = status === "success"
+
+      if (success && cart.id) {
+        new Promise(async (resolve, reject) =>
+          setTimeout(() => {
+            resolve(true)
+          }, 2000)
+        )
+        // Отримуємо актуальний статус платежу з бекенду
+        const { status: paymentStatus } = await getPaymentSessionStatus(cart.id)
+        setIsPaymentCompleted(paymentStatus === "captured")
+      }
+    }
+
+    checkPaymentAndComplete()
+  }, [searchParams, cart.id])
 
   switch (true) {
     case isStripe(paymentSession?.provider_id):
@@ -91,6 +126,14 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           data-testid={dataTestId}
         />
       )
+    case isPaytabs(paymentSession?.provider_id):
+      return (
+        <PaytabsPaymentButton
+          notReady={notReady}
+          cart={cart}
+          data-testid={dataTestId}
+        />
+      )
     default:
       return <Button disabled>Select a payment method</Button>
   }
@@ -103,6 +146,7 @@ const RequestApprovalButton = ({
   cart: B2BCart
   notReady: boolean
 }) => {
+  const { t } = useTranslation()
   const [submitting, setSubmitting] = useState(false)
 
   const { requires_admin_approval, requires_sales_manager_approval } =
@@ -139,7 +183,9 @@ const RequestApprovalButton = ({
           onClick={createApproval}
           isLoading={submitting}
         >
-          {isPendingAdminApproval ? t('approvalRequested') : t('requestApproval')}
+          {isPendingAdminApproval
+            ? t("approvalRequested")
+            : t("requestApproval")}
         </Button>
       </Container>
     </>
@@ -413,6 +459,46 @@ const ManualTestPaymentButton = ({
         disabled={notReady}
         isLoading={submitting}
         onClick={handlePayment}
+        size="large"
+        data-testid="submit-order-button"
+      >
+        Place order
+      </Button>
+      <ErrorMessage
+        error={errorMessage}
+        data-testid="manual-payment-error-message"
+      />
+    </>
+  )
+}
+
+const PaytabsPaymentButton = ({
+  cart,
+  notReady,
+}: {
+  cart: B2BCart
+  notReady: boolean
+}) => {
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const onPaymentCompleted = async () => {
+    await completeCart(cart)
+      .catch((err) => {
+        setErrorMessage(err.message)
+      })
+      .finally(() => {
+        setSubmitting(false)
+      })
+  }
+
+  return (
+    <>
+      <Button
+        className="w-full"
+        disabled={notReady}
+        isLoading={submitting}
+        onClick={onPaymentCompleted}
         size="large"
         data-testid="submit-order-button"
       >

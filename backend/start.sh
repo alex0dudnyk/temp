@@ -4,16 +4,14 @@ sleep 10
 
 yarn install --network-timeout 20000 || echo "Dependency install failed, continuing with existing dependencies..."
 
+echo "Creating database..."
+yarn medusa db:create
+
+echo "Migrating database..."
+npx medusa db:migrate
 
 echo "Checking if initial setup is needed..."
 if [ ! -f ".seeded" ]; then
-  echo "Running initial database setup..."
-
-  echo "Creating database..."
-  yarn medusa db:create
-
-  echo "Migrating database..."
-  npx medusa db:migrate
 
   echo "Seeding database..."
   yarn seed || echo "Seeding failed, continuing..."

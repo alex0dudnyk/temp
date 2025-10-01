@@ -61,8 +61,8 @@ services:
       - "7001:7001"
       - "9229:9229"  # Node.js debugging
     volumes:
-      - ./backend:/app
-      - backend_node_modules:/app/node_modules
+      - ./backend:/server
+      - backend_node_modules:/server/node_modules
     networks:
       - medusa-network
     healthcheck:
