@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react'
 
-export type Theme = 'fc' | 'wow'
+export type Theme = 'fc' | 'fifa' | 'wow'
 
 interface ThemeContextType {
   theme: Theme | null
@@ -33,6 +33,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     if (lowerTitle.includes('fc')) {
       return 'fc'
     }
+    if (lowerTitle.includes('fifa')) {
+      return 'fifa'
+    }
     return 'wow' 
   }
   useEffect(() => {
@@ -40,7 +43,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     
     const root = document.documentElement
     
-    if (theme === 'fc') {
+    if (theme === 'fc' || theme === 'fifa') {
       root.setAttribute('data-theme', 'fc')
       root.classList.remove('wow-theme')
       root.classList.add('fc-theme')

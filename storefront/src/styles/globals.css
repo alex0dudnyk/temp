@@ -4,14 +4,17 @@
 
 /* Theme Variables */
 :root {
-  --fc-bg: #F0FDF4;
+  --fc-bg: #E3F5F0;
+  --fc-bg-hsl: hsl(167, 41%, 91%);
   --fc-text: #1F2937;
-  --fc-accent: #10B981;
-  --fc-card-bg: #F9FAFB;
+  --fc-primary: #05295e;
+  --fc-accent: #66e39e;
+  --fc-card-bg: #F1FAF7;
   --fc-card-border: #E5E7EB;
-  --fc-green-light: #D1FAE5;
+  --fc-green-light: #C1F2D8;
   --fc-green-medium: #A7F3D0;
-  --fc-green-dark: #059669;
+  --fc-green-dimmed: #33da7e;
+  --fc-green-dark: #00d05d;
   --wow-bg-start: #14223D;
   --wow-bg-end: #14223D;
   --wow-text: #FFFFFF;
@@ -326,11 +329,11 @@ body {
   /* Header styles */
   .header-container {
     background: white;
-    border-radius: 12px;
-    border: 2px solid var(--fc-accent);
+    border-radius: 20px;
+    border: 1px solid var(--fc-accent);
     max-width: 1200px;
     margin: 0 auto;
-    padding: 16px 24px;
+    padding: 15px 30px;
     color: var(--fc-text);
   }
 
@@ -342,7 +345,7 @@ body {
 
   .nav-link {
     position: relative;
-    padding: 8px 16px;
+    /*padding: 8px 16px;*/
     transition: all 0.2s ease;
   }
 
@@ -355,6 +358,7 @@ body {
     height: 2px;
     background: var(--fc-accent);
     z-index: 1;
+    border-radius: 1px;
   }
 
   .wow-theme .header-container .nav-link.active::after {
@@ -484,7 +488,7 @@ body {
   }
 
   .header-container .cart-badge {
-    background: var(--fc-accent);
+    background: var(--fc-green-dark);
     color: white;
     font-size: 12px;
     font-weight: 600;
@@ -562,25 +566,29 @@ body {
     border-color: var(--fc-card-border) !important;
   }
 
-  .fc-theme .theme-card:hover {
-    border-color: var(--fc-green-medium) !important;
-    background: var(--fc-green-light) !important;
+  .fc-theme .theme-card .popular-price-badge {
+    background-color: rgba(0, 208, 93, 0.1);
   }
 
-  .fc-theme .theme-card:hover .theme-slider {
-    background: var(--fc-card-bg) !important;
-    border-color: var(--fc-green-dark) !important;
-  }
+  /*.fc-theme .theme-card:hover {*/
+  /*  border-color: var(--fc-green-medium) !important;*/
+  /*  background: var(--fc-green-light) !important;*/
+  /*}*/
 
-  .fc-theme .theme-card:hover .theme-slider::-webkit-slider-track {
-    background: var(--fc-card-bg) !important;
-    border-color: var(--fc-green-dark) !important;
-  }
+  /*.fc-theme .theme-card:hover .theme-slider {*/
+  /*  background: var(--fc-card-bg) !important;*/
+  /*  border-color: var(--fc-green-dark) !important;*/
+  /*}*/
 
-  .fc-theme .theme-card:hover .theme-slider::-moz-range-track {
-    background: var(--fc-card-bg) !important;
-    border-color: var(--fc-green-dark) !important;
-  }
+  /*.fc-theme .theme-card:hover .theme-slider::-webkit-slider-track {*/
+  /*  background: var(--fc-card-bg) !important;*/
+  /*  border-color: var(--fc-green-dark) !important;*/
+  /*}*/
+
+  /*.fc-theme .theme-card:hover .theme-slider::-moz-range-track {*/
+  /*  background: var(--fc-card-bg) !important;*/
+  /*  border-color: var(--fc-green-dark) !important;*/
+  /*}*/
 
   .wow-theme .theme-card {
     background: var(--wow-card-bg) !important;
@@ -590,6 +598,16 @@ body {
   .wow-theme .theme-card:hover {
     border-color: var(--wow-blue-light) !important;
     background: var(--wow-blue-dark) !important;
+  }
+
+  /* Theme-aware product page background */
+  .fc-theme .product-page {
+    background-image:
+            linear-gradient(to bottom, hsl(from var(--fc-bg-hsl) h s l/0.5) 0%, var(--fc-bg) 400px),
+            url('/hero-background-fifa.jpg');
+    background-size: contain;
+    background-position: top;
+    background-repeat: no-repeat
   }
 
   /* Theme-aware product list background */
@@ -602,9 +620,9 @@ body {
   }
 
   /* Theme-aware selector section */
-  .fc-theme .theme-selector-section {
-    background: var(--fc-bg) !important;
-  }
+  /*.fc-theme .theme-selector-section {*/
+  /*  background: var(--fc-bg) !important;*/
+  /*}*/
 
   .wow-theme .theme-selector-section {
     background: var(--wow-bg-start) !important;
@@ -650,6 +668,10 @@ body {
     background: var(--fc-accent) !important;
   }
 
+  .fc-theme .outline-blue-700 {
+    outline: 1px solid var(--fc-green-dimmed) !important;
+  }
+
   .fc-theme .hover\:bg-blue-700:hover {
     background: var(--fc-green-dark) !important;
   }
@@ -665,18 +687,18 @@ body {
   /* FC theme slider */
   .fc-theme .theme-slider {
     background: var(--fc-green-light) !important;
-    border: 1px solid var(--fc-green-medium) !important;
+    /*border: 1px solid var(--fc-green-medium) !important;*/
   }
 
   .fc-theme .theme-slider::-webkit-slider-track {
     background: var(--fc-green-light) !important;
-    border: 1px solid var(--fc-green-medium) !important;
+    /*border: 1px solid var(--fc-green-medium) !important;*/
   }
 
   .fc-theme .theme-slider::-webkit-slider-thumb {
-    background: var(--fc-accent) !important;
-    border: 2px solid white !important;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+    background: white !important;
+    /*border: 2px solid white !important;*/
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   }
 
   .fc-theme .theme-slider::-moz-range-track {
@@ -710,11 +732,11 @@ body {
 
   /* FC theme more button */
   .fc-theme .theme-more-button {
-    background: var(--fc-accent) !important;
+    background: var(--fc-green-dark) !important;
   }
 
   .fc-theme .theme-more-button:hover {
-    background: var(--fc-green-dark) !important;
+    background: var(--fc-accent) !important;
   }
 
   /* WOW theme buttons and interactive elements */
@@ -1184,6 +1206,10 @@ body {
   .fc-theme .text-ui-fg-base {
     color: var(--fc-text) !important;
   }
+
+  .fc-theme .text-primary {
+    color: var(--fc-primary) !important;
+  }
   
   .wow-theme .text-ui-fg-base {
     color: var(--wow-text) !important;
@@ -1195,10 +1221,10 @@ body {
     min-width: 0; /* Allow flex shrinking */
   }
 
-  .price-chart-container:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  }
+  /*.price-chart-container:hover {*/
+  /*  transform: translateY(-2px);*/
+  /*  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);*/
+  /*}*/
 
   .fc-theme .price-chart-container {
     background: var(--fc-card-bg) !important;

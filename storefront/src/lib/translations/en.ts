@@ -57,7 +57,9 @@ export const en = {
   wowGoldDescription: 'What is WoW Gold? WoW Gold is the main in-game currency, a fundamental part of the World of Warcraft economy. It is essential for a player\'s progression and success in end-game content. How is WoW Gold Used? Purchasing items: Buy weapons, armor, food, and other valuable items from vendors or the Auction House. Paying for services: Fund repairs to your gear, purchase mounts for faster travel, or acquire crafting materials. Trading: A universal currency for exchanging items and services with other players.',
   eaSportsFC: 'EA Sports FC',
   fcCoinsDescription: 'How Coins Are Used: Player Purchases: Buy specific players or packs to strengthen your team. Squad Building Challenges (SBCs): Complete SBCs to earn rewards, which often include coins. Consumables: Acquire items like position modifiers or kits. Drafts: Use coins to enter game modes like EA Sports FC Draft.',
-  
+  fifa: 'FIFA',
+  fifaPointsDescription: 'What are FIFA Points? FIFA Points are a premium in-game currency used in EA Sports FC (formerly FIFA) to enhance your gaming experience. They allow players to purchase packs, enter drafts, and access various game modes. How to Use FIFA Points: Purchasing Packs: Use FIFA Points to buy packs that contain players, consumables, and other items to build and improve your Ultimate Team. Entering Drafts: Spend FIFA Points to enter the Draft mode, where you can create a team and compete for rewards. Customization: Use points to acquire items that help customize your team and enhance gameplay.',
+
   // Game Options
   chooseGameOptions: 'Choose options of your game:',
   
@@ -173,7 +175,7 @@ export const en = {
   nothingToSeeHere: 'Nothing to see here',
   continueShopping: 'Continue shopping',
   youDontHaveAnyQuotesYet: 'You don\'t have any quotes yet',
-  whatAreYouInterestedIn: 'What are you interested in?',
+  whatAreYouInterestedIn: 'What Are You Looking For?',
   
   // Price Chart
   priceToday: 'today',

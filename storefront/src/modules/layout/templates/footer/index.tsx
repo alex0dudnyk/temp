@@ -8,10 +8,20 @@ export default function Footer() {
   
   return (
     <footer>
-      <div className="content-container flex justify-center flex-col w-fit">
-        <Text className="text-small">
+      <div className="content-container flex justify-between max-w-7xl p-8">
+        <Text className="text-[1.25rem]">
           © {new Date().getFullYear()} Gaming Coins. {t('allRightsReserved')}
         </Text>
+
+        <div className="right flex gap-4">
+          <Text className="text-[1.25rem]">
+            Privacy Policy
+          </Text>
+
+          <Text className="text-[1.25rem]">
+            Terms of Service
+          </Text>
+        </div>
       </div>
     </footer>
   )

@@ -57,7 +57,9 @@ export const ar = {
   wowGoldDescription: 'ما هو WoW Gold؟ WoW Gold هو العملة الرئيسية في اللعبة، جزء أساسي من اقتصاد World of Warcraft. إنه ضروري لتقدم اللاعب ونجاحه في المحتوى النهائي. كيف يُستخدم WoW Gold؟ شراء العناصر: اشتر الأسلحة والدروع والطعام والعناصر القيمة الأخرى من البائعين أو دار المزاد. دفع الخدمات: مول إصلاحات معداتك، اشتر المركبات للسفر السريع، أو احصل على مواد الحرف. التجارة: عملة عالمية لتبادل العناصر والخدمات مع اللاعبين الآخرين.',
   eaSportsFC: 'EA Sports FC',
   fcCoinsDescription: 'كيف تُستخدم العملات: شراء اللاعبين: اشتر لاعبين محددين أو حزم لتقوية فريقك. تحديات بناء الفريق (SBC): أكمل SBC لكسب المكافآت، والتي غالباً ما تشمل العملات. المستهلكات: احصل على عناصر مثل معدلات المواضع أو الطقم. المسودات: استخدم العملات للدخول في أوضاع اللعبة مثل EA Sports FC Draft.',
-  
+  fifa: 'FIFA',
+  fifaPointsDescription: 'AR Translation Needed: Lorem ipsum dolor sit amet consectetur adipiscing elit. Amet consectetur adipiscing elit quisque faucibus ex sapien. Quisque faucibus ex sapien vitae pellentesque sem placerat. Vitae pellentesque sem placerat in id cursus mi.',
+
   // Game Options
   chooseGameOptions: 'اختر خيارات لعبتك:',
   

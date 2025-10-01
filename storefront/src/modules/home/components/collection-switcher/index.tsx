@@ -1,9 +1,9 @@
 "use client"
 
 import { HttpTypes } from "@medusajs/types"
-import { useState, useEffect } from "react"
 import { useTheme } from "@/lib/context/theme-context"
 import { useTranslation } from "@/hooks/use-translation"
+import ToggleSwitcher from "@/modules/home/components/toggle-switch"
 
 interface CollectionSwitcherProps {
   collections: HttpTypes.StoreCollection[]
@@ -25,48 +25,29 @@ export default function CollectionSwitcher({
       const newTheme = getThemeByCollection(selectedCollection.title)
       setTheme(newTheme)
     }
-    
     onCollectionChange(collectionId)
   }
 
-  const getCollectionIcon = (title: string) => {
-    const lowerTitle = title.toLowerCase()
-    if (lowerTitle.includes('wow') || lowerTitle.includes('world of warcraft')) {
-      return '⚔️'
-    }
-    if (lowerTitle.includes('fc')) {
-      return '⚽'
-    }
-    return '🎮'
-  }
+  const options = collections.map(collection => ({
+    label: collection.title,
+    value: collection.id,
+  }))
 
   return (
     <div className="py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
+        <div className="mb-5">
           <h2 className="text-3xl font-bold sm:text-4xl mb-3">
             {t('whatAreYouInterestedIn')}
           </h2>
         </div>
-        
-        <div className="flex flex-wrap justify-center gap-4">
-          {collections.map((collection) => (
-            <button
-              key={collection.id}
-              onClick={() => handleCollectionSelect(collection.id)}
-              className={`
-                flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all duration-200
-                ${selectedCollectionId === collection.id
-                  ? 'bg-blue-600 text-white shadow-lg'
-                  : 'bg-gray-600/50 hover:bg-gray-600 border border-gray-500'
-                }
-              `}
-            >
-              <span className="text-lg">{getCollectionIcon(collection.title)}</span>
-              <span>{collection.title}</span>
-            </button>
-          ))}
-        </div>
+        <ToggleSwitcher
+          className="h-20"
+          optionClassName="w-56"
+          options={options}
+          selectedValue={selectedCollectionId ?? ""}
+          onChange={handleCollectionSelect}
+        />
       </div>
     </div>
   )

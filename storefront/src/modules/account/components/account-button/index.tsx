@@ -13,7 +13,7 @@ export default function AccountButton({
   const { t } = useTranslation()
   
   return (
-    <ActiveNavLink href="/account" className="account-button">
+    <ActiveNavLink href="/account">
       <button className="account-button" data-testid="account-button">
         <User />
         <span>

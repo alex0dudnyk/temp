@@ -1,1 +1,0 @@
-export type FilterType = string | string[] | { [key: string]: any }

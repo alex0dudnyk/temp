@@ -1,5 +1,7 @@
 "use client"
 
+import ToggleSwitcher from "../toggle-switch"
+
 interface ServerFactionSelectorProps {
   platforms: string[]
   servers: string[]
@@ -35,52 +37,45 @@ export default function ServerFactionSelector({
             {platforms.length > 0 && (
               <div className="flex items-center gap-2">
                 <label className="font-medium">Platform:</label>
-                <select
-                  value={selectedPlatform}
-                  onChange={(e) => onPlatformChange(e.target.value)}
-                  className="bg-gray-600/50 border border-gray-500 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
-                >
-                  {platforms.map((platform) => (
-                    <option key={platform} value={platform}>
-                      {platform}
-                    </option>
-                  ))}
-                </select>
+                <ToggleSwitcher
+                  options={platforms.map((platform) => ({
+                    label: platform,
+                    value: platform,
+                  }))}
+                  selectedValue={selectedPlatform ?? ""}
+                  onChange={onPlatformChange}
+                  className="min-w-[120px]"
+                />
               </div>
             )}
             {servers.length > 0 && (
               <div className="flex items-center gap-2">
                 <label className="font-medium">Server:</label>
-                <select
-                  value={selectedServer}
-                  onChange={(e) => onServerChange(e.target.value)}
-                  className="bg-gray-600/50 border border-gray-500 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
-                >
-                  {servers.map((server) => (
-                    <option key={server} value={server}>
-                      {server}
-                    </option>
-                  ))}
-                </select>
+                <ToggleSwitcher
+                  options={servers.map((server) => ({
+                    label: server,
+                    value: server,
+                  }))}
+                  selectedValue={selectedServer ?? ""}
+                  onChange={onServerChange}
+                  className="min-w-[120px]"
+                />
               </div>
             )}
             {factions.length > 0 && (
               <div className="flex items-center gap-2">
                 <label className="font-medium">Faction:</label>
-                <select
-                  value={selectedFaction}
-                  onChange={(e) => onFactionChange(e.target.value)}
-                  className="bg-gray-600/50 border border-gray-500 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
-                >
-                  {factions.map((faction) => (
-                    <option key={faction} value={faction}>
-                      {faction}
-                    </option>
-                  ))}
-                </select>
+                <ToggleSwitcher
+                  options={factions.map((faction) => ({
+                    label: faction,
+                    value: faction,
+                  }))}
+                  selectedValue={selectedFaction ?? ""}
+                  onChange={onFactionChange}
+                  className="min-w-[120px]"
+                />
               </div>
             )}
-
           </div>
         </div>
       </div>
