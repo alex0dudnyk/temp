@@ -1,7 +1,8 @@
 "use client"
 
-import { isStripe as isStripeFunc, paymentInfoMap } from "@/lib/constants"
+import { isPaytabs, isStripe as isStripeFunc, paymentInfoMap } from "@/lib/constants"
 import { initiatePaymentSession } from "@/lib/data/cart"
+import { useTranslation } from "@/lib/hooks/use-translation"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import PaymentContainer from "@/modules/checkout/components/payment-container"
 import { StripeContext } from "@/modules/checkout/components/payment-wrapper"
@@ -14,7 +15,6 @@ import { PaymentElement } from "@stripe/react-stripe-js"
 import { StripePaymentElementOptions } from "@stripe/stripe-js"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useContext, useEffect, useMemo, useState } from "react"
-import { useTranslation } from "@/lib/hooks/use-translation"
 
 const Payment = ({
   cart,
@@ -208,7 +208,7 @@ const Payment = ({
             >
               {!activeSession && isStripeFunc(selectedPaymentMethod)
                 ? t('enterPaymentDetails')
-                : t('nextStep')}
+                : isPaytabs(selectedPaymentMethod) ? 'Go to Paytabs' : t('nextStep')}
             </Button>
           </div>
         </div>

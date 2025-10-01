@@ -1,3 +1,4 @@
+import { getBaseURL } from "@/lib/util/env"
 import { NextRequest } from "next/server"
 
 /**
@@ -15,9 +16,9 @@ export async function POST(
 
   const basePath = `/${countryCode}/checkout`
   const target = respStatus === "A" ? `${basePath}?status=success` : basePath
-  const absolute = new URL(target, "https://dev-gc.slife.guru/").toString()
 
-  // Відповідаємо HTML, щоб виконати клієнтський перехід (GET) із куками
+  const absolute = new URL(target, getBaseURL())
+
   const html = `<!doctype html>
 <html><head>
   <meta http-equiv="refresh" content="0; url=${absolute}">

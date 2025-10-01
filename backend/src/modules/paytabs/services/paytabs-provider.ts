@@ -27,7 +27,6 @@ import {
   PaymentActions,
   PaymentSessionStatus,
 } from "@medusajs/framework/utils"
-import { paytabsCredentials } from "../../../paytabs-credentials"
 import { paytabsVerify } from "../utils/api"
 import { getPaytabsBaseUrl } from "../utils/endpoints"
 import { verifyPaytabsSignature } from "../utils/signature"
@@ -54,25 +53,13 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
     // @ts-ignore
     super(...arguments)
 
-    // Просте джерело правди поки що: credentials файл (пізніше перенесемо в env)
-    this.options_ = {
-      profileId: paytabsCredentials.profileId,
-      serverKey: paytabsCredentials.serverKey,
-      clientKey: paytabsCredentials.clientKey,
-      region: paytabsCredentials.region,
-      mode: paytabsCredentials.mode,
-      returnUrl: paytabsCredentials.returnUrl,
-      domain: paytabsCredentials.domain,
-      defaultSignatureKey: paytabsCredentials.defaultSignatureKey,
-      ...options,
-    }
+    this.options_ = options
   }
 
   get options(): PaytabsOptions {
     return this.options_
   }
 
-  // KISS: Hosted Page / Redirect-only зараз; manual-capture не робимо
   async initiatePayment(input: InitiatePaymentInput): Promise<InitiatePaymentOutput> {
     const { currency_code, amount, data } = input
 
@@ -102,7 +89,6 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
     })
 
     if (!resp.ok) {
-      console.log("resp", await resp.json())
       throw new Error(`PayTabs request failed: ${resp.status}`)
     }
 
@@ -123,11 +109,11 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
 
   async getPaymentStatus(input: GetPaymentStatusInput): Promise<GetPaymentStatusOutput> {
     const tranRef = (input?.data as any)?.tran_ref as string | undefined
-    console.log('--------------------------------');
-    console.log("getPaymentStatus input", input)
-    console.log('--------------------------------');
     if (!tranRef) {
-      return { data: input?.data as any, status: PaymentSessionStatus.PENDING }
+      return {
+        data: input?.data as any,
+        status: PaymentSessionStatus.PENDING
+      }
     }
 
     const res = await paytabsVerify(
@@ -138,34 +124,28 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
       tranRef
     )
 
-    return { data: { ...input?.data, verify: res } } as unknown as GetPaymentStatusOutput
+    const responseStatus = res?.payment_result?.response_status
+    const status = mapPaytabsStatusToMedusa(responseStatus)
+
+    return {
+      data: { ...input?.data, verify: res },
+      status
+    } as unknown as GetPaymentStatusOutput
   }
 
   async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
-    // Не робимо manual authorize; повертаємо поточний статус
-
-    console.log('--------------------------------');
-    console.log("authorizePayment input", input)
-    console.log('--------------------------------');
-
     return this.getPaymentStatus(input)
   }
 
   async capturePayment(_: CapturePaymentInput): Promise<CapturePaymentOutput> {
-    // Manual capture наразі не імплементуємо
-    console.log('--------------------------------');
-    console.log("capturePayment input", _)
-    console.log('--------------------------------');
     return { data: {} }
   }
 
   async refundPayment(_: RefundPaymentInput): Promise<RefundPaymentOutput> {
-    // Буде додано пізніше
     return { data: {} }
   }
 
   async cancelPayment(input: CancelPaymentInput): Promise<CancelPaymentOutput> {
-    // Hosted Page flow: скасування — пізніше, за потреби
     return { data: input?.data as any }
   }
 
@@ -195,9 +175,6 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
     )
 
     if (!isValid) {
-      console.log('--------------------------------');
-      console.log("isValid", isValid)
-      console.log('--------------------------------');
       return { action: PaymentActions.NOT_SUPPORTED }
     }
 
@@ -209,43 +186,23 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
 
     const action = mapPaytabsAction(responseStatus)
     if (!action) {
-      console.log('--------------------------------');
-      console.log("!action", action)
-      console.log('--------------------------------');
-      console.log("payload", payload)
-      console.log('--------------------------------');
-      console.log("data", payload?.data)
-      console.log('--------------------------------');
-      console.log(" payload?.data?.payment_result",  payload?.data?.payment_result)
-      console.log('--------------------------------');
-      console.log("payload?.data?.payment_result?.response_status", payload?.data?.payment_result?.response_status)
-      console.log('--------------------------------');
       return { action: PaymentActions.NOT_SUPPORTED }
     }
 
-    const status =
-      mapPaytabsStatusToMedusa(responseStatus)
-
-    const result = {
+    return {
       action,
-      status,
       data: {
         session_id: sessionId,
         amount,
-      },
-    };
-
-    console.log('--------------------------------');
-    console.log("result", result)
-    console.log('--------------------------------');
-
-    return result;
+        tran_ref: tranRef,
+      } as any,
+    }
   }
 }
 
 function mapPaytabsStatusToMedusa(responseStatus?: string) {
   switch ((responseStatus || "").toUpperCase()) {
-    case "A": // Authorized / Captured depending on flow; для Hosted sale вважаємо captured
+    case "A": // Authorized / Captured depending on flow;
     case "CAPTURED":
     case "SUCCESS":
       return PaymentSessionStatus.CAPTURED

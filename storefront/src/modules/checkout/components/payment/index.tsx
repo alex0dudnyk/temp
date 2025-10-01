@@ -1,6 +1,11 @@
 "use client"
 
-import { isStripe as isStripeFunc, paymentInfoMap } from "@/lib/constants"
+import { useTranslation } from "@/hooks/use-translation"
+import {
+  isPaytabs,
+  isStripe as isStripeFunc,
+  paymentInfoMap,
+} from "@/lib/constants"
 import { initiatePaymentSession } from "@/lib/data/cart"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import PaymentContainer from "@/modules/checkout/components/payment-container"
@@ -15,7 +20,6 @@ import { PaymentElement } from "@stripe/react-stripe-js"
 import { StripePaymentElementOptions } from "@stripe/stripe-js"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useContext, useEffect, useMemo, useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
 
 const Payment = ({
   cart,
@@ -34,6 +38,9 @@ const Payment = ({
   const [stripeComplete, setStripeComplete] = useState(false)
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(
     activeSession?.provider_id ?? ""
+  )
+  const [paytabsRedirectUrl, setPaytabsRedirectUrl] = useState<string | null>(
+    null
   )
 
   const handlePaymentMethodChange = (value: string) => {
@@ -81,25 +88,51 @@ const Payment = ({
   const handleSubmit = async () => {
     setIsLoading(true)
     try {
-      const shouldInputCard =
-        isStripeFunc(selectedPaymentMethod) && !activeSession
+      if (isPaytabs(selectedPaymentMethod)) {
+        if (!paytabsRedirectUrl) {
+          setIsLoading(true)
 
-      if (
-        !activeSession ||
-        activeSession.provider_id !== selectedPaymentMethod
-      ) {
-        await initiatePaymentSession(cart, {
-          provider_id: selectedPaymentMethod,
-        })
-      }
+          const { payment_collection } = await initiatePaymentSession(cart, {
+            provider_id: selectedPaymentMethod,
+          })
 
-      if (!shouldInputCard) {
-        return router.push(
-          pathname + "?" + createQueryString("step", "review"),
-          {
-            scroll: false,
+          const paymentSession =
+            payment_collection?.payment_sessions?.[
+              payment_collection.payment_sessions.length - 1
+            ]
+
+          const redirect_url = paymentSession?.data?.redirect_url
+
+          setIsLoading(false)
+
+          if (typeof redirect_url === "string") {
+            setPaytabsRedirectUrl(redirect_url)
+            window.location.href = redirect_url
           }
-        )
+        } else {
+          window.location.href = paytabsRedirectUrl
+        }
+      } else {
+        const shouldInputCard =
+          isStripeFunc(selectedPaymentMethod) && !activeSession
+
+        if (
+          !activeSession ||
+          activeSession.provider_id !== selectedPaymentMethod
+        ) {
+          await initiatePaymentSession(cart, {
+            provider_id: selectedPaymentMethod,
+          })
+        }
+
+        if (!shouldInputCard) {
+          return router.push(
+            pathname + "?" + createQueryString("step", "review"),
+            {
+              scroll: false,
+            }
+          )
+        }
       }
     } catch (err: any) {
       setError(err.message)
@@ -198,26 +231,25 @@ const Payment = ({
               error={error}
               data-testid="payment-method-error-message"
             />
-
-            {selectedPaymentMethod !== "pp_paytabs_paytabs" && (
-              <Button
-                size="large"
-                className="mt-6"
-                onClick={handleSubmit}
-                isLoading={isLoading}
-                disabled={
-                  (selectedPaymentMethod === "pp_stripe_stripe" &&
-                    activeSession &&
-                    !stripeComplete) ||
-                  (!selectedPaymentMethod && !paidByGiftcard)
-                }
-                data-testid="submit-payment-button"
-              >
-                {!activeSession && isStripeFunc(selectedPaymentMethod)
-                  ? " Enter payment details"
-                  : "Next step"}
-              </Button>
-            )}
+            <Button
+              size="large"
+              className="mt-6"
+              onClick={handleSubmit}
+              isLoading={isLoading}
+              disabled={
+                (selectedPaymentMethod === "pp_stripe_stripe" &&
+                  activeSession &&
+                  !stripeComplete) ||
+                (!selectedPaymentMethod && !paidByGiftcard)
+              }
+              data-testid="submit-payment-button"
+            >
+              {!activeSession && isStripeFunc(selectedPaymentMethod)
+                ? " Enter payment details"
+                : isPaytabs(selectedPaymentMethod)
+                ? "Go to Paytabs"
+                : "Next step"}
+            </Button>
           </div>
         </div>
 

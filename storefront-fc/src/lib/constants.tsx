@@ -30,6 +30,10 @@ export const paymentInfoMap: Record<
     title: "Pay by invoice",
     icon: <FilePlus />,
   },
+  pp_paytabs_paytabs: {
+    title: "Paytabs",
+    icon: <CreditCard />,
+  },
   // Add more payment providers here
 }
 
@@ -42,6 +46,10 @@ export const isPaypal = (providerId?: string) => {
 }
 export const isManual = (providerId?: string) => {
   return providerId?.startsWith("pp_system_default")
+}
+
+export const isPaytabs = (providerId?: string) => {
+  return providerId?.startsWith("pp_paytabs")
 }
 
 export const currencySymbolMap: Record<string, string> = {
