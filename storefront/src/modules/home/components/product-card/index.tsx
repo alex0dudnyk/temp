@@ -6,7 +6,8 @@ import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
 import { useTheme } from "@/lib/context/theme-context"
 import { useTranslation } from "@/hooks/use-translation"
-import PriceChart from "../price-chart"
+import PriceChart from "../area-chart"
+
 
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
@@ -208,19 +209,21 @@ export default function ProductCard({ product, region, variant }: ProductCardPro
       </div>
 
       {/* Price Chart - Desktop: right side, Mobile: below */}
-      <div className="w-full h-[inherit] border border-gray-500 rounded-[20px] theme-card grid place-items-center">
-        /* Price chart */
+      {/*<div className="w-full h-[inherit] border border-gray-500 rounded-[20px] theme-card grid place-items-center">
+
+      </div>*/}
+      <div className="lg:w-96 w-full flex-shrink-0">
+
+        <PriceChart />
+        {/*<PriceChart
+          productTitle={variant.title || product.title}
+          currentPrice={
+            variantPrice
+              ? variantPrice.calculated_price_number * selectedQuantity
+              : 0
+          }
+        />*/}
       </div>
-      {/*<div className="lg:w-96 w-full flex-shrink-0">*/}
-      {/*  <PriceChart*/}
-      {/*    productTitle={variant.title || product.title}*/}
-      {/*    currentPrice={*/}
-      {/*      variantPrice*/}
-      {/*        ? variantPrice.calculated_price_number * selectedQuantity*/}
-      {/*        : 0*/}
-      {/*    }*/}
-      {/*  />*/}
-      {/*</div>*/}
     </div>
   )
 }
