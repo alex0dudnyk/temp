@@ -41,12 +41,6 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   "data-testid": dataTestId,
 }) => {
   const { t } = useTranslation()
-  const notReady =
-    !cart ||
-    !cart.shipping_address ||
-    !cart.billing_address ||
-    !cart.email ||
-    (cart.shipping_methods?.length ?? 0) < 1
 
   const { requires_admin_approval, requires_sales_manager_approval } =
     cart.company?.approval_settings || {}
@@ -55,6 +49,16 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     requires_admin_approval || requires_sales_manager_approval
 
   const cartApprovalStatus = cart?.approval_status?.status
+
+  const [isPaymentCompleted, setIsPaymentCompleted] = useState(false)
+
+  const notReady =
+    !cart ||
+    !cart.shipping_address ||
+    !cart.billing_address ||
+    !cart.email ||
+    (cart.shipping_methods?.length ?? 0) < 1 ||
+    isPaymentCompleted
 
   // TODO: Add this once gift cards are implemented
   // const paidByGiftcard =
@@ -85,18 +89,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         )
         // Отримуємо актуальний статус платежу з бекенду
         const { status: paymentStatus } = await getPaymentSessionStatus(cart.id)
-
-        // Перевіряємо чи платіж успішно авторизований або захоплений
-        if (paymentStatus === "authorized" || paymentStatus === "captured") {
-          toast.success("Payment confirmed! Creating your order...")
-          completeCart(cart).catch((err) => {
-            toast.error(err.message)
-          })
-        } else if (paymentStatus === "pending") {
-          toast.info("Payment is being processed. Please wait...")
-        } else {
-          toast.error("Payment was not confirmed. Please try again.")
-        }
+        setIsPaymentCompleted(paymentStatus === "captured")
       }
     }
 
