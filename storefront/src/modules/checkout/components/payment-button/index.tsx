@@ -2,13 +2,16 @@
 
 import { useTranslation } from "@/hooks/use-translation"
 import { isManual, isPaypal, isPaytabs, isStripe } from "@/lib/constants"
-import { createCartApproval, placeOrder } from "@/lib/data/cart"
+import {
+  createCartApproval,
+  getPaymentSessionStatus,
+  placeOrder,
+} from "@/lib/data/cart"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import Button from "@/modules/common/components/button"
 import Spinner from "@/modules/common/icons/spinner"
 import { B2BCart } from "@/types"
 import { ApprovalStatusType } from "@/types/approval/module"
-import { StorePaymentSession } from "@medusajs/types"
 import { Container, Text, toast } from "@medusajs/ui"
 import { OnApproveActions, OnApproveData } from "@paypal/paypal-js"
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js"
@@ -69,21 +72,36 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 
   const searchParams = useSearchParams()
 
-  ;(async () => {
-    const status = (await searchParams).get("status")
-    const success = status === "success"
-    if (
-      success &&
-      paymentSession &&
-      checkIsPaymentSessionSuccesseed(paymentSession)
-    ) {
-      setTimeout(() => {
-        completeCart(cart).catch((err) => {
-          toast.error(err.message)
-        })
-      }, 2000)
+  useEffect(() => {
+    const checkPaymentAndComplete = async () => {
+      const status = (await searchParams).get("status")
+      const success = status === "success"
+
+      if (success && cart.id) {
+        new Promise(async (resolve, reject) =>
+          setTimeout(() => {
+            resolve(true)
+          }, 2000)
+        )
+        // Отримуємо актуальний статус платежу з бекенду
+        const { status: paymentStatus } = await getPaymentSessionStatus(cart.id)
+
+        // Перевіряємо чи платіж успішно авторизований або захоплений
+        if (paymentStatus === "authorized" || paymentStatus === "captured") {
+          toast.success("Payment confirmed! Creating your order...")
+          completeCart(cart).catch((err) => {
+            toast.error(err.message)
+          })
+        } else if (paymentStatus === "pending") {
+          toast.info("Payment is being processed. Please wait...")
+        } else {
+          toast.error("Payment was not confirmed. Please try again.")
+        }
+      }
     }
-  })()
+
+    checkPaymentAndComplete()
+  }, [searchParams, cart.id])
 
   switch (true) {
     case isStripe(paymentSession?.provider_id):
@@ -130,6 +148,7 @@ const RequestApprovalButton = ({
   cart: B2BCart
   notReady: boolean
 }) => {
+  const { t } = useTranslation()
   const [submitting, setSubmitting] = useState(false)
 
   const { requires_admin_approval, requires_sales_manager_approval } =
@@ -493,11 +512,6 @@ const PaytabsPaymentButton = ({
       />
     </>
   )
-}
-
-function checkIsPaymentSessionSuccesseed(paymentSession: StorePaymentSession) {
-  // TODO: implement backend session validation
-  return true
 }
 
 export default PaymentButton

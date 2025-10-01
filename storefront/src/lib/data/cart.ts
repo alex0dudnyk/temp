@@ -3,11 +3,11 @@
 import { sdk } from "@/lib/config"
 import medusaError from "@/lib/util/medusa-error"
 import { StoreApprovalResponse } from "@/types/approval"
+import { B2BCart } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
 import { track } from "@vercel/analytics/server"
 import { revalidateTag } from "next/cache"
 import { redirect } from "next/navigation"
-import { B2BCart } from "@/types/global"
 import {
   getAuthHeaders,
   getCacheOptions,
@@ -40,7 +40,7 @@ export async function retrieveCart(id?: string) {
       method: "GET",
       query: {
         fields:
-          "*items, *region, *items.product, *items.variant, +items.thumbnail, +items.metadata, *promotions, *company, *company.approval_settings, *customer, *approvals, +completed_at, *approval_status",
+          "*items, *region, *items.product, *items.variant, +items.thumbnail, +items.metadata, *promotions, *company, *company.approval_settings, *customer, *approvals, +completed_at, *approval_status, *payment_collection.payment_sessions",
       },
       headers,
       next,
@@ -308,6 +308,34 @@ export async function initiatePaymentSession(
       return resp
     })
     .catch(medusaError)
+}
+
+export async function getPaymentSessionStatus(cartId: string) {
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
+  return await sdk.client
+    .fetch<HttpTypes.StoreCartResponse>(`/store/carts/${cartId}`, {
+      credentials: "include",
+      method: "GET",
+      query: {
+        fields: "*payment_collection.payment_sessions",
+      },
+      headers,
+      cache: "no-store",
+    })
+    .then(({ cart }) => {
+      const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+      return {
+        status: paymentSession?.status,
+        session: paymentSession,
+      }
+    })
+    .catch(() => ({
+      status: undefined,
+      session: undefined,
+    }))
 }
 
 export async function applyPromotions(codes: string[]) {
