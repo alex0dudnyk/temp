@@ -60,6 +60,10 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     (cart.shipping_methods?.length ?? 0) < 1 ||
     isPaymentCompleted
 
+  useEffect(() => {
+    console.log("isPaymentCompleted", isPaymentCompleted)
+  }, [isPaymentCompleted])
+
   // TODO: Add this once gift cards are implemented
   // const paidByGiftcard =
   //   cart?.gift_cards && cart?.gift_cards?.length > 0 && cart?.total === 0
