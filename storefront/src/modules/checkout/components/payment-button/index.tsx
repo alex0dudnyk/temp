@@ -52,14 +52,6 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 
   const [isPaymentCompleted, setIsPaymentCompleted] = useState(false)
 
-  const notReady =
-    !cart ||
-    !cart.shipping_address ||
-    !cart.billing_address ||
-    !cart.email ||
-    (cart.shipping_methods?.length ?? 0) < 1 ||
-    isPaymentCompleted
-
   useEffect(() => {
     console.log("isPaymentCompleted", isPaymentCompleted)
   }, [isPaymentCompleted])
@@ -72,11 +64,20 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   //   return <GiftCardPaymentButton />
   // }
 
+  const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+
+  const notReady =
+    !cart ||
+    !cart.shipping_address ||
+    !cart.billing_address ||
+    !cart.email ||
+    ((cart.shipping_methods?.length ?? 0) < 1 &&
+      isPaytabs(paymentSession?.provider_id) &&
+      !isPaymentCompleted)
+
   if (requiresApproval && cartApprovalStatus !== ApprovalStatusType.APPROVED) {
     return <RequestApprovalButton cart={cart} notReady={notReady} />
   }
-
-  const paymentSession = cart.payment_collection?.payment_sessions?.[0]
 
   const searchParams = useSearchParams()
 
