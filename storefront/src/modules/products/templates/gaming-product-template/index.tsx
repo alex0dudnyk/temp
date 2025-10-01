@@ -30,19 +30,21 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   const { theme } = useTheme()
   const router = useRouter()
   const [isClient, setIsClient] = useState(false)
-  
+
   useEffect(() => {
     setIsClient(true)
   }, [])
-  
-  const currentTheme = isClient ? (theme || 'fc') : 'fc'
-  
+
+  const currentTheme = isClient ? theme || "fc" : "fc"
+
   if (!product || !product.id) {
     return notFound()
   }
 
   const variant = product.variants?.find((variant) => variant.id === variantId)
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
+  const [selectedOptions, setSelectedOptions] = useState<
+    Record<string, string>
+  >({})
 
   useEffect(() => {
     if (variant?.options) {
@@ -57,7 +59,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   }, [variant])
   const getAllOptions = () => {
     const optionsMap: Record<string, string[]> = {}
-    
+
     product.variants?.forEach((variant) => {
       variant.options?.forEach((option) => {
         if (option.option?.title && option.value) {
@@ -71,11 +73,20 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
         }
       })
     })
-    
+
     return optionsMap
   }
 
   const availableOptions = getAllOptions()
+
+  const deliveryTime = {
+    "Lower than 500K": "20 Mins - 40 Mins",
+    "500K - 1M": "30 Mins - 1 Hour",
+    "1M - 2M": "1 - 2 Hours",
+    "2M - 5M": "2 - 4 Hours",
+    "5M - 10M": "4 - 6 Hours",
+    "10M - 20M": "6 - 12 Hours"
+  }
 
   const handleOptionChange = (optionTitle: string, value: string) => {
     const newOptions = { ...selectedOptions, [optionTitle]: value }
@@ -90,7 +101,9 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
     })
 
     if (matchingVariant) {
-      router.push(`/products/${product.handle}/${matchingVariant.id}?quantity=${initialQuantity}`)
+      router.push(
+        `/products/${product.handle}/${matchingVariant.id}?quantity=${initialQuantity}`
+      )
     }
   }
 
@@ -119,16 +132,9 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
 
             {/* Right - Product Info */}
             <div className="flex-1">
-              <h1
-                className={`text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 ${
-                  currentTheme === "wow" ? "text-yellow-400" : "text-green-500"
-                }`}
-              >
-                {variant?.title || product.title}
-              </h1>
-              <p className="text-lg text-gray-300 max-w-2xl">
-                {product.subtitle ||
-                  "Lorem Ipsum Dolor Sit Amet Consectetur. Nunc Justo Nulla Eget Ac Tellus."}
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">{variant?.title || product.title}</h1>
+              <p className="text-lg max-w-2xl text-gray-600">
+                {product.subtitle || "Lorem Ipsum Dolor Sit Amet Consectetur. Nunc Justo Nulla Eget Ac Tellus."}
               </p>
             </div>
           </div>
@@ -153,7 +159,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
                   <ToggleSwitcher
                     options={values.map((value) => ({
                       label: value,
-                      value: value
+                      value: value,
                     }))}
                     selectedValue={selectedOptions[optionTitle] || ""}
                     onChange={(value) => handleOptionChange(optionTitle, value)}
@@ -166,11 +172,20 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
         </div>
       </div>
 
+      {/* Price chart */}
+      <div className="pt-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="w-full h-[300px] border border-gray-500 rounded-[20px] theme-card grid place-items-center">
+            /* Price Chart */
+          </div>
+        </div>
+      </div>
+
       {/* Main Content Section */}
-      <div className="py-8">
+      <div className="pt-5 pb-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <QuantityProvider initialQuantity={initialQuantity}>
-            <div className="flex flex-col lg:flex-row gap-8">
+            <div className="grid grid-rows-1 lg:grid-cols-[7fr_5fr] gap-5">
               {/* Price and Quantity Card */}
               <div className="flex-1">
                 <GamingProductInfo
@@ -193,22 +208,52 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
         </div>
       </div>
 
-      {/* Description Section - Full Width */}
-      <div className="py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-white mb-8">
-            {t("description")}
-          </h2>
+      {/* Delivery Time Frame And Description*/}
+      {/* Translation needed */}
+      <div className="pb-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-rows-1 lg:grid-cols-[7fr_5fr] gap-5">
+          <div className="p-5">
+            <h2 className="text-3xl font-bold text-white mb-8">Delivery time</h2>
 
-          <div className="prose prose-invert max-w-none">
-            <div className="text-gray-300 space-y-4">
-              {product.description ? (
-                <div
-                  dangerouslySetInnerHTML={{ __html: product.description }}
-                />
-              ) : (
-                <p>{t("noDescriptionAvailable")}</p>
-              )}
+            <p className="pb-4">
+              Your {variant?.title || product.title} are expected to be sent to your account within the
+              following estimated time.
+            </p>
+
+
+            {/* Table*/}
+            <div className="flex text-center delivery-time-table">
+              <div className="border-r border-[black] flex-1">
+                <div className="p-1">Amount</div>
+                {Object.keys(deliveryTime).map((amount, index) => (
+                  <div key={index} className="border-t border-[black] p-1">{amount}</div>
+                ))}
+              </div>
+              <div className="flex-1">
+                <div className="p-1">Delivery time frame</div>
+                {Object.values(deliveryTime).map((amount, index) => (
+                  <div key={index} className="border-t border-[black] p-1">{amount}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-5">
+            <h2 className="text-3xl font-bold text-white mb-8">
+              {t("description")}
+            </h2>
+
+            <div className="prose prose-invert max-w-none">
+              <div className="text-gray-300 space-y-4">
+                {product.description ? (
+                  <div
+                    className="text-[black]"
+                    dangerouslySetInnerHTML={{ __html: product.description }}
+                  />
+                ) : (
+                  <p className="text-[black]">{t("noDescriptionAvailable")}</p>
+                )}
+              </div>
             </div>
           </div>
         </div>

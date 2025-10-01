@@ -104,20 +104,21 @@ export default function GamingProductActions({ product, region, variantId }: Gam
   }
 
   return (
-    <div className={`${getThemeStyles().card} rounded-xl p-8 border transition-colors duration-200`}>
-      <div className="text-center mb-8">
-        <div className={`text-4xl font-bold mb-2 ${getThemeStyles().price}`}>
-          {variantPrice ? formatPrice(calculateTotalPrice()) : "$0.00"} USD
+    <div className="flex flex-col justify-center items-center rounded-[20px] bg-gray-600/30 theme-card p-8 border transition-colors duration-200 h-full">
+      <div className="text-center mb-5">
+        <div className="text-5xl font-semibold text-primary mb-5">
+          {variantPrice ? formatPrice(calculateTotalPrice()) : "$0.00"}
+          <span className="ml-2 text-xl text-[rgba(0,0,0,0.5)]">USD</span>
         </div>
-        <div className={`text-lg ${getThemeStyles().quantity}`}>
-          Buy {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || 'Coins'}
-        </div>
+
+        <p className="text-[rgba(0,0,0,0.5)] mb-2">{t("estimatedDeliveryTime")}</p>
+        <p>Buy {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || 'Coins'}</p>
       </div>
 
       <button
         onClick={handleBuyNow}
         disabled={isAdding}
-        className={`w-full ${getThemeStyles().button} disabled:from-gray-500 disabled:to-gray-600 text-white font-bold py-4 px-8 rounded-lg transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg disabled:cursor-not-allowed`}
+        className="w-full bg-gradient-to-r from-[#00D05D] to-[#04AD9F] border border-[#00667B] disabled:from-gray-500 disabled:to-gray-600 text-[white] font-medium py-3 rounded-full transition-all duration-200 hover:opacity-75 disabled:scale-100 disabled:cursor-not-allowed"
       >
         {isAdding ? t('addingToCart') : t('buyNow')}
       </button>
