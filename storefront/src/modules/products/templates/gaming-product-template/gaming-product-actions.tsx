@@ -81,7 +81,7 @@ export default function GamingProductActions({ product, region, variantId }: Gam
       setIsAdding(true)
 
       // Add to cart with the selected quantity
-      addToCartEventBus.emitCartAdd({
+       addToCartEventBus.emitCartAdd({
         lineItems: [
           {
             productVariant: {

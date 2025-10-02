@@ -56,9 +56,9 @@ export default async function CheckoutForm({
 
         {cart?.company && <Company cart={cart} />}
 
-        <ShippingAddress cart={cart} customer={customer} />
+        {/*<ShippingAddress cart={cart} customer={customer} />*/}
 
-        <BillingAddress cart={cart} />
+        {/*<BillingAddress cart={cart} />*/}
 
         <Shipping cart={cart} availableShippingMethods={shippingMethods} />
 
