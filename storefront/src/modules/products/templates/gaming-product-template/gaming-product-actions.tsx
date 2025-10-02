@@ -49,7 +49,8 @@ export default function GamingProductActions({ product, region, variantId }: Gam
 
   const calculateTotalPrice = () => {
     if (!variantPrice) return 0
-    return variantPrice.calculated_price_number / requiredQuantity * selectedQuantity
+    const price = variantPrice.calculated_price_number / requiredQuantity * selectedQuantity
+    return Math.floor(price * 100) / 100 // Ensures 2 decimal places
   }
 
   const getThemeStyles = () => {

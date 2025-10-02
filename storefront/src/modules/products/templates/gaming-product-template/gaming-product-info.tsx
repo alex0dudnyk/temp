@@ -55,12 +55,7 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
   // Keep price in sync with quantity (but not while editing)
   useEffect(() => {
     if (!isQuantityFocused) {
-      const price = +(
-        variantPrice
-          ? (variantPrice.calculated_price_number / requiredQuantity) *
-            selectedQuantity
-          : 0
-      ).toFixed(2)
+      const price = calculatePrice(selectedQuantity)
       if (price !== selectedPrice) setSelectedPrice(price)
     }
     // eslint-disable-next-line
@@ -84,19 +79,22 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
     setSelectedQuantity(calculatedQuantity)
   }
 
+  const calculatePrice = (quantity: number) => {
+    if (!variantPrice) {
+      return 0;
+    }
+
+    return Math.floor((variantPrice.calculated_price_number / requiredQuantity) * inputQuantity * 100) / 100
+  }
+
   const handleQuantityBlur = () => {
     const value = Math.max(
       minQuantity,
-      Math.min(maxQuantity, Math.ceil(Number(inputQuantity)))
+      Math.min(maxQuantity, (Number(inputQuantity)))
     )
+
     setSelectedQuantity(value)
-    setSelectedPrice(
-      +(
-        variantPrice
-          ? (variantPrice.calculated_price_number / requiredQuantity) * value
-          : 0
-      ).toFixed(2)
-    )
+    setSelectedPrice(calculatePrice(value))
   }
 
   const handleSliderChange = (value: number) => {
@@ -105,14 +103,7 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
       Math.min(maxQuantity, Math.ceil(value))
     )
     setSelectedQuantity(roundedValue)
-    setSelectedPrice(
-      +(
-        variantPrice
-          ? (variantPrice.calculated_price_number / requiredQuantity) *
-            roundedValue
-          : 0
-      ).toFixed(2)
-    )
+    setSelectedPrice(calculatePrice(value))
   }
 
   const formatQuantity = (quantity: number) => {
