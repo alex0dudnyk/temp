@@ -41,15 +41,15 @@ export default function GamingProductActions({ product, region, variantId }: Gam
   }
 
   const formatQuantity = (quantity: number) => {
-    if (quantity >= 1000) {
-      return `${(quantity / 1000).toFixed(0)}K`
-    }
+    // if (quantity >= 1000) {
+    //   return `${(quantity / 1000).toFixed(0)}K`
+    // }
     return quantity.toString()
   }
 
   const calculateTotalPrice = () => {
     if (!variantPrice) return 0
-    return variantPrice.calculated_price_number * selectedQuantity
+    return variantPrice.calculated_price_number / requiredQuantity * selectedQuantity
   }
 
   const getThemeStyles = () => {
@@ -112,7 +112,7 @@ export default function GamingProductActions({ product, region, variantId }: Gam
         </div>
 
         <p className="text-[rgba(0,0,0,0.5)] mb-2">{t("estimatedDeliveryTime")}</p>
-        <p>Buy {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || 'Coins'}</p>
+        <p>Buy {formatQuantity(selectedQuantity)} {product.type?.value || 'Coins'}</p>
       </div>
 
       <button
