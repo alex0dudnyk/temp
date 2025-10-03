@@ -91,6 +91,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           }, 2000)
         )
         // Отримуємо актуальний статус платежу з бекенду
+
         const { status: paymentStatus } = await getPaymentSessionStatus(cart.id)
         setIsPaymentCompleted(paymentStatus === "captured")
       }
