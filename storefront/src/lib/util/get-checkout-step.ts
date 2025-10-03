@@ -8,9 +8,11 @@ export function getCheckoutStep(cart: B2BCart) {
   // } else
   if (cart?.shipping_methods?.length === 0) {
     return "delivery"
-  } else if (!cart.email) {
-    return "contact-information"
-  } else if (
+  }
+  // else if (!cart.email) {
+  //   return "contact-information"
+  // }
+  else if (
     !cart.payment_collection?.payment_sessions?.find(
       (paymentSession: any) => paymentSession.status === "pending"
     )
