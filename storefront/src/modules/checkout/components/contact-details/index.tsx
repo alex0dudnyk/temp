@@ -1,16 +1,16 @@
 "use client"
 
-import { useTranslation } from "@/hooks/use-translation"
 import { setContactDetails } from "@/lib/data/cart"
 import Divider from "@/modules/common/components/divider"
 import { ApprovalStatusType, B2BCart, B2BCustomer } from "@/types"
 import { CheckCircleSolid } from "@medusajs/icons"
-import { Container, Heading, Text, clx } from "@medusajs/ui"
+import { clx, Container, Heading, Text } from "@medusajs/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useActionState, useCallback } from "react"
 import ContactDetailsForm from "../contact-details-form"
 import ErrorMessage from "../error-message"
 import { SubmitButton } from "../submit-button"
+import { useTranslation } from "@/hooks/use-translation"
 
 const ContactDetails = ({
   cart,
@@ -28,11 +28,11 @@ const ContactDetails = ({
 
   const isOpen = searchParams.get("step") === "contact-details"
   const isCompleted =
-    // cart.shipping_address?.address_1 &&
-    cart.shipping_methods && cart.shipping_methods?.length > 0
-  // &&
-  // cart.billing_address?.address_1 &&
-  // cart.email
+    cart.shipping_address?.address_1 &&
+    cart.shipping_methods &&
+    cart.shipping_methods?.length > 0 &&
+    cart.billing_address?.address_1 &&
+    cart.email
 
   const requiresApproval =
     cart.company?.approval_settings?.requires_admin_approval ||
@@ -119,8 +119,8 @@ const ContactDetails = ({
                   {requiresApproval &&
                   cartApprovalStatus !== ApprovalStatusType.APPROVED &&
                   !customerIsAdmin
-                    ? t("reviewOrder")
-                    : t("nextStep")}
+                    ? t('reviewOrder')
+                    : t('nextStep')}
                 </SubmitButton>
                 <ErrorMessage
                   error={message}

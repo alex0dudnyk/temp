@@ -80,8 +80,8 @@ const Shipping: React.FC<ShippingProps> = ({
             )}
           </Heading>
           {!isOpen &&
-            // cart?.shipping_address &&
-            // cart?.billing_address &&
+            cart?.shipping_address &&
+            cart?.billing_address &&
             cart?.email &&
             cartApprovalStatus !== ApprovalStatusType.PENDING && (
               <Text>
