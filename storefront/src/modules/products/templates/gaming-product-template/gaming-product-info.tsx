@@ -2,7 +2,7 @@
 
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import { HttpTypes } from "@medusajs/types"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useTheme } from "@/lib/context/theme-context"
 import { useQuantity } from "./quantity-context"
 import { useTranslation } from "@/hooks/use-translation"
@@ -13,76 +13,156 @@ interface GamingProductInfoProps {
   variantId: string
 }
 
-export default function GamingProductInfo({ product, region, variantId }: GamingProductInfoProps) {
+export default function GamingProductInfo({ product, region, variantId, }: GamingProductInfoProps) {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const variant = product.variants?.find((v) => v.id === variantId)
-  const variantPrice = getVariantPrice(variant!)
-  const { selectedQuantity, setSelectedQuantity } = useQuantity()
+  if (!variant) return null
 
-  let requiredQuantity = 1
+  const variantPrice = getVariantPrice(variant)
+  const { selectedQuantity, setSelectedQuantity } = useQuantity()
+  const [selectedPrice, setSelectedPrice] = useState(0.1)
+
+  // Local input states and focus flags
+  const [inputPrice, setInputPrice] = useState(selectedPrice.toFixed(2))
+  const [inputQuantity, setInputQuantity] = useState(
+    selectedQuantity.toString()
+  )
+  const [isPriceFocused, setIsPriceFocused] = useState(false)
+  const [isQuantityFocused, setIsQuantityFocused] = useState(false)
+
+  const requiredQuantity =
+    typeof variant.metadata?.required_quantity === "number"
+      ? variant.metadata.required_quantity
+      : 1
+
+  const minQuantity = 1
+  const maxQuantity = (variant.inventory_quantity || 0) * requiredQuantity
   const popularAmounts = [300000, 700000, 900000, 10000000]
-  
-  if (typeof variant?.metadata?.required_quantity === 'number') {
-    requiredQuantity = variant.metadata.required_quantity
-  } else {
-    requiredQuantity = 1
+
+  // Sync input fields with state when not focused and out of sync
+  useEffect(() => {
+    const priceStr = selectedPrice.toFixed(2)
+    if (!isPriceFocused && inputPrice !== priceStr) setInputPrice(priceStr)
+  }, [selectedPrice, isPriceFocused, inputPrice])
+
+  useEffect(() => {
+    const quantityStr = selectedQuantity.toString()
+    if (!isQuantityFocused && inputQuantity !== quantityStr)
+      setInputQuantity(quantityStr)
+  }, [selectedQuantity, isQuantityFocused, inputQuantity])
+
+  // Keep price in sync with quantity (but not while editing)
+  useEffect(() => {
+    if (!isQuantityFocused) {
+      const price = calculatePrice(selectedQuantity)
+      if (price !== selectedPrice) setSelectedPrice(price)
+    }
+    // eslint-disable-next-line
+  }, [selectedQuantity, variantPrice, requiredQuantity, isQuantityFocused])
+
+  const handlePriceBlur = () => {
+    const value = Math.max(0.1, Number(inputPrice))
+    setSelectedPrice(+value.toFixed(2))
+    const calculatedQuantity = Math.max(
+      minQuantity,
+      Math.min(
+        maxQuantity,
+        Math.ceil(
+          value /
+            (variantPrice
+              ? variantPrice.calculated_price_number / requiredQuantity
+              : 1)
+        )
+      )
+    )
+    setSelectedQuantity(calculatedQuantity)
   }
 
-  const maxQuantity = variant?.inventory_quantity || 0
-  const minQuantity = 1
+  const calculatePrice = (quantity: number) => {
+    if (!variantPrice) {
+      return 0;
+    }
+
+    return Math.floor((variantPrice.calculated_price_number / requiredQuantity) * inputQuantity * 100) / 100
+  }
+
+  const handleQuantityBlur = () => {
+    const value = Math.max(
+      minQuantity,
+      Math.min(maxQuantity, (Number(inputQuantity)))
+    )
+
+    setSelectedQuantity(value)
+    setSelectedPrice(calculatePrice(value))
+  }
 
   const handleSliderChange = (value: number) => {
-    const roundedValue = Math.round(value)
+    const roundedValue = Math.max(
+      minQuantity,
+      Math.min(maxQuantity, Math.ceil(value))
+    )
     setSelectedQuantity(roundedValue)
+    setSelectedPrice(calculatePrice(value))
   }
 
   const formatQuantity = (quantity: number) => {
-    if (quantity >= 1000) {
-      return `${(quantity / 1000).toFixed(0)}K`
-    }
+    if (quantity >= 1000) return `${(quantity / 1000).toFixed(0)}K`
     return quantity.toString()
   }
-
-  const getBadgePosition = () => {
-    if (maxQuantity <= minQuantity) return 0
-    return ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
-  }
-
-  const getBadgeStyles = () => {
-    if (theme === 'wow') {
-      return {
-        badge: 'bg-yellow-600 text-white',
-        arrow: 'border-t-yellow-600'
-      }
-    } else {
-      return {
-        badge: 'bg-green-600 text-white',
-        arrow: 'border-t-green-600'
-      }
-    }
-  }
-
-  const productImageUrl = product.images?.[0]?.url || product.thumbnail
 
   return (
     <div className="bg-gray-600/30 rounded-[20px] p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card">
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          {/* Translation needed */}
           <div className="flex items-center mb-5 text-2xl font-semibold">
             <p className="mr-2">Price:</p>
-            <p className="mr-5 text-primary">{formatQuantity(requiredQuantity)} {product.type?.value || 'Coins'}</p>
-            <hr className="flex-1 border-[rgba(0,0,0,0.2)]" />
-            <p className="ml-5 text-primary">{variantPrice ? "$" + (variantPrice.calculated_price_number).toFixed(2) : "N/A"}</p>
+            <p className="text-primary">
+              {formatQuantity(requiredQuantity)}{" "}
+              {product.type?.value || "Coins"}
+            </p>
+            <hr className="mx-5 flex-1 border-[rgba(0,0,0,0.2)]" />
+            <p className="text-primary">
+              {variantPrice
+                ? "$" + variantPrice.calculated_price_number.toFixed(2)
+                : "N/A"}
+            </p>
           </div>
 
           <div className="w-full bg-[#D9F6E8] rounded-[20px] mb-6 grid grid-cols-[7fr_10fr] text-center text-xl font-semibold border border-[#C3DDD1]">
-            <div className="grid place-items-center">
-              {variantPrice ? "$" + (variantPrice.calculated_price_number * selectedQuantity).toFixed(2) : "N/A"}
-            </div>
+            <input
+              type="number"
+              min={0.1}
+              step={0.01}
+              value={inputPrice}
+              onChange={(e) => setInputPrice(e.target.value)}
+              onFocus={() => setIsPriceFocused(true)}
+              onBlur={() => {
+                setIsPriceFocused(false)
+                handlePriceBlur()
+              }}
+              className="
+                flex items-center justify-center text-center bg-transparent border-none outline-none
+                [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
+              "
+            />
             <div className="grid place-items-center bg-[#BDEFDB] outline outline-1 outline-[#9BC6B4] rounded-[20px] py-4">
-              {formatQuantity(selectedQuantity * requiredQuantity)}
+              <input
+                type="number"
+                min={minQuantity}
+                max={maxQuantity}
+                value={inputQuantity}
+                onChange={(e) => setInputQuantity(e.target.value)}
+                onFocus={() => setIsQuantityFocused(true)}
+                onBlur={() => {
+                  setIsQuantityFocused(false)
+                  handleQuantityBlur()
+                }}
+                className="
+                  flex items-center justify-center text-center bg-transparent border-none outline-none w-full
+                  [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
+                "
+              />
             </div>
           </div>
 
@@ -96,57 +176,49 @@ export default function GamingProductInfo({ product, region, variantId }: Gaming
                 onChange={(e) => handleSliderChange(Number(e.target.value))}
                 className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
                 style={{
-                  background: maxQuantity > minQuantity ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
-                    ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
-                  }%, var(--fc-green-light, #D1FAE5) ${
-                    ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
-                  }%, var(--fc-green-light, #D1FAE5) 100%)` : 'var(--fc-green-light, #D1FAE5)',
+                  background:
+                    maxQuantity > minQuantity
+                      ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
+                          ((selectedQuantity - minQuantity) /
+                            (maxQuantity - minQuantity)) *
+                          100
+                        }%, var(--fc-green-light, #D1FAE5) ${
+                          ((selectedQuantity - minQuantity) /
+                            (maxQuantity - minQuantity)) *
+                          100
+                        }%, var(--fc-green-light, #D1FAE5) 100%)`
+                      : "var(--fc-green-light, #D1FAE5)",
                 }}
               />
-
               <div className="flex justify-between text-sm opacity-70 mb-2">
-              <span>
-                {t("required")}: {formatQuantity(requiredQuantity)}
-              </span>
                 <span>
-                {t("inStock")}:{" "}
+                  {t("required")}: {formatQuantity(requiredQuantity)}
+                </span>
+                <span>
+                  {t("inStock")}:{" "}
                   {formatQuantity(
                     (variant.inventory_quantity || 0) * requiredQuantity
                   )}
-              </span>
+                </span>
               </div>
             </div>
           </div>
 
-          {/*{product.tags && product.tags.length > 0 && (*/}
-          {/*  <div className="mb-6">*/}
-          {/*    <div className="flex gap-2 flex-wrap">*/}
-          {/*      {product.tags.map((tag) => (*/}
-          {/*        <span*/}
-          {/*          key={tag.id}*/}
-          {/*          className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"*/}
-          {/*        >*/}
-          {/*          #{tag.value}*/}
-          {/*        </span>*/}
-          {/*      ))}*/}
-          {/*    </div>*/}
-          {/*  </div>*/}
-          {/*)}*/}
-
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
-              {/* Add a translation*/}
               <p className="text-sm opacity-70">Popular Amounts:</p>
               {popularAmounts.map((amount, index) => (
-                <p key={index} className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]">
+                <p
+                  key={index}
+                  className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]"
+                >
                   {formatQuantity(amount)}
                 </p>
               ))}
             </div>
-
             <div className="text-sm">
-              {/* Translation needed */}
-              <span className="opacity-70">Delivery methods:</span> Comfort Trade
+              <span className="opacity-70">Delivery methods:</span> Comfort
+              Trade
             </div>
           </div>
         </div>

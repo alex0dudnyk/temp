@@ -8,14 +8,25 @@ import { useTheme } from "@/lib/context/theme-context"
 import { useTranslation } from "@/hooks/use-translation"
 import PriceChart from "../area-chart"
 
-
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
   variant: HttpTypes.StoreProductVariant
 }
 
-export default function ProductCard({ product, region, variant }: ProductCardProps) {
+const popularAmounts = [300000, 700000, 900000, 10000000]
+
+
+const calculatePrice = (min_coins: any, min_price:any, current_coins: number) => {
+  if (!min_coins || !min_price || !current_coins) return 0
+  return (current_coins / min_coins) * min_price;
+}
+
+export default function ProductCard({
+  product,
+  region,
+  variant,
+}: ProductCardProps) {
   const { theme } = useTheme()
   const { t } = useTranslation()
   const inventoryQuantity =
@@ -26,7 +37,6 @@ export default function ProductCard({ product, region, variant }: ProductCardPro
   const variantPrice = getVariantPrice(variant)
 
   let requiredQuantity
-  const popularAmounts = [300000, 700000, 900000, 10000000]
 
   if (typeof variant.metadata?.required_quantity === "number") {
     requiredQuantity = variant.metadata.required_quantity
@@ -71,6 +81,14 @@ export default function ProductCard({ product, region, variant }: ProductCardPro
   }
   const productImageUrl = product.images?.[0]?.url || product.thumbnail
 
+  // todo: rework all coins price logic
+  const handlePopularAmountClick = (amount: number) => (e: any) => {
+    const minCoins: any = variant?.metadata?.required_quantity || 1;
+    const minPrice = variant?.calculated_price?.calculated_amount || 1;
+    const currentPrice = (amount / minCoins) * minPrice
+    currentPrice && setSelectedQuantity(currentPrice)
+  }
+
   return (
     <div className="grid grid-rows-1 lg:grid-cols-[7fr_4fr] gap-6">
       {/* Product Card */}
@@ -81,7 +99,11 @@ export default function ProductCard({ product, region, variant }: ProductCardPro
               {productImageUrl ? (
                 <div className="w-17 h-17 rounded-[20px] overflow-hidden flex-shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={productImageUrl} alt={variant.title || product.title} className="w-full h-full object-cover" />
+                  <img
+                    src={productImageUrl}
+                    alt={variant.title || product.title}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               ) : (
                 <div className="w-16 h-16 rounded-[20px] bg-gray-200 flex items-center justify-center">
@@ -94,7 +116,8 @@ export default function ProductCard({ product, region, variant }: ProductCardPro
                 </h3>
                 <p className="text-sm">
                   {/* Translation needed */}
-                  <span className="opacity-70">Delivery methods:</span> Comfort Trade
+                  <span className="opacity-70">Delivery methods:</span> Comfort
+                  Trade
                 </p>
               </div>
             </div>
@@ -192,9 +215,17 @@ export default function ProductCard({ product, region, variant }: ProductCardPro
               {/* Add a translation*/}
               <p className="text-sm opacity-70">Popular Amounts:</p>
               {popularAmounts.map((amount, index) => (
-                <p key={index} className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]">
+                <button
+                  key={index}
+                  className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]"
+                  onClick={handlePopularAmountClick(amount)}
+                >
                   {formatQuantity(amount)}
-                </p>
+                </button>
+
+                /*<p key={index} className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]">
+                                                  {formatQuantity(amount)}
+                                                </p>*/
               ))}
             </div>
 
@@ -209,20 +240,11 @@ export default function ProductCard({ product, region, variant }: ProductCardPro
       </div>
 
       {/* Price Chart - Desktop: right side, Mobile: below */}
-      {/*<div className="w-full h-[inherit] border border-gray-500 rounded-[20px] theme-card grid place-items-center">
-
-      </div>*/}
-      <div className="lg:w-96 w-full flex-shrink-0">
-
+      <div
+        className="lg:w-96 w-full flex-shrink-0 rounded-[20px]"
+        style={{ backgroundColor: "rgba(255, 255, 255, 0.5)" }}
+      >
         <PriceChart />
-        {/*<PriceChart
-          productTitle={variant.title || product.title}
-          currentPrice={
-            variantPrice
-              ? variantPrice.calculated_price_number * selectedQuantity
-              : 0
-          }
-        />*/}
       </div>
     </div>
   )

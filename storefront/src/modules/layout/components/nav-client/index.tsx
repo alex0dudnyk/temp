@@ -17,7 +17,7 @@ export const NavClient: React.FC<NavClientProps> = ({ customer, cart, children }
   const { isRTL } = useLanguage()
 
   return (
-    <div className="fixed w-lvw top-0 z-50 p-8">
+    <div className="fixed w-full z-50 p-8">
       <header className="header-container">
         <div className={`flex items-center justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
           <span className="text-xl font-bold logo-text">Gaming coins</span>
