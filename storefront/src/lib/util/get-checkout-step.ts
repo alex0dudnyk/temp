@@ -2,11 +2,9 @@ import { B2BCart } from "@/types/global"
 
 export function getCheckoutStep(cart: B2BCart) {
   if (!cart?.shipping_address?.address_1) {
-    // return "shipping-address"
-    return "delivery"
+    return "shipping-address"
   } else if (!cart.billing_address?.address_1) {
-    //return "billing-address"
-    return "delivery"
+    return "billing-address"
   } else if (cart?.shipping_methods?.length === 0) {
     return "delivery"
   } else if (!cart.email) {

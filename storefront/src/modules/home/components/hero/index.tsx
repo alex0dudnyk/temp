@@ -1,29 +1,29 @@
 "use client"
 
-import { useTheme } from "@/lib/context/theme-context"
 import { useTranslation } from "@/hooks/use-translation"
+import { useTheme } from "@/lib/context/theme-context"
 
 export default function Hero() {
   const { theme } = useTheme()
   const { t } = useTranslation()
-  
-  const currentTheme = theme || 'fc'
+
+  const currentTheme = theme || "fc"
 
   const getCollectionInfo = () => {
-    if (currentTheme === 'wow') {
+    if (currentTheme === "wow") {
       return {
-        title: t('worldOfWarcraft'),
-        description: t('wowGoldDescription')
+        title: t("worldOfWarcraft"),
+        description: t("wowGoldDescription"),
       }
-    } else if (currentTheme === 'fifa') {
+    } else if (currentTheme === "fifa") {
       return {
-        title: t('fifa'),
-        description: t('fifaPointsDescription')
+        title: t("fifa"),
+        description: t("fifaPointsDescription"),
       }
     } else {
       return {
-        title: t('eaSportsFC'),
-        description: t('fcCoinsDescription')
+        title: t("eaSportsFC"),
+        description: t("fcCoinsDescription"),
       }
     }
   }
@@ -33,10 +33,14 @@ export default function Hero() {
   return (
     <div className="relative overflow-hidden pt-[140px] h-[640px]">
       {/* Background image based on theme */}
-      <div 
+      <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: `url(${theme === 'wow' ? '/hero-background-wow.jpg' : '/hero-background-fifa.jpg'})`
+          backgroundImage: `url(${
+            theme === "wow"
+              ? "/hero-background-wow.jpg"
+              : "/hero-background-fifa.jpg"
+          })`,
         }}
       ></div>
       {/* Overlay for better text readability */}
@@ -44,11 +48,10 @@ export default function Hero() {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-8 mb-60">
         <div className="flex flex-col lg:flex-row gap-[40px]">
-
           {/* Left side - Image */}
           <div className="flex justify-center lg:justify-start">
             <div className="relative">
-              {theme === 'wow' ? (
+              {theme === "wow" ? (
                 <div className="ml-[40px] w-[200px] h-[200px] rounded-2xl shadow-2xl overflow-hidden">
                   <img
                     src="/avatar_wow.jpg"
@@ -71,10 +74,12 @@ export default function Hero() {
           {/* Right side - Content */}
           <div className="flex-1 text-center lg:text-left">
             <div className="mt-[10px]">
-              <h1 className={`text-4xl sm:text-5xl lg:text-5xl font-bold mb-3 ${
-                // currentTheme === 'wow' ? 'text-yellow-400' : 'text-green-500'
-                'text-gray-50'
-              }`}>
+              <h1
+                className={`text-4xl sm:text-5xl lg:text-5xl font-bold mb-3 ${
+                  // currentTheme === 'wow' ? 'text-yellow-400' : 'text-green-500'
+                  "text-gray-50"
+                }`}
+              >
                 {collectionInfo.title}
               </h1>
               <p className="text-xl text-gray-50 leading-relaxed">
@@ -82,8 +87,6 @@ export default function Hero() {
               </p>
             </div>
           </div>
-
-
         </div>
       </div>
     </div>
