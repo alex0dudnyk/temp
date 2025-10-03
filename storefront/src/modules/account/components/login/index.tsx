@@ -4,28 +4,30 @@ import ErrorMessage from "@/modules/checkout/components/error-message"
 import { SubmitButton } from "@/modules/checkout/components/submit-button"
 import Button from "@/modules/common/components/button"
 import Input from "@/modules/common/components/input"
-import { Checkbox, Text } from "@medusajs/ui"
-import { useActionState } from "react"
+import { Text } from "@medusajs/ui"
+import { useActionState, useState } from "react"
+import { useTranslation } from "@/hooks/use-translation"
+import CustomCheckbox from "@/modules/common/components/checkbox"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
 }
 
 const Login = ({ setCurrentView }: Props) => {
+  const t = useTranslation()
   const [message, formAction] = useActionState(login, null)
+  const [rememberMe, setRememberMe] = useState(false);
 
   return (
     <div
-      className="max-w-sm w-full h-full flex flex-col justify-center gap-6 my-auto"
+      className="max-w-[25rem] w-full h-full flex flex-col justify-center gap-8 my-auto mt-14"
       data-testid="login-page"
     >
-      <Text className="text-4xl text-neutral-950 text-left">
-        Log in for faster
-        <br />
-        checkout.
+      <Text className="text-[2rem] text-primary font-semibold text-left">
+        Log in for faster checkout
       </Text>
       <form className="w-full" action={formAction}>
-        <div className="flex flex-col w-full gap-y-2">
+        <div className="flex flex-col w-full gap-y-3">
           <Input
             label="Email"
             name="email"
@@ -42,10 +44,15 @@ const Login = ({ setCurrentView }: Props) => {
             autoComplete="current-password"
             required
             data-testid="password-input"
+            className="mb-20"
           />
-          <div className="flex flex-col gap-2 w-full border-b border-neutral-200 my-6" />
           <div className="flex items-center gap-2">
-            <Checkbox name="remember_me" data-testid="remember-me-checkbox" />
+            <CustomCheckbox
+              name="remember_me"
+              dataTestId="remember-me-checkbox"
+              checked={rememberMe}
+              onChange={() => setRememberMe(!rememberMe)}
+            />
             <Text className="text-neutral-950 text-base-regular">
               Remember me
             </Text>
