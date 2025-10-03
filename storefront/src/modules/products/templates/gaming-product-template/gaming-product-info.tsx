@@ -1,11 +1,11 @@
 "use client"
 
+import { useTranslation } from "@/hooks/use-translation"
+import { useTheme } from "@/lib/context/theme-context"
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import { HttpTypes } from "@medusajs/types"
-import { useState, useEffect } from "react"
-import { useTheme } from "@/lib/context/theme-context"
+import { useEffect, useState } from "react"
 import { useQuantity } from "./quantity-context"
-import { useTranslation } from "@/hooks/use-translation"
 
 interface GamingProductInfoProps {
   product: HttpTypes.StoreProduct
@@ -13,7 +13,11 @@ interface GamingProductInfoProps {
   variantId: string
 }
 
-export default function GamingProductInfo({ product, region, variantId, }: GamingProductInfoProps) {
+export default function GamingProductInfo({
+  product,
+  region,
+  variantId,
+}: GamingProductInfoProps) {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const variant = product.variants?.find((v) => v.id === variantId)
@@ -37,7 +41,7 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
       : 1
 
   const minQuantity = 1
-  const maxQuantity = (variant.inventory_quantity || 0) * requiredQuantity
+  const maxQuantity = variant.inventory_quantity || 0
   const popularAmounts = [300000, 700000, 900000, 10000000]
 
   // Sync input fields with state when not focused and out of sync
@@ -69,10 +73,7 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
       Math.min(
         maxQuantity,
         Math.ceil(
-          value /
-            (variantPrice
-              ? variantPrice.calculated_price_number / requiredQuantity
-              : 1)
+          value / (variantPrice ? variantPrice.calculated_price_number : 1)
         )
       )
     )
@@ -81,16 +82,18 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
 
   const calculatePrice = (quantity: number) => {
     if (!variantPrice) {
-      return 0;
+      return 0
     }
 
-    return Math.floor((variantPrice.calculated_price_number / requiredQuantity) * inputQuantity * 100) / 100
+    return (
+      Math.floor(variantPrice.calculated_price_number * quantity * 100) / 100
+    )
   }
 
   const handleQuantityBlur = () => {
     const value = Math.max(
       minQuantity,
-      Math.min(maxQuantity, (Number(inputQuantity)))
+      Math.min(maxQuantity, Number(inputQuantity))
     )
 
     setSelectedQuantity(value)
@@ -196,9 +199,7 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
                 </span>
                 <span>
                   {t("inStock")}:{" "}
-                  {formatQuantity(
-                    (variant.inventory_quantity || 0) * requiredQuantity
-                  )}
+                  {formatQuantity(variant.inventory_quantity || 0)}
                 </span>
               </div>
             </div>

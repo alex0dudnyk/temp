@@ -1,11 +1,11 @@
 "use client"
 
+import { useTranslation } from "@/hooks/use-translation"
+import { useTheme } from "@/lib/context/theme-context"
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
-import { useTheme } from "@/lib/context/theme-context"
-import { useTranslation } from "@/hooks/use-translation"
 import PriceChart from "../area-chart"
 
 interface ProductCardProps {
@@ -16,10 +16,13 @@ interface ProductCardProps {
 
 const popularAmounts = [300000, 700000, 900000, 10000000]
 
-
-const calculatePrice = (min_coins: any, min_price:any, current_coins: number) => {
+const calculatePrice = (
+  min_coins: any,
+  min_price: any,
+  current_coins: number
+) => {
   if (!min_coins || !min_price || !current_coins) return 0
-  return (current_coins / min_coins) * min_price;
+  return (current_coins / min_coins) * min_price
 }
 
 export default function ProductCard({
@@ -83,8 +86,8 @@ export default function ProductCard({
 
   // todo: rework all coins price logic
   const handlePopularAmountClick = (amount: number) => (e: any) => {
-    const minCoins: any = variant?.metadata?.required_quantity || 1;
-    const minPrice = variant?.calculated_price?.calculated_amount || 1;
+    const minCoins: any = variant?.metadata?.required_quantity || 1
+    const minPrice = variant?.calculated_price?.calculated_amount || 1
     const currentPrice = (amount / minCoins) * minPrice
     currentPrice && setSelectedQuantity(currentPrice)
   }
