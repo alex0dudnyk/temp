@@ -534,9 +534,8 @@ export async function placeOrder(
   await removeCartId()
 
   redirect(
-    `/${response.order.shipping_address?.country_code?.toLowerCase()}/order/confirmed/${
-      response.order.id
-    }`
+    // removed "/${response.order.shipping_address?.country_code?.toLowerCase()}" as we disabled shipping fields in checkout and we dont know the country code
+    `/order/confirmed/${response.order.id}`
   )
 }
 

@@ -2,12 +2,10 @@ import { listCartShippingMethods } from "@/lib/data/fulfillment"
 import { listCartPaymentMethods } from "@/lib/data/payment"
 import ApprovalStatusBanner from "@/modules/cart/components/approval-status-banner"
 import SignInPrompt from "@/modules/cart/components/sign-in-prompt"
-import BillingAddress from "@/modules/checkout/components/billing-address"
 import Company from "@/modules/checkout/components/company"
 import ContactDetails from "@/modules/checkout/components/contact-details"
 import Payment from "@/modules/checkout/components/payment"
 import Shipping from "@/modules/checkout/components/shipping"
-import ShippingAddress from "@/modules/checkout/components/shipping-address"
 import Button from "@/modules/common/components/button"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import UTurnArrowRight from "@/modules/common/icons/u-turn-arrow-right"
@@ -56,9 +54,9 @@ export default async function CheckoutForm({
 
         {cart?.company && <Company cart={cart} />}
 
-        <ShippingAddress cart={cart} customer={customer} />
+        {/* <ShippingAddress cart={cart} customer={customer} /> */}
 
-        <BillingAddress cart={cart} />
+        {/* <BillingAddress cart={cart} /> */}
 
         <Shipping cart={cart} availableShippingMethods={shippingMethods} />
 

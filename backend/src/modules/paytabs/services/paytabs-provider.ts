@@ -77,6 +77,7 @@ class PaytabsProviderService extends AbstractPaymentProvider<PaytabsOptions> {
       cart_amount: cartAmount,
       callback: `https://${this.options_.domain}/hooks/payment/${PAYTABS_IDENTIFIER}_${PAYTABS_IDENTIFIER}`,
       return: this.options_.returnUrl,
+      hide_shipping:true,
     }
 
     const resp = await fetch(url, {
