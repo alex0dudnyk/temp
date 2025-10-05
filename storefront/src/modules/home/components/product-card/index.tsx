@@ -3,10 +3,11 @@
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
-import { useState } from "react"
-import { useTheme } from "@/lib/context/theme-context"
+import {useCallback, useState} from "react"
+import {Theme, useTheme} from "@/lib/context/theme-context"
 import { useTranslation } from "@/hooks/use-translation"
 import PriceChart from "../area-chart"
+import {clx} from "@medusajs/ui";
 
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
@@ -16,10 +17,34 @@ interface ProductCardProps {
 
 const popularAmounts = [300000, 700000, 900000, 10000000]
 
+const formatQuantity = (quantity: number) => {
+  if (quantity >= 1000) {
+    return `${(quantity / 1000).toFixed(0)}K`
+  }
+  return quantity.toString()
+}
 
-const calculatePrice = (min_coins: any, min_price:any, current_coins: number) => {
-  if (!min_coins || !min_price || !current_coins) return 0
-  return (current_coins / min_coins) * min_price;
+
+const calculatePrice = (variant: HttpTypes.StoreProductVariant, currentCoins: number) => {
+  const minCoins = variant?.metadata?.required_quantity as number || 1;
+  const minPrice = variant?.calculated_price?.calculated_amount || 1;
+
+  if (!minCoins || !minPrice) return 0
+  return (currentCoins / minCoins) * minPrice;
+}
+
+const getBadgeStyles = (theme: Theme) => {
+  if (theme === "wow") {
+    return {
+      badge: "bg-yellow-600 text-white",
+      arrow: "border-t-yellow-600",
+    }
+  } else {
+    return {
+      badge: "bg-green-600 text-white",
+      arrow: "border-t-green-600",
+    }
+  }
 }
 
 export default function ProductCard({
@@ -27,6 +52,7 @@ export default function ProductCard({
   region,
   variant,
 }: ProductCardProps) {
+  const [isSliderFocused, setIsSliderFocused] = useState(false)
   const { theme } = useTheme()
   const { t } = useTranslation()
   const inventoryQuantity =
@@ -44,7 +70,7 @@ export default function ProductCard({
     requiredQuantity = 1
   }
   const maxQuantity = variant.inventory_quantity || 0
-  const minQuantity = 1
+  const minQuantity = variantPrice?.calculated_price_number || 1
   const [selectedQuantity, setSelectedQuantity] = useState(minQuantity)
 
   const handleSliderChange = (value: number) => {
@@ -52,37 +78,17 @@ export default function ProductCard({
     setSelectedQuantity(roundedValue)
   }
 
-  const formatQuantity = (quantity: number) => {
-    if (quantity >= 1000) {
-      return `${(quantity / 1000).toFixed(0)}K`
-    }
-    return quantity.toString()
-  }
+  const getBadgePosition = useCallback(() => {
+    if (maxQuantity === minQuantity) return 0
+    const percentage =
+        ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
+    return Math.min(100, Math.max(0, percentage))
+  }, [selectedQuantity, minQuantity, maxQuantity])
 
-  const getBadgePosition = () => {
-    if (maxQuantity <= minQuantity) return 0
-    return (
-      ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
-    )
-  }
 
-  const getBadgeStyles = () => {
-    if (theme === "wow") {
-      return {
-        badge: "bg-yellow-600 text-white",
-        arrow: "border-t-yellow-600",
-      }
-    } else {
-      return {
-        badge: "bg-green-600 text-white",
-        arrow: "border-t-green-600",
-      }
-    }
-  }
   const productImageUrl = product.images?.[0]?.url || product.thumbnail
 
-  // todo: rework all coins price logic
-  const handlePopularAmountClick = (amount: number) => (e: any) => {
+  const handlePopularAmountClick = (amount: number) => (_: any) => {
     const minCoins: any = variant?.metadata?.required_quantity || 1;
     const minPrice = variant?.calculated_price?.calculated_amount || 1;
     const currentPrice = (amount / minCoins) * minPrice
@@ -134,7 +140,7 @@ export default function ProductCard({
                     {variantPrice
                       ? "$" +
                         (
-                          variantPrice.calculated_price_number *
+                          //variantPrice.calculated_price_number *
                           selectedQuantity
                         ).toFixed(2)
                       : "N/A"}
@@ -145,17 +151,17 @@ export default function ProductCard({
           </div>
 
           <div className="mb-6">
-            {/*<div className="relative mb-2">*/}
-            {/*<div */}
-            {/*  className="absolute -top-12 transform -translate-x-1/2 z-10"*/}
-            {/*  style={{ left: `${getBadgePosition()}%` }}*/}
-            {/*>*/}
-            {/*  <div className={`${getBadgeStyles().badge} px-3 py-1 rounded-lg text-sm font-medium shadow-lg whitespace-nowrap`}>*/}
-            {/*    {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || t('coins')}*/}
-            {/*  </div>*/}
-            {/*  <div className={`absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent ${getBadgeStyles().arrow}`}></div>*/}
-            {/*</div>*/}
-            {/*</div>*/}
+            <div className="relative mb-2">
+            <div
+              className={clx("absolute -top-8 transform -translate-x-[50%] z-10 opacity-0", { "opacity-100": isSliderFocused})}
+              style={{ left: `${getBadgePosition()}%` }}
+            >
+              <div className={`${getBadgeStyles(theme!).badge} px-3 py-1 rounded-lg text-sm font-medium shadow-lg whitespace-nowrap`}>
+                {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || t('coins')}
+              </div>
+              <div className={`absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent ${getBadgeStyles().arrow}`}></div>
+            </div>
+            </div>
 
             <input
               type="range"
@@ -163,6 +169,9 @@ export default function ProductCard({
               max={maxQuantity}
               value={selectedQuantity}
               onChange={(e) => handleSliderChange(Number(e.target.value))}
+              onMouseEnter={() => setIsSliderFocused(true)}
+              onMouseLeave={() => setIsSliderFocused(false)}
+
               className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
               style={{
                 background:
@@ -195,20 +204,20 @@ export default function ProductCard({
             <p className="text-sm opacity-70">{t("estimatedDeliveryTime")}</p>
           </div>
 
-          {/*{product.tags && product.tags.length > 0 && (*/}
-          {/*  <div className="mb-6">*/}
-          {/*    <div className="flex gap-2 flex-wrap">*/}
-          {/*      {product.tags.map((tag) => (*/}
-          {/*        <span*/}
-          {/*          key={tag.id}*/}
-          {/*          className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"*/}
-          {/*        >*/}
-          {/*          #{tag.value}*/}
-          {/*        </span>*/}
-          {/*      ))}*/}
-          {/*    </div>*/}
-          {/*  </div>*/}
-          {/*)}*/}
+          {product.tags && product.tags.length > 0 && (
+            <div className="mb-6">
+              <div className="flex gap-2 flex-wrap">
+                {product.tags.map((tag) => (
+                  <span
+                    key={tag.id}
+                    className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"
+                  >
+                    #{tag.value}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="flex justify-between items-center justify-self-end">
             <div className="flex items-center gap-2">
@@ -222,10 +231,6 @@ export default function ProductCard({
                 >
                   {formatQuantity(amount)}
                 </button>
-
-                /*<p key={index} className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]">
-                                                  {formatQuantity(amount)}
-                                                </p>*/
               ))}
             </div>
 

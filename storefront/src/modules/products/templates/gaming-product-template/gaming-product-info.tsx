@@ -2,7 +2,8 @@
 
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import { HttpTypes } from "@medusajs/types"
-import { useState, useEffect } from "react"
+import {useState, useEffect, useMemo} from "react"
+import { useSearchParams } from 'next/navigation';
 import { useTheme } from "@/lib/context/theme-context"
 import { useQuantity } from "./quantity-context"
 import { useTranslation } from "@/hooks/use-translation"
@@ -13,14 +14,31 @@ interface GamingProductInfoProps {
   variantId: string
 }
 
+const popularAmounts = [300000, 700000, 900000, 10000000]
+
 export default function GamingProductInfo({ product, region, variantId, }: GamingProductInfoProps) {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const variant = product.variants?.find((v) => v.id === variantId)
-  if (!variant) return null
+  const searchParams = useSearchParams();
+  const quantityFromUrl = Number(searchParams.get('quantity'));
 
-  const variantPrice = getVariantPrice(variant)
-  const { selectedQuantity, setSelectedQuantity } = useQuantity()
+  const { selectedQuantity, setSelectedQuantity } = useQuantity();
+
+  useEffect(() => {
+    setSelectedQuantity(quantityFromUrl);
+  }, [quantityFromUrl]);
+
+  const variant = useMemo(
+    () => product.variants?.find((v) => v.id === variantId),
+    [product.variants, variantId]
+  )
+
+  if (!variant) {
+    return null
+  }
+
+  const variantPrice = useMemo(() => getVariantPrice(variant), [variant])
+
   const [selectedPrice, setSelectedPrice] = useState(0.1)
 
   // Local input states and focus flags
@@ -38,7 +56,6 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
 
   const minQuantity = 1
   const maxQuantity = (variant.inventory_quantity || 0) * requiredQuantity
-  const popularAmounts = [300000, 700000, 900000, 10000000]
 
   // Sync input fields with state when not focused and out of sync
   useEffect(() => {
