@@ -43,9 +43,6 @@ export default function GamingProductInfo({
     return null
   }
 
-  console.log("product", product)
-  console.log("variant", variant)
-
   const variantPrice = useMemo(() => getVariantPrice(variant), [variant])
 
   const [selectedPrice, setSelectedPrice] = useState(0.1)
