@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 import { useTheme } from "@/lib/context/theme-context"
 import { useTranslation } from "@/hooks/use-translation"
 import PriceChart from "../area-chart"
+import Input from "@/modules/common/components/input"
 
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
@@ -72,7 +73,6 @@ export default function ProductCard({
     }
   }
 
-
   // Popular amount button handler
   const handlePopularAmountClick = (amount: number) => () => {
     const roundedValue = Math.max(
@@ -120,8 +120,7 @@ export default function ProductCard({
               <div className="mb-2">
                 <div className="flex items-center gap-5">
                   <p className="text-xl font-medium">
-                    {selectedQuantity}{" "}
-                    {product.type?.value || t("coins")}
+                    {selectedQuantity} {product.type?.value || t("coins")}
                   </p>
                   <p className="text-2xl">-</p>
                   <p className="text-4xl font-bold">
@@ -134,13 +133,15 @@ export default function ProductCard({
 
           <div className="mb-6">
             <div className="relative mb-2"></div>
-            <input
+            <Input
+              name={"home_product_quantity"}
+              label={""}
               type="range"
               min={minQuantity}
               max={maxQuantity}
               value={selectedQuantity}
               onChange={(e) => handleSliderChange(Number(e.target.value))}
-              className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
+              className="w-full bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
               style={{
                 background:
                   maxQuantity > minQuantity

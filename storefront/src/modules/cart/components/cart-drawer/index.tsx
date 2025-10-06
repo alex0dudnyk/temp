@@ -90,7 +90,7 @@ const CartDrawer = ({
   // open cart dropdown when modifying the cart items, but only if we're not on the cart page
   useEffect(() => {
     if (
-      itemRef.current !== totalItems &&
+      //itemRef.current !== totalItems &&
       !pathname.includes("/cart") &&
       !pathname.includes("/account")
     ) {
@@ -120,7 +120,7 @@ const CartDrawer = ({
       )}
       <Drawer
         onMouseEnter={cancelTimer}
-        className="rounded-none m-0 p-0 bg-none z-50"
+        className="rounded-[20px] m-[35px] bg-none z-50"
         open={isOpen}
         onOpenChange={setIsOpen}
         {...(props as any)}
@@ -144,7 +144,7 @@ const CartDrawer = ({
           </ActiveNavLink>
         </Drawer.Trigger>
         <Drawer.Content
-          className="z-50 rounded-none m-0 p-0 inset-y-0 sm:right-0 bg-gray-600/30"
+            className="z-50 rounded-[20px] m-[35px] p-0 inset-y-0 sm:right-0 bg-[#f7fefd] flex flex-col justify-between min-h-[calc(100vh-70px)] max-w-[400px] w-full shadow-xl"
           onMouseEnter={cancelTimer}
         >
           <Drawer.Header className="flex self-center">

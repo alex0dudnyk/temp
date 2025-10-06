@@ -43,6 +43,9 @@ export default function GamingProductInfo({
     return null
   }
 
+  console.log("product", product)
+  console.log("variant", variant)
+
   const variantPrice = useMemo(() => getVariantPrice(variant), [variant])
 
   const [selectedPrice, setSelectedPrice] = useState(0.1)
@@ -108,9 +111,13 @@ export default function GamingProductInfo({
       return 0
     }
 
-    return Math.floor(
-      (variantPrice.calculated_price_number / requiredQuantity) * quantity * 100
-    ) / 100
+    return (
+      Math.floor(
+        (variantPrice.calculated_price_number / requiredQuantity) *
+          quantity *
+          100
+      ) / 100
+    )
   }
 
   const handleQuantityBlur = () => {
@@ -162,6 +169,7 @@ export default function GamingProductInfo({
 
           <div className="w-full bg-[#D9F6E8] rounded-[20px] mb-6 grid grid-cols-[7fr_10fr] text-center text-xl font-semibold border border-[#C3DDD1]">
             <input
+              name={"price"}
               type="number"
               min={0.1}
               step={0.01}
@@ -179,6 +187,7 @@ export default function GamingProductInfo({
             />
             <div className="grid place-items-center bg-[#BDEFDB] outline outline-1 outline-[#9BC6B4] rounded-[20px] py-4">
               <input
+                name={"quantity"}
                 type="number"
                 min={minQuantity}
                 max={maxQuantity}
