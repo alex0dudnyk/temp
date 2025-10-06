@@ -1,11 +1,11 @@
 "use client"
 
 import { useTranslation } from "@/hooks/use-translation"
-import { useTheme } from "@/lib/context/theme-context"
 import { getVariantPrice } from "@/lib/util/get-variant-price"
+import Input from "@/modules/common/components/input"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import PriceChart from "../area-chart"
 
 interface ProductCardProps {
@@ -16,13 +16,11 @@ interface ProductCardProps {
 
 const popularAmounts = [300000, 700000, 900000, 10000000]
 
-const calculatePrice = (
-  min_coins: any,
-  min_price: any,
-  current_coins: number
-) => {
-  if (!min_coins || !min_price || !current_coins) return 0
-  return (current_coins / min_coins) * min_price
+const formatQuantity = (quantity: number) => {
+  if (quantity >= 1000) {
+    return `${(quantity / 1000).toFixed(0)}K`
+  }
+  return quantity.toString()
 }
 
 export default function ProductCard({
@@ -30,67 +28,60 @@ export default function ProductCard({
   region,
   variant,
 }: ProductCardProps) {
-  const { theme } = useTheme()
   const { t } = useTranslation()
-  const inventoryQuantity =
-    product.variants?.reduce((acc, variant) => {
-      return acc + (variant?.inventory_quantity || 0)
-    }, 0) || 0
-
   const variantPrice = getVariantPrice(variant)
 
-  let requiredQuantity
+  const requiredQuantity =
+    typeof variant.metadata?.required_quantity === "number"
+      ? variant.metadata.required_quantity
+      : 1
 
-  if (typeof variant.metadata?.required_quantity === "number") {
-    requiredQuantity = variant.metadata.required_quantity
-  } else {
-    requiredQuantity = 1
-  }
-  const maxQuantity = variant.inventory_quantity || 0
   const minQuantity = 1
+  const maxQuantity = (variant.inventory_quantity || 0) * requiredQuantity
+
+  // State for quantity and price
   const [selectedQuantity, setSelectedQuantity] = useState(minQuantity)
+  const [selectedPrice, setSelectedPrice] = useState(0.1)
 
-  const handleSliderChange = (value: number) => {
-    const roundedValue = Math.round(value)
-    setSelectedQuantity(roundedValue)
-  }
-
-  const formatQuantity = (quantity: number) => {
-    if (quantity >= 1000) {
-      return `${(quantity / 1000).toFixed(0)}K`
-    }
-    return quantity.toString()
-  }
-
-  const getBadgePosition = () => {
-    if (maxQuantity <= minQuantity) return 0
+  // Calculate price based on quantity
+  const calculatePrice = (quantity: number) => {
+    if (!variantPrice) return 0
     return (
-      ((selectedQuantity - minQuantity) / (maxQuantity - minQuantity)) * 100
+      Math.floor(
+        (variantPrice.calculated_price_number / requiredQuantity) *
+          quantity *
+          100
+      ) / 100
     )
   }
 
-  const getBadgeStyles = () => {
-    if (theme === "wow") {
-      return {
-        badge: "bg-yellow-600 text-white",
-        arrow: "border-t-yellow-600",
-      }
-    } else {
-      return {
-        badge: "bg-green-600 text-white",
-        arrow: "border-t-green-600",
-      }
+  // Keep price in sync with quantity
+  useEffect(() => {
+    setSelectedPrice(calculatePrice(selectedQuantity))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedQuantity, variantPrice, requiredQuantity])
+
+  // Slider change handler
+  const handleSliderChange = (value: number) => {
+    const roundedValue = Math.max(
+      minQuantity,
+      Math.min(maxQuantity, Math.ceil(value))
+    )
+    if (roundedValue !== selectedQuantity) {
+      setSelectedQuantity(roundedValue)
     }
   }
-  const productImageUrl = product.images?.[0]?.url || product.thumbnail
 
-  // todo: rework all coins price logic
-  const handlePopularAmountClick = (amount: number) => (e: any) => {
-    const minCoins: any = variant?.metadata?.required_quantity || 1
-    const minPrice = variant?.calculated_price?.calculated_amount || 1
-    const currentPrice = (amount / minCoins) * minPrice
-    currentPrice && setSelectedQuantity(currentPrice)
+  // Popular amount button handler
+  const handlePopularAmountClick = (amount: number) => () => {
+    const roundedValue = Math.max(
+      minQuantity,
+      Math.min(maxQuantity, Math.ceil(amount / requiredQuantity))
+    )
+    setSelectedQuantity(roundedValue)
   }
+
+  const productImageUrl = product.images?.[0]?.url || product.thumbnail
 
   return (
     <div className="grid grid-rows-1 lg:grid-cols-[7fr_4fr] gap-6">
@@ -118,7 +109,6 @@ export default function ProductCard({
                   {variant.title || product.title}
                 </h3>
                 <p className="text-sm">
-                  {/* Translation needed */}
                   <span className="opacity-70">Delivery methods:</span> Comfort
                   Trade
                 </p>
@@ -129,18 +119,11 @@ export default function ProductCard({
               <div className="mb-2">
                 <div className="flex items-center gap-5">
                   <p className="text-xl font-medium">
-                    {formatQuantity(selectedQuantity * requiredQuantity)}{" "}
-                    {product.type?.value || t("coins")}
+                    {selectedQuantity} {product.type?.value || t("coins")}
                   </p>
                   <p className="text-2xl">-</p>
                   <p className="text-4xl font-bold">
-                    {variantPrice
-                      ? "$" +
-                        (
-                          variantPrice.calculated_price_number *
-                          selectedQuantity
-                        ).toFixed(2)
-                      : "N/A"}
+                    {variantPrice ? "$" + selectedPrice.toFixed(2) : "N/A"}
                   </p>
                 </div>
               </div>
@@ -148,25 +131,16 @@ export default function ProductCard({
           </div>
 
           <div className="mb-6">
-            {/*<div className="relative mb-2">*/}
-            {/*<div */}
-            {/*  className="absolute -top-12 transform -translate-x-1/2 z-10"*/}
-            {/*  style={{ left: `${getBadgePosition()}%` }}*/}
-            {/*>*/}
-            {/*  <div className={`${getBadgeStyles().badge} px-3 py-1 rounded-lg text-sm font-medium shadow-lg whitespace-nowrap`}>*/}
-            {/*    {formatQuantity(selectedQuantity * requiredQuantity)} {product.type?.value || t('coins')}*/}
-            {/*  </div>*/}
-            {/*  <div className={`absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent ${getBadgeStyles().arrow}`}></div>*/}
-            {/*</div>*/}
-            {/*</div>*/}
-
-            <input
+            <div className="relative mb-2"></div>
+            <Input
+              name={"home_product_quantity"}
+              label={""}
               type="range"
               min={minQuantity}
               max={maxQuantity}
               value={selectedQuantity}
               onChange={(e) => handleSliderChange(Number(e.target.value))}
-              className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
+              className="w-full bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
               style={{
                 background:
                   maxQuantity > minQuantity
@@ -198,24 +172,23 @@ export default function ProductCard({
             <p className="text-sm opacity-70">{t("estimatedDeliveryTime")}</p>
           </div>
 
-          {/*{product.tags && product.tags.length > 0 && (*/}
-          {/*  <div className="mb-6">*/}
-          {/*    <div className="flex gap-2 flex-wrap">*/}
-          {/*      {product.tags.map((tag) => (*/}
-          {/*        <span*/}
-          {/*          key={tag.id}*/}
-          {/*          className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"*/}
-          {/*        >*/}
-          {/*          #{tag.value}*/}
-          {/*        </span>*/}
-          {/*      ))}*/}
-          {/*    </div>*/}
-          {/*  </div>*/}
-          {/*)}*/}
+          {product.tags && product.tags.length > 0 && (
+            <div className="mb-6">
+              <div className="flex gap-2 flex-wrap">
+                {product.tags.map((tag) => (
+                  <span
+                    key={tag.id}
+                    className="px-3 py-1 rounded-full text-xs font-medium theme-product-tag"
+                  >
+                    #{tag.value}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="flex justify-between items-center justify-self-end">
             <div className="flex items-center gap-2">
-              {/* Add a translation*/}
               <p className="text-sm opacity-70">Popular Amounts:</p>
               {popularAmounts.map((amount, index) => (
                 <button
@@ -225,10 +198,6 @@ export default function ProductCard({
                 >
                   {formatQuantity(amount)}
                 </button>
-
-                /*<p key={index} className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]">
-                                                  {formatQuantity(amount)}
-                                                </p>*/
               ))}
             </div>
 
