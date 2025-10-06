@@ -2,7 +2,8 @@
 
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import { HttpTypes } from "@medusajs/types"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { useSearchParams } from "next/navigation"
 import { useTheme } from "@/lib/context/theme-context"
 import { useQuantity } from "./quantity-context"
 import { useTranslation } from "@/hooks/use-translation"
@@ -13,17 +14,42 @@ interface GamingProductInfoProps {
   variantId: string
 }
 
-export default function GamingProductInfo({ product, region, variantId, }: GamingProductInfoProps) {
+const popularAmounts = [300000, 700000, 900000, 10000000]
+
+export default function GamingProductInfo({
+  product,
+  region,
+  variantId,
+}: GamingProductInfoProps) {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const variant = product.variants?.find((v) => v.id === variantId)
-  if (!variant) return null
+  const searchParams = useSearchParams()
+  const quantityFromUrl = Number(searchParams.get("quantity"))
 
-  const variantPrice = getVariantPrice(variant)
   const { selectedQuantity, setSelectedQuantity } = useQuantity()
+
+  useEffect(() => {
+    if (!isNaN(quantityFromUrl) && quantityFromUrl > 0) {
+      setSelectedQuantity(quantityFromUrl)
+    }
+  }, [quantityFromUrl])
+
+  const variant = useMemo(
+    () => product.variants?.find((v) => v.id === variantId),
+    [product.variants, variantId]
+  )
+
+  if (!variant) {
+    return null
+  }
+
+  console.log("product", product)
+  console.log("variant", variant)
+
+  const variantPrice = useMemo(() => getVariantPrice(variant), [variant])
+
   const [selectedPrice, setSelectedPrice] = useState(0.1)
 
-  // Local input states and focus flags
   const [inputPrice, setInputPrice] = useState(selectedPrice.toFixed(2))
   const [inputQuantity, setInputQuantity] = useState(
     selectedQuantity.toString()
@@ -38,9 +64,7 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
 
   const minQuantity = 1
   const maxQuantity = (variant.inventory_quantity || 0) * requiredQuantity
-  const popularAmounts = [300000, 700000, 900000, 10000000]
 
-  // Sync input fields with state when not focused and out of sync
   useEffect(() => {
     const priceStr = selectedPrice.toFixed(2)
     if (!isPriceFocused && inputPrice !== priceStr) setInputPrice(priceStr)
@@ -52,18 +76,19 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
       setInputQuantity(quantityStr)
   }, [selectedQuantity, isQuantityFocused, inputQuantity])
 
-  // Keep price in sync with quantity (but not while editing)
   useEffect(() => {
     if (!isQuantityFocused) {
       const price = calculatePrice(selectedQuantity)
       if (price !== selectedPrice) setSelectedPrice(price)
     }
-    // eslint-disable-next-line
   }, [selectedQuantity, variantPrice, requiredQuantity, isQuantityFocused])
 
   const handlePriceBlur = () => {
     const value = Math.max(0.1, Number(inputPrice))
-    setSelectedPrice(+value.toFixed(2))
+    const newPrice = +value.toFixed(2)
+    if (newPrice !== selectedPrice) {
+      setSelectedPrice(newPrice)
+    }
     const calculatedQuantity = Math.max(
       minQuantity,
       Math.min(
@@ -76,25 +101,38 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
         )
       )
     )
-    setSelectedQuantity(calculatedQuantity)
+    if (calculatedQuantity !== selectedQuantity) {
+      setSelectedQuantity(calculatedQuantity)
+    }
   }
 
   const calculatePrice = (quantity: number) => {
     if (!variantPrice) {
-      return 0;
+      return 0
     }
 
-    return Math.floor((variantPrice.calculated_price_number / requiredQuantity) * inputQuantity * 100) / 100
+    return (
+      Math.floor(
+        (variantPrice.calculated_price_number / requiredQuantity) *
+          quantity *
+          100
+      ) / 100
+    )
   }
 
   const handleQuantityBlur = () => {
     const value = Math.max(
       minQuantity,
-      Math.min(maxQuantity, (Number(inputQuantity)))
+      Math.min(maxQuantity, Number(inputQuantity))
     )
 
-    setSelectedQuantity(value)
-    setSelectedPrice(calculatePrice(value))
+    if (value !== selectedQuantity) {
+      setSelectedQuantity(value)
+    }
+    const newPrice = calculatePrice(value)
+    if (newPrice !== selectedPrice) {
+      setSelectedPrice(newPrice)
+    }
   }
 
   const handleSliderChange = (value: number) => {
@@ -131,6 +169,7 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
 
           <div className="w-full bg-[#D9F6E8] rounded-[20px] mb-6 grid grid-cols-[7fr_10fr] text-center text-xl font-semibold border border-[#C3DDD1]">
             <input
+              name={"price"}
               type="number"
               min={0.1}
               step={0.01}
@@ -148,6 +187,7 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
             />
             <div className="grid place-items-center bg-[#BDEFDB] outline outline-1 outline-[#9BC6B4] rounded-[20px] py-4">
               <input
+                name={"quantity"}
                 type="number"
                 min={minQuantity}
                 max={maxQuantity}
