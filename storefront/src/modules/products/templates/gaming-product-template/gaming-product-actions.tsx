@@ -77,6 +77,8 @@ export default function GamingProductActions({ product, region, variantId }: Gam
       return
     }
 
+    console.log("selectedQuantity", selectedQuantity)
+
     try {
       setIsAdding(true)
 
@@ -94,8 +96,9 @@ export default function GamingProductActions({ product, region, variantId }: Gam
         regionId: region.id,
       })
 
+      // open side card insted to redirect to card
       // Redirect to cart page
-      router.push('/cart')
+      // router.push('/cart')
     } catch (error) {
       console.error('Error during purchase:', error)
       alert('Error occurred during purchase. Please try again.')

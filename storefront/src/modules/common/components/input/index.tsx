@@ -59,8 +59,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             placeholder=" "
             required={required}
             className={clx(
-              "pt-4 pb-1 block w-full h-10 px-4 mt-0 bg-ui-bg-field rounded-[10px] appearance-none focus:outline-none focus:ring-0 focus:shadow-borders-interactive-with-active hover:bg-ui-bg-field-hover border border-black/10",
-              className
+              "pb-1 block w-full h-10 mt-0 bg-ui-bg-field rounded-[10px] appearance-none focus:outline-none focus:ring-0 focus:shadow-borders-interactive-with-active hover:bg-ui-bg-field-hover border border-black/10",
+                className
             )}
             {...props}
             ref={inputRef}
