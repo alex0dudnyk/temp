@@ -16,6 +16,12 @@ interface GamingProductInfoProps {
 
 const popularAmounts = [300000, 700000, 900000, 10000000]
 
+const calculatePrice = (variant: HttpTypes.StoreProductVariant, quantity: number) => {
+  const requiredPrice = variant.calculated_price?.calculated_amount || variant.calculated_price?.original_amount || 0;
+  return (quantity * requiredPrice)
+}
+
+
 export default function GamingProductInfo({
   product,
   region,
@@ -29,9 +35,7 @@ export default function GamingProductInfo({
   const { selectedQuantity, setSelectedQuantity } = useQuantity()
 
   useEffect(() => {
-    if (!isNaN(quantityFromUrl) && quantityFromUrl > 0) {
-      setSelectedQuantity(quantityFromUrl)
-    }
+    setSelectedQuantity(quantityFromUrl || 1)
   }, [quantityFromUrl])
 
   const variant = useMemo(
@@ -42,6 +46,8 @@ export default function GamingProductInfo({
   if (!variant) {
     return null
   }
+
+  console.log("variant", variant)
 
   const variantPrice = useMemo(() => getVariantPrice(variant), [variant])
 
@@ -58,9 +64,9 @@ export default function GamingProductInfo({
     typeof variant.metadata?.required_quantity === "number"
       ? variant.metadata.required_quantity
       : 1
-
   const minQuantity = 1
-  const maxQuantity = (variant.inventory_quantity || 0) * requiredQuantity
+  const required_Quantity = (variant?.metadata?.required_quantity as number) || 1
+  const maxQuantity = variant.inventory_quantity
 
   useEffect(() => {
     const priceStr = selectedPrice.toFixed(2)
@@ -133,11 +139,11 @@ export default function GamingProductInfo({
   }
 
   const handleSliderChange = (value: number) => {
-    const roundedValue = Math.max(
-      minQuantity,
-      Math.min(maxQuantity, Math.ceil(value))
-    )
-    setSelectedQuantity(roundedValue)
+    // const roundedValue = Math.max(
+    //   minQuantity,
+    //   Math.min(maxQuantity, Math.ceil(value))
+    // )
+    setSelectedQuantity(value)
     setSelectedPrice(calculatePrice(value))
   }
 
@@ -145,6 +151,9 @@ export default function GamingProductInfo({
     if (quantity >= 1000) return `${(quantity / 1000).toFixed(0)}K`
     return quantity.toString()
   }
+
+  console.log("minQuantity", minQuantity)
+  console.log("maxQuantity", maxQuantity)
 
   return (
     <div className="bg-gray-600/30 rounded-[20px] p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card">
@@ -209,23 +218,24 @@ export default function GamingProductInfo({
                 type="range"
                 min={minQuantity}
                 max={maxQuantity}
+                step={minQuantity}
                 value={selectedQuantity}
                 onChange={(e) => handleSliderChange(Number(e.target.value))}
                 className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
-                style={{
-                  background:
-                    maxQuantity > minQuantity
-                      ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
-                          ((selectedQuantity - minQuantity) /
-                            (maxQuantity - minQuantity)) *
-                          100
-                        }%, var(--fc-green-light, #D1FAE5) ${
-                          ((selectedQuantity - minQuantity) /
-                            (maxQuantity - minQuantity)) *
-                          100
-                        }%, var(--fc-green-light, #D1FAE5) 100%)`
-                      : "var(--fc-green-light, #D1FAE5)",
-                }}
+                // style={{
+                //   background:
+                //     maxQuantity > minQuantity
+                //       ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
+                //           ((selectedQuantity - minQuantity) /
+                //             (maxQuantity - minQuantity)) *
+                //           100
+                //         }%, var(--fc-green-light, #D1FAE5) ${
+                //           ((selectedQuantity - minQuantity) /
+                //             (maxQuantity - minQuantity)) *
+                //           100
+                //         }%, var(--fc-green-light, #D1FAE5) 100%)`
+                //       : "var(--fc-green-light, #D1FAE5)",
+                // }}
               />
               <div className="flex justify-between text-sm opacity-70 mb-2">
                 <span>

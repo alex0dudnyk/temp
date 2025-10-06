@@ -15,6 +15,11 @@ interface GamingProductActionsProps {
   variantId: string
 }
 
+const calculatePrice = (variant: HttpTypes.StoreProductVariant, quantity: number) => {
+  const requiredPrice = variant.calculated_price?.calculated_amount || variant.calculated_price?.original_amount || 0;
+  return (quantity * requiredPrice)
+}
+
 export default function GamingProductActions({ product, region, variantId }: GamingProductActionsProps) {
   const { t } = useTranslation()
   const { theme } = useTheme()
@@ -32,6 +37,7 @@ export default function GamingProductActions({ product, region, variantId }: Gam
     requiredQuantity = 1
   }
 
+  // todo: rework
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -47,10 +53,15 @@ export default function GamingProductActions({ product, region, variantId }: Gam
     return quantity.toString()
   }
 
+
   const calculateTotalPrice = () => {
-    if (!variantPrice) return 0
-    const price = variantPrice.calculated_price_number / requiredQuantity * selectedQuantity
-    return Math.floor(price * 100) / 100 // Ensures 2 decimal places
+    const requiredPrice = variant?.calculated_price?.calculated_amount || variant?.calculated_price?.original_amount || 0;
+    return (selectedQuantity * requiredPrice)
+
+
+    // if (!variantPrice) return 0
+    // const price = variantPrice.calculated_price_number / requiredQuantity * selectedQuantity
+    // return Math.floor(price * 100) / 100 // Ensures 2 decimal places
   }
 
   const getThemeStyles = () => {
