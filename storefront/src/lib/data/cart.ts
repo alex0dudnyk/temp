@@ -499,7 +499,8 @@ export async function setContactDetails(
 }
 
 export async function placeOrder(
-  cartId?: string
+  cartId?: string,
+  disableRedirect: boolean = false
 ): Promise<HttpTypes.StoreCompleteCartResponse> {
   const id = cartId || (await getCartId())
 
@@ -532,6 +533,10 @@ export async function placeOrder(
   revalidateTag(approvalsTag)
 
   await removeCartId()
+
+  if (disableRedirect) {
+    return response
+  }
 
   redirect(
     // removed "/${response.order.shipping_address?.country_code?.toLowerCase()}" as we disabled shipping fields in checkout and we dont know the country code

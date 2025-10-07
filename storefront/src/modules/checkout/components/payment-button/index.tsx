@@ -2,11 +2,7 @@
 
 import { useTranslation } from "@/hooks/use-translation"
 import { isManual, isPaypal, isPaytabs, isStripe } from "@/lib/constants"
-import {
-  createCartApproval,
-  getPaymentSessionStatus,
-  placeOrder,
-} from "@/lib/data/cart"
+import { createCartApproval, placeOrder } from "@/lib/data/cart"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import Button from "@/modules/common/components/button"
 import Spinner from "@/modules/common/icons/spinner"
@@ -52,10 +48,6 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 
   const [isPaymentCompleted, setIsPaymentCompleted] = useState(false)
 
-  useEffect(() => {
-    console.log("isPaymentCompleted", isPaymentCompleted)
-  }, [isPaymentCompleted])
-
   // TODO: Add this once gift cards are implemented
   // const paidByGiftcard =
   //   cart?.gift_cards && cart?.gift_cards?.length > 0 && cart?.total === 0
@@ -66,14 +58,15 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 
   const paymentSession = cart.payment_collection?.payment_sessions?.[0]
 
-  const notReady =
+  const notReady: boolean = Boolean(
     !cart ||
-    // !cart.shipping_address || // shipping address was disabled
-    // !cart.billing_address || // billing address was disabled
-    !cart.email ||
-    ((cart.shipping_methods?.length ?? 0) < 1 &&
-      isPaytabs(paymentSession?.provider_id) &&
-      !isPaymentCompleted)
+      // !cart.shipping_address || // shipping address was disabled
+      // !cart.billing_address || // billing address was disabled
+      !cart.email ||
+      ((cart.shipping_methods?.length ?? 0) < 1 &&
+        isPaytabs(paymentSession?.provider_id) &&
+        !isPaymentCompleted)
+  )
 
   if (requiresApproval && cartApprovalStatus !== ApprovalStatusType.APPROVED) {
     return <RequestApprovalButton cart={cart} notReady={notReady} />
@@ -87,14 +80,8 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
       const success = status === "success"
 
       if (success && cart.id) {
-        new Promise(async (resolve, reject) =>
-          setTimeout(() => {
-            resolve(true)
-          }, 2000)
-        )
-        // Отримуємо актуальний статус платежу з бекенду
-        const { status: paymentStatus } = await getPaymentSessionStatus(cart.id)
-        setIsPaymentCompleted(paymentStatus === "captured")
+        // ТУТ ПОТРІБНО РЕАЛІЗУВАТИ ЛОАДЕР І ПОВІДОМЛЕННЯ ПРО ПОМИЛКУ
+        await completeCart(cart)
       }
     }
 

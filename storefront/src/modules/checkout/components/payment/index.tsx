@@ -92,8 +92,12 @@ const Payment = ({
         if (!paytabsRedirectUrl) {
           setIsLoading(true)
 
+          //types lie about data property
           const { payment_collection } = await initiatePaymentSession(cart, {
             provider_id: selectedPaymentMethod,
+            data: {
+              cart_id: cart.id,
+            },
           })
 
           const paymentSession =

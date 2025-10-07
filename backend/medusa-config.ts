@@ -92,7 +92,7 @@ module.exports = defineConfig({
               mode: process.env.PAYTABS_MODE || "sandbox",
               domain: process.env.MEDUSA_BACKEND_URL?.replace("http://", "").replace("https://", ""),
               defaultSignatureKey: process.env.PAYTABS_DEFAULT_SIGNATURE_KEY,
-              returnUrl: process.env.MEDUSA_BACKEND_URL + "/checkout/return",
+              returnUrl: process.env.MEDUSA_BACKEND_URL + "/api/capture-payment",
             },
           },
         ],
