@@ -1,13 +1,12 @@
 "use client"
 
+import { useTranslation } from "@/hooks/use-translation"
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import VariantQuantityRangeInput from "@/modules/common/components/variant-quantity-range-input"
 import { HttpTypes } from "@medusajs/types"
-import { useEffect, useState } from "react"
-import { useTheme } from "@/lib/context/theme-context"
-import { useTranslation } from "@/hooks/use-translation"
+import { useMemo, useState } from "react"
 import PriceChart from "../area-chart"
-import Input from "@/modules/common/components/input"
 
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
@@ -37,49 +36,17 @@ export default function ProductCard({
       ? variant.metadata.required_quantity
       : 1
 
-  const minQuantity = 1
-  const maxQuantity = (variant.inventory_quantity || 0) * requiredQuantity
-
   // State for quantity and price
-  const [selectedQuantity, setSelectedQuantity] = useState(minQuantity)
-  const [selectedPrice, setSelectedPrice] = useState(0.1)
+  const [selectedQuantity, setSelectedQuantity] = useState(1)
 
-  // Calculate price based on quantity
-  const calculatePrice = (quantity: number) => {
-    if (!variantPrice) return 0
-    return (
-      Math.floor(
-        (variantPrice.calculated_price_number / requiredQuantity) *
-          quantity *
-          100
-      ) / 100
-    )
-  }
-
-  // Keep price in sync with quantity
-  useEffect(() => {
-    setSelectedPrice(calculatePrice(selectedQuantity))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedQuantity, variantPrice, requiredQuantity])
-
-  // Slider change handler
-  const handleSliderChange = (value: number) => {
-    const roundedValue = Math.max(
-      minQuantity,
-      Math.min(maxQuantity, Math.ceil(value))
-    )
-    if (roundedValue !== selectedQuantity) {
-      setSelectedQuantity(roundedValue)
-    }
-  }
+  const calculatePrice = useMemo(
+    () => selectedQuantity * (variantPrice?.calculated_price_number || 0),
+    [selectedQuantity]
+  )
 
   // Popular amount button handler
   const handlePopularAmountClick = (amount: number) => () => {
-    const roundedValue = Math.max(
-      minQuantity,
-      Math.min(maxQuantity, Math.ceil(amount / requiredQuantity))
-    )
-    setSelectedQuantity(roundedValue)
+    setSelectedQuantity(amount / requiredQuantity)
   }
 
   const productImageUrl = product.images?.[0]?.url || product.thumbnail
@@ -120,11 +87,12 @@ export default function ProductCard({
               <div className="mb-2">
                 <div className="flex items-center gap-5">
                   <p className="text-xl font-medium">
-                    {selectedQuantity} {product.type?.value || t("coins")}
+                    {formatQuantity(selectedQuantity * requiredQuantity)}{" "}
+                    {product.type?.value || t("coins")}
                   </p>
                   <p className="text-2xl">-</p>
                   <p className="text-4xl font-bold">
-                    {variantPrice ? "$" + selectedPrice.toFixed(2) : "N/A"}
+                    {variantPrice ? "$" + calculatePrice : "N/A"}
                   </p>
                 </div>
               </div>
@@ -133,42 +101,12 @@ export default function ProductCard({
 
           <div className="mb-6">
             <div className="relative mb-2"></div>
-            <Input
-              name={"home_product_quantity"}
-              label={""}
-              type="range"
-              min={minQuantity}
-              max={maxQuantity}
-              value={selectedQuantity}
-              onChange={(e) => handleSliderChange(Number(e.target.value))}
-              className="w-full bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
-              style={{
-                background:
-                  maxQuantity > minQuantity
-                    ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
-                        ((selectedQuantity - minQuantity) /
-                          (maxQuantity - minQuantity)) *
-                        100
-                      }%, var(--fc-green-light, #D1FAE5) ${
-                        ((selectedQuantity - minQuantity) /
-                          (maxQuantity - minQuantity)) *
-                        100
-                      }%, var(--fc-green-light, #D1FAE5) 100%)`
-                    : "var(--fc-green-light, #D1FAE5)",
-              }}
-            />
 
-            <div className="flex justify-between text-sm opacity-70 mb-2">
-              <span>
-                {t("required")}: {formatQuantity(requiredQuantity)}
-              </span>
-              <span>
-                {t("inStock")}:{" "}
-                {formatQuantity(
-                  (variant.inventory_quantity || 0) * requiredQuantity
-                )}
-              </span>
-            </div>
+            <VariantQuantityRangeInput
+              variant={variant}
+              selectedQuantity={selectedQuantity}
+              onChange={setSelectedQuantity}
+            />
 
             <p className="text-sm opacity-70">{t("estimatedDeliveryTime")}</p>
           </div>

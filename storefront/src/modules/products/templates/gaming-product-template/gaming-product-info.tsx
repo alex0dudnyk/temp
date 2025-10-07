@@ -1,12 +1,20 @@
 "use client"
 
-import { getVariantPrice } from "@/lib/util/get-variant-price"
-import { HttpTypes } from "@medusajs/types"
-import { useState, useEffect, useMemo } from "react"
-import { useSearchParams } from "next/navigation"
-import { useTheme } from "@/lib/context/theme-context"
-import { useQuantity } from "./quantity-context"
 import { useTranslation } from "@/hooks/use-translation"
+import { useTheme } from "@/lib/context/theme-context"
+import { getVariantPrice } from "@/lib/util/get-variant-price"
+import VariantQuantityRangeInput from "@/modules/common/components/variant-quantity-range-input"
+import { HttpTypes } from "@medusajs/types"
+import { useSearchParams } from "next/navigation"
+import { useEffect, useMemo, useState } from "react"
+import { useQuantity } from "./quantity-context"
+
+const formatQuantity = (quantity: number) => {
+  if (quantity >= 1000) {
+    return `${(quantity / 1000).toFixed(0)}K`
+  }
+  return quantity.toString()
+}
 
 interface GamingProductInfoProps {
   product: HttpTypes.StoreProduct
@@ -26,14 +34,6 @@ export default function GamingProductInfo({
   const searchParams = useSearchParams()
   const quantityFromUrl = Number(searchParams.get("quantity"))
 
-  const { selectedQuantity, setSelectedQuantity } = useQuantity()
-
-  useEffect(() => {
-    if (!isNaN(quantityFromUrl) && quantityFromUrl > 0) {
-      setSelectedQuantity(quantityFromUrl)
-    }
-  }, [quantityFromUrl])
-
   const variant = useMemo(
     () => product.variants?.find((v) => v.id === variantId),
     [product.variants, variantId]
@@ -42,108 +42,72 @@ export default function GamingProductInfo({
   if (!variant) {
     return null
   }
-
+  const maxQuantity = variant.inventory_quantity || 0
   const variantPrice = useMemo(() => getVariantPrice(variant), [variant])
-
-  const [selectedPrice, setSelectedPrice] = useState(0.1)
-
-  const [inputPrice, setInputPrice] = useState(selectedPrice.toFixed(2))
-  const [inputQuantity, setInputQuantity] = useState(
-    selectedQuantity.toString()
-  )
-  const [isPriceFocused, setIsPriceFocused] = useState(false)
-  const [isQuantityFocused, setIsQuantityFocused] = useState(false)
-
   const requiredQuantity =
     typeof variant.metadata?.required_quantity === "number"
       ? variant.metadata.required_quantity
       : 1
 
-  const minQuantity = 1
-  const maxQuantity = (variant.inventory_quantity || 0) * requiredQuantity
+  const [selectedPrice, setSelectedPrice] = useState(
+    variantPrice?.calculated_price_number || 0
+  )
+  const { selectedQuantity, setSelectedQuantity } = useQuantity()
 
   useEffect(() => {
-    const priceStr = selectedPrice.toFixed(2)
-    if (!isPriceFocused && inputPrice !== priceStr) setInputPrice(priceStr)
-  }, [selectedPrice, isPriceFocused, inputPrice])
-
-  useEffect(() => {
-    const quantityStr = selectedQuantity.toString()
-    if (!isQuantityFocused && inputQuantity !== quantityStr)
-      setInputQuantity(quantityStr)
-  }, [selectedQuantity, isQuantityFocused, inputQuantity])
-
-  useEffect(() => {
-    if (!isQuantityFocused) {
-      const price = calculatePrice(selectedQuantity)
-      if (price !== selectedPrice) setSelectedPrice(price)
+    if (selectedQuantity < requiredQuantity / 1000) {
+      setSelectedQuantity(requiredQuantity / 1000)
     }
-  }, [selectedQuantity, variantPrice, requiredQuantity, isQuantityFocused])
+  }, [selectedQuantity])
 
-  const handlePriceBlur = () => {
-    const value = Math.max(0.1, Number(inputPrice))
-    const newPrice = +value.toFixed(2)
-    if (newPrice !== selectedPrice) {
-      setSelectedPrice(newPrice)
-    }
-    const calculatedQuantity = Math.max(
-      minQuantity,
-      Math.min(
-        maxQuantity,
-        Math.ceil(
-          value /
-            (variantPrice
-              ? variantPrice.calculated_price_number / requiredQuantity
-              : 1)
-        )
-      )
-    )
-    if (calculatedQuantity !== selectedQuantity) {
-      setSelectedQuantity(calculatedQuantity)
-    }
-  }
+  const [inputPrice, setInputPrice] = useState(selectedPrice)
+  const [inputQuantity, setInputQuantity] = useState(selectedQuantity)
 
-  const calculatePrice = (quantity: number) => {
-    if (!variantPrice) {
-      return 0
-    }
+  const requiredQuantityK = requiredQuantity / 1000
 
+  const pricePerPackage = variantPrice?.calculated_price_number || 0
+
+  const getRoundedToRequiredQuantity = (quantity: number) => {
     return (
-      Math.floor(
-        (variantPrice.calculated_price_number / requiredQuantity) *
-          quantity *
-          100
-      ) / 100
+      Math.max(1, Math.floor(quantity / requiredQuantityK)) * requiredQuantityK
     )
   }
 
-  const handleQuantityBlur = () => {
-    const value = Math.max(
-      minQuantity,
-      Math.min(maxQuantity, Number(inputQuantity))
-    )
+  const getRoundedToPricePerPackage = (price: number) =>
+    Math.max(0.1, Math.floor(price / pricePerPackage)) * pricePerPackage
 
-    if (value !== selectedQuantity) {
-      setSelectedQuantity(value)
-    }
-    const newPrice = calculatePrice(value)
-    if (newPrice !== selectedPrice) {
-      setSelectedPrice(newPrice)
-    }
+  const setNormalizedQuantity = (quantity: number) => {
+    const roundedQuantity = getRoundedToRequiredQuantity(quantity)
+    setSelectedQuantity(roundedQuantity)
+    setInputQuantity(roundedQuantity)
+
+    const price = getRoundedToPricePerPackage(
+      (roundedQuantity / requiredQuantityK) * pricePerPackage
+    )
+    setSelectedPrice(price)
+    setInputPrice(price)
+  }
+  const setNormalizedPrice = (price: number) => {
+    const roundedPrice = getRoundedToPricePerPackage(price)
+
+    setSelectedPrice(roundedPrice)
+    setInputPrice(roundedPrice)
+
+    const roundedQuantity = getRoundedToRequiredQuantity(
+      (roundedPrice / pricePerPackage) * requiredQuantityK
+    )
+    setSelectedQuantity(roundedQuantity)
+    setInputQuantity(roundedQuantity)
   }
 
-  const handleSliderChange = (value: number) => {
-    const roundedValue = Math.max(
-      minQuantity,
-      Math.min(maxQuantity, Math.ceil(value))
-    )
-    setSelectedQuantity(roundedValue)
-    setSelectedPrice(calculatePrice(value))
+  const onPriceBlur = () => {
+    setNormalizedPrice(inputPrice)
   }
-
-  const formatQuantity = (quantity: number) => {
-    if (quantity >= 1000) return `${(quantity / 1000).toFixed(0)}K`
-    return quantity.toString()
+  const onQuantityBlur = () => {
+    setNormalizedQuantity(inputQuantity)
+  }
+  const onQuantityRangeInputChange = (value: number) => {
+    setNormalizedQuantity(value)
   }
 
   return (
@@ -171,73 +135,50 @@ export default function GamingProductInfo({
               min={0.1}
               step={0.01}
               value={inputPrice}
-              onChange={(e) => setInputPrice(e.target.value)}
-              onFocus={() => setIsPriceFocused(true)}
-              onBlur={() => {
-                setIsPriceFocused(false)
-                handlePriceBlur()
+              onChange={(e) => {
+                setInputPrice(Number(e.target.value))
               }}
+              onBlur={() => onPriceBlur()}
               className="
                 flex items-center justify-center text-center bg-transparent border-none outline-none
                 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
               "
             />
             <div className="grid place-items-center bg-[#BDEFDB] outline outline-1 outline-[#9BC6B4] rounded-[20px] py-4">
-              <input
-                name={"quantity"}
-                type="number"
-                min={minQuantity}
-                max={maxQuantity}
-                value={inputQuantity}
-                onChange={(e) => setInputQuantity(e.target.value)}
-                onFocus={() => setIsQuantityFocused(true)}
-                onBlur={() => {
-                  setIsQuantityFocused(false)
-                  handleQuantityBlur()
-                }}
-                className="
-                  flex items-center justify-center text-center bg-transparent border-none outline-none w-full
-                  [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
-                "
-              />
+              <div className="relative w-full">
+                <input
+                  name={"quantity"}
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={inputQuantity}
+                  onChange={(e) => {
+                    const raw = Number(e.target.value)
+                    const val = Number.isFinite(raw)
+                      ? Math.max(1, Math.floor(raw))
+                      : 1
+                    setInputQuantity(val)
+                  }}
+                  onBlur={() => onQuantityBlur()}
+                  className="
+                    flex items-center justify-center text-center bg-transparent border-none outline-none w-full pr-6
+                    [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
+                  "
+                />
+                <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-ui-fg-subtle">
+                  K
+                </span>
+              </div>
             </div>
           </div>
 
           <div className="mb-6">
             <div className="relative">
-              <input
-                type="range"
-                min={minQuantity}
-                max={maxQuantity}
-                value={selectedQuantity}
-                onChange={(e) => handleSliderChange(Number(e.target.value))}
-                className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
-                style={{
-                  background:
-                    maxQuantity > minQuantity
-                      ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
-                          ((selectedQuantity - minQuantity) /
-                            (maxQuantity - minQuantity)) *
-                          100
-                        }%, var(--fc-green-light, #D1FAE5) ${
-                          ((selectedQuantity - minQuantity) /
-                            (maxQuantity - minQuantity)) *
-                          100
-                        }%, var(--fc-green-light, #D1FAE5) 100%)`
-                      : "var(--fc-green-light, #D1FAE5)",
-                }}
+              <VariantQuantityRangeInput
+                variant={variant}
+                selectedQuantity={selectedQuantity}
+                onChange={(value) => onQuantityRangeInputChange(value)}
               />
-              <div className="flex justify-between text-sm opacity-70 mb-2">
-                <span>
-                  {t("required")}: {formatQuantity(requiredQuantity)}
-                </span>
-                <span>
-                  {t("inStock")}:{" "}
-                  {formatQuantity(
-                    (variant.inventory_quantity || 0) * requiredQuantity
-                  )}
-                </span>
-              </div>
             </div>
           </div>
 
@@ -247,6 +188,9 @@ export default function GamingProductInfo({
               {popularAmounts.map((amount, index) => (
                 <p
                   key={index}
+                  onClick={() => {
+                    setNormalizedQuantity(amount)
+                  }}
                   className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]"
                 >
                   {formatQuantity(amount)}
