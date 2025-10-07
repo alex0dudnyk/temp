@@ -6,6 +6,7 @@ import { undefined } from "zod"
 export type Theme = 'fc' | 'fifa' | 'wow'
 
 const fifa_colors = {
+  header: '#FFFFFF',
   bg: '#E3F5F0',
   text: '#1F2937',
   primary: '#05295e',
@@ -19,6 +20,7 @@ const fifa_colors = {
 }
 
 const wow_colors = {
+  header: '#07172F',
   bg: '#14223D',
   text: '#FFFFFF',
   primary: '#FFFFFF',
