@@ -15,12 +15,10 @@ interface NavClientProps {
 
 export const NavClient: React.FC<NavClientProps> = ({ customer, cart, children }) => {
   const { t } = useTranslation()
-  const { isRTL } = useLanguage()
+  const { language, isRTL } = useLanguage()
   const { colors } = useTheme()
 
   const flexDirection = isRTL ? "row-reverse" : undefined;
-
-  console.log(colors)
 
   return (
     <div className="fixed w-full z-50 p-8">
@@ -30,7 +28,7 @@ export const NavClient: React.FC<NavClientProps> = ({ customer, cart, children }
       >
         <span className="text-[32px] font-bold logo-text">Gaming coins</span>
 
-        <nav className={`flex items-center gap-20 text-xl ${flexDirection}`}>
+        <nav className={`flex items-center ${language === "en"? "gap-20" : "gap-12"} text-xl ${flexDirection}`}>
           <ActiveNavLink href="/" className="home-link">
             {t('home')}
           </ActiveNavLink>
