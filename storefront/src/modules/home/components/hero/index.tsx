@@ -49,7 +49,7 @@ export default function Hero() {
       {/* Overlay for better text readability */}
       <div className="absolute inset-0 bg-black/30"></div>
 
-      <div className="relative mx-auto max-w-[1300px] px-0 sm:px-6 lg:px-8 mb-60">
+      <div className="relative mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0 mb-60">
         <div className={`flex flex-col lg:flex-row gap-0`}>
           {/* Left side - Image */}
           <div className="flex justify-center lg:justify-start">
