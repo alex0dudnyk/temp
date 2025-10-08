@@ -6,7 +6,7 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import VariantQuantityRangeInput from "@/modules/common/components/variant-quantity-range-input"
 import { HttpTypes } from "@medusajs/types"
 import { useMemo, useState } from "react"
-import PriceChart from "../area-chart"
+import { PriceChart } from "../area-chart"
 
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
@@ -155,7 +155,7 @@ export default function ProductCard({
         className="w-full flex-shrink-0 rounded-[20px]"
         style={{ backgroundColor: "rgba(255, 255, 255, 0.5)" }}
       >
-        <PriceChart />
+        <PriceChart variant={variant} />
       </div>
     </div>
   )
