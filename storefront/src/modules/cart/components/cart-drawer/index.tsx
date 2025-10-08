@@ -19,6 +19,7 @@ import { Drawer, Text } from "@medusajs/ui"
 import { usePathname } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "@/hooks/use-translation"
+import clsx from "clsx";
 
 type CartDrawerProps = {
   customer: B2BCustomer | null
@@ -44,10 +45,13 @@ const CartDrawer = ({
   const items = cart?.items || []
   const promotions = cart?.promotions || []
 
-  const totalItems =
-    items?.reduce((acc, item) => {
-      return acc + item.quantity
-    }, 0) || 0
+  const totalItems = useMemo(
+    () =>
+      items?.reduce((acc, item) => {
+        return acc + item.quantity
+      }, 0) || 0,
+    [items]
+  )
 
   const subtotal = useMemo(() => cart?.item_subtotal ?? 0, [cart])
 
@@ -138,23 +142,21 @@ const CartDrawer = ({
                       amount: subtotal,
                       currency_code: cart.currency_code,
                     })
-                  : t('cart')}
+                  : t("cart")}
               </span>
-              <div className="cart-badge">
-                {totalItems}
-              </div>
+              <div className="cart-badge">{totalItems}</div>
             </button>
           </ActiveNavLink>
         </Drawer.Trigger>
         <Drawer.Content
-            className="z-50 rounded-[20px] m-[35px] p-0 inset-y-0 sm:right-0 bg-[#f7fefd] flex flex-col justify-between min-h-[calc(100vh-70px)] max-w-[400px] w-full shadow-xl"
+          className="font-sans z-50 rounded-[20px] m-[35px] p-0 inset-y-0 sm:right-0 bg-[#f7fefd] flex flex-col justify-between min-h-[calc(100vh-70px)] max-w-[400px] w-full shadow-xl"
           onMouseEnter={cancelTimer}
         >
           <Drawer.Header className="flex self-center">
             <Drawer.Title className="text-white">
               {totalItems > 0
-                ? t('youHaveItemsInCart', { count: totalItems })
-                : t('emptyCart')}
+                ? t("youHaveItemsInCart", { count: totalItems })
+                : t("emptyCart")}
             </Drawer.Title>
           </Drawer.Header>
           {cart?.approvals && cart.approvals.length > 0 && (
@@ -162,11 +164,11 @@ const CartDrawer = ({
               <ApprovalStatusBanner cart={cart} />
             </div>
           )}
-          {promotions.length > 0 && (
+          {/* {promotions.length > 0 && (
             <div className="p-4">
               <AppliedPromotions promotions={promotions} />
             </div>
-          )}
+          )}*/}
           <div className="flex flex-col gap-y-4 h-full self-stretch justify-between overflow-auto">
             {cart && cart.items && (
               <>
@@ -184,7 +186,7 @@ const CartDrawer = ({
                     />
                   )}
                   <div className="flex justify-between">
-                    <Text className="text-white">{t('subtotal')}</Text>
+                    <Text className="text-white">{t("subtotal")}</Text>
                     <Text className="text-white">
                       {convertToLocale({
                         amount: subtotal,
@@ -195,14 +197,30 @@ const CartDrawer = ({
                   <div className="flex flex-col gap-y-2">
                     <LocalizedClientLink href="/cart">
                       <Button
-                        variant="secondary"
-                        className="w-full"
+                        variant="transparent"
+                        className="w-full border border-[#00667B] font-sans text-[20px] font-bold"
                         size="large"
                       >
-                        {t('viewCart')}
+                        {t("viewCart")}
                       </Button>
                     </LocalizedClientLink>
-                    <LocalizedClientLink href={checkoutPath}>
+
+                    {/*...... Log in to checkout btn .....*/}
+                    {!customer && (
+                      <Button
+                        className="!text-[white] w-full bg-gradient-to-r from-[#00D05D] to-[#04AD9F] border border-[#00667B] disabled:from-gray-500 disabled:to-gray-600 font-bold text-[20px] py-3 rounded-full transition-all duration-200 hover:opacity-75 disabled:scale-100 disabled:cursor-not-allowed"
+                        size="large"
+                        disabled={totalItems === 0 || spendLimitExceeded}
+                      >
+                        {t(
+                          spendLimitExceeded
+                            ? "spendingLimitExceeded"
+                            : "logInToCheckout"
+                        )}
+                      </Button>
+                    )}
+
+                    {/*<LocalizedClientLink href={checkoutPath}>
                       <Button
                         className="w-full"
                         size="large"
@@ -211,16 +229,16 @@ const CartDrawer = ({
                         <LockClosedSolidMini />
                         {customer
                           ? spendLimitExceeded
-                            ? t('spendingLimitExceeded')
-                            : t('secureCheckout')
-                          : t('logInToCheckout')}
+                            ? t("spendingLimitExceeded")
+                            : t("secureCheckout")
+                          : t("logInToCheckout")}
                       </Button>
-                    </LocalizedClientLink>
+                    </LocalizedClientLink>*/}
                     {spendLimitExceeded && (
                       <div className="flex items-center gap-x-2 bg-gray-600/30 p-3 rounded-md shadow-borders-base">
                         <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
                         <p className="text-white text-xs">
-                          {t('spendingLimitMessage')}
+                          {t("spendingLimitMessage")}
                         </p>
                       </div>
                     )}

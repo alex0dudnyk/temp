@@ -269,7 +269,7 @@ body {
 
   /* Theme-aware text colors */
   .fc-theme .text-white {
-    color: var(--fc-text) !important;
+    color: var(--fc-text);
   }
 
   .wow-theme .text-white {
