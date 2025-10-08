@@ -15,12 +15,12 @@ export default function AccountButton({
   return (
     <ActiveNavLink href="/account">
       <button
-        className="account-button flex gap-[10px] items-center font-bold text-xl"
+        className="account-button flex gap-[10px] items-center text-xl"
         data-testid="account-button"
       >
         <User />
         <span>
-          {customer ? customer.first_name : t('profile')}
+          {customer ? customer.first_name : t('logIn')}
         </span>
       </button>
     </ActiveNavLink>
