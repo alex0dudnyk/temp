@@ -2,14 +2,11 @@
 
 import { useCart } from "@/lib/context/cart-context"
 import { getCheckoutStep } from "@/lib/util/get-checkout-step"
-import CartToCsvButton from "@/modules/cart/components/cart-to-csv-button"
 import CartTotals from "@/modules/cart/components/cart-totals"
 import PromotionCode from "@/modules/checkout/components/promotion-code"
 import Button from "@/modules/common/components/button"
 import Divider from "@/modules/common/components/divider"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import { RequestQuoteConfirmation } from "@/modules/quotes/components/request-quote-confirmation"
-import { RequestQuotePrompt } from "@/modules/quotes/components/request-quote-prompt"
 import { B2BCustomer } from "@/types"
 import { ApprovalStatusType } from "@/types/approval"
 import { ExclamationCircle } from "@medusajs/icons"
@@ -69,7 +66,7 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
             : t('logInToCheckout')}
         </Button>
       </LocalizedClientLink>
-      {!!customer && (
+      {/*{!!customer && (
         <RequestQuoteConfirmation>
           <Button
             className="w-full h-10 rounded-full shadow-borders-base"
@@ -90,8 +87,8 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
             Request Quote
           </Button>
         </RequestQuotePrompt>
-      )}
-      <CartToCsvButton cart={cart} />
+      )}*/}
+      {/*<CartToCsvButton cart={cart} />*/}
       <Button
         onClick={handleEmptyCart}
         className="w-full h-10 rounded-full shadow-borders-base"

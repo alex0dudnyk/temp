@@ -25,7 +25,7 @@ const CartTemplate = ({ customer }: { customer: B2BCustomer | null }) => {
   )
 
   return (
-    <div className="small:py-12 py-6">
+    <div className="min-h-[100vh] pt-[160px]">
       <div className="content-container" data-testid="cart-container">
         {cart?.items?.length ? (
           <div>
