@@ -13,7 +13,7 @@ export async function NavigationHeader() {
 
   return (
     <NavClient customer={customer} cart={cart}>
-      <div className="flex items-center space-x-4">
+      <div className="flex items-center gap-5">
         <Suspense fallback={<SkeletonAccountButton />}>
           <AccountButton customer={customer} />
         </Suspense>
