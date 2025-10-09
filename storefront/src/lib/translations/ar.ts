@@ -27,6 +27,7 @@ export const ar = {
   profile: 'الملف الشخصي',
   orders: 'الطلبات',
   addresses: 'العناوين',
+  loginCTA: 'سجّل الدخول لإتمام عملية الدفع بسرعة أكبر',
   
   // Cart
   cart: 'السلة',
@@ -91,6 +92,7 @@ export const ar = {
   companyZip: 'الرمز البريدي للشركة',
   selectCountry: 'اختر دولة',
   selectCurrency: 'اختر عملة',
+  rememberMe: 'تذكرني',
   
   // Products
   selectOptions: 'اختر الخيارات',

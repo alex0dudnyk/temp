@@ -27,6 +27,7 @@ export const en = {
   profile: 'Profile',
   orders: 'Orders',
   addresses: 'Addresses',
+  loginCTA: 'Log in for faster checkout',
   
   // Cart
   cart: 'Cart',
@@ -91,6 +92,7 @@ export const en = {
   companyZip: 'Company zip',
   selectCountry: 'Select a country',
   selectCurrency: 'Select a currency',
+  rememberMe: 'Remember me',
   
   // Products
   selectOptions: 'Select Options',

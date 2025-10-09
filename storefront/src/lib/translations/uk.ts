@@ -27,6 +27,7 @@ export const uk = {
   profile: 'Профіль',
   orders: 'Замовлення',
   addresses: 'Адреси',
+  loginCTA: 'Увійдіть для швидшого оформлення',
   
   // Cart
   cart: 'Кошик',
@@ -91,6 +92,7 @@ export const uk = {
   companyZip: 'Поштовий індекс компанії',
   selectCountry: 'Оберіть країну',
   selectCurrency: 'Оберіть валюту',
+  rememberMe: 'Запам\'ятати мене',
   
   // Products
   selectOptions: 'Оберіть опції',

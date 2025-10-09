@@ -12,12 +12,13 @@ const buttonStyles = {
   action: "text-[white] transition-colors bg-[#00D05D] hover:bg-[#00667B]",
 }
 
-const ThemeButton: React.FC<ThemeButtonProps> = ({ children, variant, ...props }) => {
+const ThemeButton: React.FC<ThemeButtonProps> = ({ children, variant = "primary", className = "", ...rest }) => {
   // const { theme } = useTheme();
 
   return (
     <button
-      className={`rounded-full flex justify-center items-center gap-2 h-10 px-10 duration-200 ${buttonStyles[variant]} ${props.className}`}
+      className={`rounded-full flex justify-center items-center gap-2 h-10 px-10 duration-200 ${buttonStyles[variant]} ${className}`}
+      {...rest}
     >
       {children}
     </button>
