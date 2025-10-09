@@ -7,6 +7,7 @@ import VariantQuantityRangeInput from "@/modules/common/components/variant-quant
 import { HttpTypes } from "@medusajs/types"
 import { useMemo, useState } from "react"
 import { PriceChart } from "../area-chart"
+import ThemeButton from "@/modules/common/components/theme-button"
 
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
@@ -142,9 +143,10 @@ export default function ProductCard({
 
             <LocalizedClientLink
               href={`/products/${product.handle}/${variant.id}?quantity=${selectedQuantity}`}
-              className="text-[white] grid place-items-center h-10 px-10 rounded-full transition-colors duration-200 theme-more-button"
             >
-              {t("more")}
+              <ThemeButton variant="action">
+                {t("more")}
+              </ThemeButton>
             </LocalizedClientLink>
           </div>
         </div>
