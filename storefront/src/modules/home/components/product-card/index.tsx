@@ -93,7 +93,7 @@ export default function ProductCard({
                   </p>
                   <p className="text-2xl">-</p>
                   <p className="text-4xl font-bold">
-                    {variantPrice ? "$" + calculatePrice : "N/A"}
+                    {variantPrice ? `$${calculatePrice.toFixed(2)}` : "N/A"}
                   </p>
                 </div>
               </div>

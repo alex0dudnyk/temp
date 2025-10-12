@@ -3,11 +3,11 @@
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
 import { addToCartEventBus } from "@/lib/data/cart-event-bus"
-import { getVariantPrice } from "@/lib/util/get-variant-price"
 import { HttpTypes } from "@medusajs/types"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useQuantity } from "./quantity-context"
+import { getCurrentCoinsPrice, getVariantPrice } from "@/lib/util"
 
 interface GamingProductActionsProps {
   product: HttpTypes.StoreProduct
@@ -84,10 +84,6 @@ export default function GamingProductActions({
         ],
         regionId: region.id,
       })
-
-      // open side card insted to redirect to card
-      // Redirect to cart page
-      // router.push('/cart')
     } catch (error) {
       console.error("Error during purchase:", error)
       alert("Error occurred during purchase. Please try again.")
@@ -100,6 +96,10 @@ export default function GamingProductActions({
     <div className="flex flex-col justify-center items-center rounded-[20px] bg-gray-600/30 theme-card p-8 border transition-colors duration-200 h-full">
       <div className="text-center mb-5">
         <div className="text-5xl font-semibold text-primary mb-5">
+{/*
+          {`$${getCurrentCoinsPrice({ selectedQuantity, variantPrice: variantPrice?.calculated_price_number })}`}
+*/}
+
           {variantPrice
             ? formatPrice(
                 ((selectedQuantity *
