@@ -1,7 +1,7 @@
+import { useTranslation } from "@/hooks/use-translation"
 import Input from "@/modules/common/components/input"
 import { B2BCart, B2BCustomer } from "@/types"
 import React, { useEffect, useMemo, useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
 
 const ContactDetailsForm = ({
   customer,
@@ -18,6 +18,11 @@ const ContactDetailsForm = ({
     requisition_number: "",
     door_code: "",
     notes: "",
+    account_login: "",
+    account_password: "",
+    backup_code_1: "",
+    backup_code_2: "",
+    backup_code_3: "",
   })
 
   const countriesInRegion = useMemo(
@@ -35,6 +40,11 @@ const ContactDetailsForm = ({
         requisition_number: cart.metadata?.requisition_number?.toString() || "",
         door_code: cart.metadata?.door_code?.toString() || "",
         notes: cart.metadata?.notes?.toString() || "",
+        account_login: cart.metadata?.account_login?.toString() || "",
+        account_password: cart.metadata?.account_password?.toString() || "",
+        backup_code_1: cart.metadata?.backup_code_1?.toString() || "",
+        backup_code_2: cart.metadata?.backup_code_2?.toString() || "",
+        backup_code_3: cart.metadata?.backup_code_3?.toString() || "",
       }))
     }
   }, [cart])
@@ -53,7 +63,7 @@ const ContactDetailsForm = ({
   return (
     <div className="flex flex-col small:grid small:grid-cols-2 gap-4">
       <Input
-        label={t('email')}
+        label={t("email")}
         name="email"
         autoComplete="email"
         value={formData["email"]}
@@ -63,7 +73,49 @@ const ContactDetailsForm = ({
         className="small:col-span-2"
       />
       <Input
-        label={t('invoiceRecipient')}
+        label="Account login"
+        name="account_login"
+        value={formData["account_login"]}
+        onChange={handleChange}
+        required
+        data-testid="account-login-input"
+        className="small:col-span-2"
+      />
+      <Input
+        label="Account password"
+        name="account_password"
+        value={formData["account_password"]}
+        onChange={handleChange}
+        required
+        data-testid="account-password-input"
+        className="small:col-span-2"
+      />
+      <Input
+        label="Backup code 1"
+        name="backup_code_1"
+        value={formData["backup_code_1"]}
+        onChange={handleChange}
+        required
+        data-testid="backup-code-1-input"
+      />
+      <Input
+        label="Backup code 2"
+        name="backup_code_2"
+        value={formData["backup_code_2"]}
+        onChange={handleChange}
+        required
+        data-testid="backup-code-2-input"
+      />
+      <Input
+        label="Backup code 3"
+        name="backup_code_3"
+        value={formData["backup_code_3"]}
+        onChange={handleChange}
+        required
+        data-testid="backup-code-3-input"
+      />
+      <Input
+        label={t("invoiceRecipient")}
         name="invoice_recipient"
         autoComplete="family-name"
         value={formData["invoice_recipient"]}
@@ -71,14 +123,14 @@ const ContactDetailsForm = ({
         data-testid="invoice-recipient-input"
       />
       <Input
-        label={t('costCenter')}
+        label={t("costCenter")}
         name="cost_center"
         value={formData["cost_center"]}
         onChange={handleChange}
         data-testid="cost-center-input"
       />
       <Input
-        label={t('requisitionNumber')}
+        label={t("requisitionNumber")}
         name="requisition_number"
         value={formData["requisition_number"]}
         onChange={handleChange}
@@ -93,7 +145,7 @@ const ContactDetailsForm = ({
       />
       <div className="col-span-2">
         <Input
-          label={t('notes')}
+          label={t("notes")}
           name="notes"
           value={formData["notes"]}
           onChange={handleChange}

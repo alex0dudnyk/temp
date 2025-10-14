@@ -490,9 +490,38 @@ export async function setContactDetails(
         requisition_number: formData.get("requisition_number"),
         door_code: formData.get("door_code"),
         notes: formData.get("notes"),
+        // account credentials and backup codes provided during checkout
+        account_login: formData.get("account_login"),
+        account_password: formData.get("account_password"),
+        backup_code_1: formData.get("backup_code_1"),
+        backup_code_2: formData.get("backup_code_2"),
+        backup_code_3: formData.get("backup_code_3"),
       },
     }
     await updateCart(data)
+
+    // propagate credentials metadata to all existing line items in cart so it copies to order items
+    const cart = await retrieveCart()
+    if (cart?.items?.length) {
+      await Promise.all(
+        cart.items.map((item) =>
+          updateLineItem({
+            lineId: item.id,
+            data: {
+              quantity: item.quantity,
+              metadata: {
+                ...(item.metadata || {}),
+                account_login: data.metadata.account_login,
+                account_password: data.metadata.account_password,
+                backup_code_1: data.metadata.backup_code_1,
+                backup_code_2: data.metadata.backup_code_2,
+                backup_code_3: data.metadata.backup_code_3,
+              },
+            },
+          })
+        )
+      )
+    }
   } catch (e: any) {
     return e.message
   }
