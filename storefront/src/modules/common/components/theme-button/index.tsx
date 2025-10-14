@@ -4,6 +4,8 @@ import { useTheme } from "@/lib/context/theme-context"
 type ThemeButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   children: React.ReactNode
   variant?: "primary" | "secondary" | "action"
+  className?: string
+  disabled?: boolean
 }
 
 const buttonStyles = {
@@ -12,12 +14,17 @@ const buttonStyles = {
   action: "text-[white] transition-colors bg-[#00D05D] hover:bg-[#00667B]",
 }
 
-const ThemeButton: React.FC<ThemeButtonProps> = ({ children, variant = "primary", className = "", ...rest }) => {
+const ThemeButton: React.FC<ThemeButtonProps> = ({ children, variant = "primary", className = "", disabled = false, ...rest }) => {
   // const { theme } = useTheme();
 
   return (
     <button
-      className={`rounded-full flex justify-center items-center gap-2 h-10 px-10 duration-200 ${buttonStyles[variant]} ${className}`}
+      className={`
+        rounded-full flex justify-center items-center gap-2 h-10 px-10 duration-200
+        ${disabled ? "opacity-50 pointer-events-none grayscale" : "cursor-pointer"}
+        ${buttonStyles[variant]}
+        ${className}
+        `}
       {...rest}
     >
       {children}

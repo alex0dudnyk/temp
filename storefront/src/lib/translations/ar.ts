@@ -27,7 +27,6 @@ export const ar = {
   profile: 'الملف الشخصي',
   orders: 'الطلبات',
   addresses: 'العناوين',
-  loginCTA: 'سجّل الدخول لإتمام عملية الدفع بسرعة أكبر',
   
   // Cart
   cart: 'السلة',
@@ -93,7 +92,11 @@ export const ar = {
   selectCountry: 'اختر دولة',
   selectCurrency: 'اختر عملة',
   rememberMe: 'تذكرني',
-  
+  loginCTA: 'سجّل الدخول لإتمام عملية الدفع بسرعة أكبر',
+  registerCTA: 'أنشئ حسابك',
+  agreement: 'أوافق على شروط الخدمة وإشعار الخصوصية',
+  alreadyMember: 'هل أنت عضو بالفعل؟',
+
   // Products
   selectOptions: 'اختر الخيارات',
   selectVariant: 'اختر المتغير',

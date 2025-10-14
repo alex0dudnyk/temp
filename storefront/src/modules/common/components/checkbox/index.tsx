@@ -1,6 +1,6 @@
 import React from "react"
 
-type CheckboxProps = {
+type CheckboxProps = React.ButtonHTMLAttributes<HTMLInputElement> & {
   name: string
   checked: boolean
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void
@@ -16,6 +16,7 @@ const CustomCheckbox: React.FC<CheckboxProps> = ({
   disabled,
   className,
   dataTestId,
+  ...props
 }) => {
   const checkSvg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNjQwIj48IS0tIUZvbnQgQXdlc29tZSBGcmVlIHY3LjEuMCBieSBAZm9udGF3ZXNvbWUgLSBodHRwczovL2ZvbnRhd2Vzb21lLmNvbSBMaWNlbnNlIC0gaHR0cHM6Ly9mb250YXdlc29tZS5jb20vbGljZW5zZS9mcmVlIENvcHlyaWdodCAyMDI1IEZvbnRpY29ucywgSW5jLi0tPjxwYXRoIGQ9Ik01MzAuOCAxMzQuMWMxNC4zIDEwLjQgMTcuNSAzMC40IDcuMSA0NC43bC0yNTYgMzUyYy01LjUgNy42LTE0IDEyLjMtMjMuNCAxMy4xcy0xOC41LTIuNy0yNS4xLTkuM2wtMTI4LTEyOGMtMTIuNS0xMi41LTEyLjUtMzIuOCAwLTQ1LjNzMzIuOC0xMi41IDQ1LjMgMGwxMDEuNSAxMDEuNSAyMzQtMzIxLjdjMTAuNC0xNC4zIDMwLjQtMTcuNSA0NC43LTcuMXoiIGZpbGw9IndoaXRlIi8+PC9zdmc+"
 
@@ -32,10 +33,11 @@ const CustomCheckbox: React.FC<CheckboxProps> = ({
       aria-checked={checked}
       style={{
         backgroundImage: checked ? `url('${checkSvg}')` : undefined,
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center',
-        backgroundSize: '70%',
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "center",
+        backgroundSize: "70%",
       }}
+      {...props}
     />
   )
 }
