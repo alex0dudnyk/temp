@@ -595,7 +595,7 @@ body {
   }
 
   /* Theme-aware product page background */
-  .fc-theme .product-page {
+  .fc-theme .page-background {
     background-image:
             linear-gradient(to bottom, hsl(from var(--fc-bg-hsl) h s l/0.5) 0%, var(--fc-bg) 400px),
             url('/hero-background-fifa.jpg');
