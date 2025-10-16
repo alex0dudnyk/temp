@@ -4,7 +4,6 @@ import { useCart } from "@/lib/context/cart-context"
 import { checkSpendingLimit } from "@/lib/util/check-spending-limit"
 import ApprovalStatusBanner from "@/modules/cart/components/approval-status-banner"
 import EmptyCartMessage from "@/modules/cart/components/empty-cart-message"
-import SignInPrompt from "@/modules/cart/components/sign-in-prompt"
 import ItemsTemplate from "@/modules/cart/templates/items"
 import Summary from "@/modules/cart/templates/summary"
 import { B2BCustomer } from "@/types/global"
@@ -25,42 +24,41 @@ const CartTemplate = ({ customer }: { customer: B2BCustomer | null }) => {
   )
 
   return (
-    <div className="min-h-[100vh] pt-[160px]">
-      <div className="content-container" data-testid="cart-container">
-        {cart?.items?.length ? (
-          <div>
-            <div className="flex flex-col py-6 gap-y-6">
-              <div className="pb-3 flex items-center">
-                <Heading className="text-white">
-                  You have {totalItems} items in your cart
-                </Heading>
+    <div className="min-h-[100vh] pt-[160px] page-background">
+      <div
+        className="content-container !bg-transparent max-w-full flex justify-center items-center"
+        data-testid="cart-container"
+      >
+        {cart?.items && (
+          <div className="flex flex-col py-6 gap-y- 6 bg-transparent max-w-[1300px] flex-1">
+            <div className="pb-3 flex items-center bg-transparent">
+              <Heading className="text-white">
+                You have {totalItems} items in your cart
+              </Heading>
+            </div>
+
+            <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-2 !bg-transparent">
+              <div className="flex flex-col gap-y-2">
+                {cart?.approvals && cart.approvals.length > 0 && (
+                  <ApprovalStatusBanner cart={cart} />
+                )}
+                <ItemsTemplate cart={cart} />
               </div>
-              <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-2">
-                <div className="flex flex-col gap-y-2">
-                  {!customer && <SignInPrompt />}
-                  {cart?.approvals && cart.approvals.length > 0 && (
-                    <ApprovalStatusBanner cart={cart} />
+              <div className="relative bg-transparent">
+                <div className="flex flex-col gap-y-8 sticky top-20">
+                  {cart && cart.region && (
+                    <Summary
+                      customer={customer}
+                      spendLimitExceeded={spendLimitExceeded}
+                    />
                   )}
-                  <ItemsTemplate cart={cart} />
-                </div>
-                <div className="relative">
-                  <div className="flex flex-col gap-y-8 sticky top-20">
-                    {cart && cart.region && (
-                      <Summary
-                        customer={customer}
-                        spendLimitExceeded={spendLimitExceeded}
-                      />
-                    )}
-                  </div>
                 </div>
               </div>
             </div>
           </div>
-        ) : (
-          <div>
-            <EmptyCartMessage />
-          </div>
         )}
+
+        {!cart?.items && <EmptyCartMessage />}
       </div>
     </div>
   )

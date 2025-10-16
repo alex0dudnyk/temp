@@ -954,8 +954,8 @@ body {
   
   /* Checkout page theme styles */
   .fc-theme .content-container {
-    background: var(--fc-bg) !important;
-    color: var(--fc-text) !important;
+    background: var(--fc-bg);
+    color: var(--fc-text);
   }
   
   .wow-theme .content-container {
@@ -1047,7 +1047,7 @@ body {
   
   /* Checkout form containers */
   .fc-theme .content-container .grid {
-    background: var(--fc-bg) !important;
+    background: var(--fc-bg);
   }
   
   .wow-theme .content-container .grid {
@@ -1056,7 +1056,7 @@ body {
   
   /* Checkout form headings */
   .fc-theme .content-container h2 {
-    color: var(--fc-text) !important;
+    color: var(--fc-text);
   }
   
   .wow-theme .content-container h2 {
@@ -1065,7 +1065,7 @@ body {
   
   /* Checkout form text */
   .fc-theme .content-container .text-small-regular {
-    color: var(--fc-text) !important;
+    color: var(--fc-text);
   }
   
   .wow-theme .content-container .text-small-regular {
@@ -1087,7 +1087,7 @@ body {
   
   /* General checkout page styling */
   .fc-theme .content-container {
-    background: var(--fc-bg) !important;
+    background: var(--fc-bg);
   }
   
   .wow-theme .content-container {
@@ -1119,7 +1119,7 @@ body {
   .fc-theme .content-container p,
   .fc-theme .content-container span,
   .fc-theme .content-container div {
-    color: var(--fc-text) !important;
+    color: var(--fc-text);
   }
   
   .wow-theme .content-container p,
