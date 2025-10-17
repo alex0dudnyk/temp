@@ -51,7 +51,7 @@ const LoginTemplate = ({ regions }: { regions: HttpTypes.StoreRegion[] }) => {
   }
 
   return (
-    <div className="flex justify-center items-center p-6 small:p-0 h-[calc(100vh-85px)] page-background">
+    <div className="flex justify-center items-center p-4 small:p-0 h-[calc(100vh-85px)] page-background">
       {currentView === LOGIN_VIEW.LOG_IN ? (
         <Login setCurrentView={updateView} />
       ) : (

@@ -24,7 +24,7 @@ const Login = ({ setCurrentView }: Props) => {
       className="max-w-[40rem] w-full h-full flex flex-col justify-center items-center gap-8 my-auto mt-14"
       data-testid="login-page"
     >
-      <Text className="text-[2rem] text-primary font-semibold">
+      <Text className="text-[2rem] leading-[1.2] text-center text-primary font-semibold">
         {t("loginCTA")}
       </Text>
       <form className="w-full max-w-[25rem]" action={formAction}>
