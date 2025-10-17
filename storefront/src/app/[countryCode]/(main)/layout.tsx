@@ -9,6 +9,7 @@ import FreeShippingPriceNudge from "@/modules/shipping/components/free-shipping-
 import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
 // import { ArrowUpRightMini, ExclamationCircleSolid } from "@medusajs/icons"
 import { Metadata } from "next"
+import TabBar from "@/modules/layout/templates/tab-bar"
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
@@ -43,6 +44,7 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
       {props.children}
 
       <Footer />
+      <TabBar />
 
       {cart && freeShippingPrices && (
         <FreeShippingPriceNudge

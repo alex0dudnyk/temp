@@ -21,7 +21,7 @@ export const NavClient: React.FC<NavClientProps> = ({ customer, cart, children }
   const flexDirection = isRTL ? "row-reverse" : undefined;
 
   return (
-    <div className="fixed w-full z-50 p-8">
+    <div className="fixed w-full z-50 p-8 hidden lg:block">
       <header
         className={`max-w-[1300px] h-20 mx-auto header-container rounded-[20px] border flex justify-between items-center px-[30px] ${flexDirection}`}
         style={{ backgroundColor: colors.header, color: colors.text, borderColor: colors.accent }}
