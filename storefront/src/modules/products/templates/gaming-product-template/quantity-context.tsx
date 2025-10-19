@@ -27,8 +27,8 @@ export function QuantityProvider({
 
 export function useQuantity() {
   const context = useContext(QuantityContext)
-  if (context === undefined) {
-    throw new Error('useQuantity must be used within a QuantityProvider')
-  }
+  // if (context === undefined) {
+  //   throw new Error('useQuantity must be used within a QuantityProvider')
+  // }
   return context
 }
