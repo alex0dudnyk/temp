@@ -80,7 +80,7 @@ export default function GamingProductActions({
           {t("estimatedDeliveryTime")}
         </p>
         <p>
-          Buy {getValues("coins") * requiredQuantity} {product.type?.value || "Coins"}
+          Buy {getValues("coins")} {product.type?.value || "Coins"}
         </p>
       </div>
 
