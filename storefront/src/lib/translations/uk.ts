@@ -91,6 +91,11 @@ export const uk = {
   companyZip: 'Поштовий індекс компанії',
   selectCountry: 'Оберіть країну',
   selectCurrency: 'Оберіть валюту',
+  rememberMe: 'Запам\'ятати мене',
+  loginCTA: 'Увійдіть для швидшого оформлення',
+  registerCTA: 'Зареєструйте свій акаунт',
+  agreement: 'Я приймаю Умови використання та Політику конфіденційності',
+  alreadyMember: 'Вже маєте обліковий запис?',
   
   // Products
   selectOptions: 'Оберіть опції',

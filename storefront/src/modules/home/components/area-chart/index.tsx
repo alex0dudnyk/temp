@@ -14,18 +14,25 @@ import { HttpTypes } from "@medusajs/types"
 const generateMockData = (requiredPrice: number): any => {
   const baseTimes = ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"]
 
-
   const data = baseTimes.map((time) => {
-    const deviation = (Math.random() * 4 - 2)
-    const price = parseFloat((requiredPrice + deviation).toFixed(2))
+    const deviationRange = requiredPrice * 4;
+    const deviation = Math.random() * deviationRange - deviationRange / 2;
+    const modulePrice = parseFloat((requiredPrice + deviation).toFixed(2));
+    const price = Math.max(0.01, modulePrice)
 
     return { time, price }
   })
 
+  const prices = data.map((d) => d.price);
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
+
+  // add some delta
+  const padding = (maxPrice - minPrice) * 0.1;
   const domain: [number, number] = [
-    Math.max(0, requiredPrice - 2),
-    requiredPrice + 2,
-  ]
+    Math.max(0.01, +(minPrice - padding).toFixed(2)),
+    +(maxPrice + padding).toFixed(2),
+  ];
 
   return { data, domain }
 }
@@ -58,7 +65,7 @@ export const PriceChart = memo(({ isPdp, variant }: IPriceChart) => {
   const requiredPrice = variant.calculated_price.calculated_amount || 0;
   const requiredQuantity = variant.metadata?.required_quantity as number || 1;
 
-  const mockData = useMemo(() => generateMockData(requiredPrice), [requiredPrice])
+  const mockData =  generateMockData(requiredPrice)
 
   return (
     <div className="w-full h-80 bg-transparent rounded-xl shadow-md p-4 overflow-hidden flex flex-col">
@@ -98,26 +105,9 @@ export const PriceChart = memo(({ isPdp, variant }: IPriceChart) => {
               tickSize={0.2}
               interval={0}
               tickFormatter={(time) => time}
-              // renderTick={(props) => {
-              //     const { x, y, payload } = props;
-              //     return (
-              //         <g key={payload.value}>
-              //             <text x={x} y={y + 8} textAnchor="middle" fill="#000" fontSize="12">{payload.value}</text>
-              //             <line
-              //                 x1={x}
-              //                 y1={y - 4}
-              //                 x2={x}
-              //                 y2={10}
-              //                 stroke="#BDBDBD"
-              //                 strokeDasharray="3 3"
-              //                 strokeWidth={1}
-              //             />
-              //         </g>
-              //     );
-              // }}
             />
             <YAxis
-              tickFormatter={(value) => `$${value}`}
+              tickFormatter={(value) => `$${(value.toFixed(2))}`}
               domain={mockData.domain}
               axisLine={false}
               tickLine={false}

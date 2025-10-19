@@ -2,12 +2,23 @@
 
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
-import { getVariantPrice } from "@/lib/util/get-variant-price"
+import { debounce } from "lodash"
+import {
+  getCurrentCoinsPrice,
+  getVariantPrice,
+} from "@/lib/util/get-variant-price"
 import VariantQuantityRangeInput from "@/modules/common/components/variant-quantity-range-input"
 import { HttpTypes } from "@medusajs/types"
 import { useSearchParams } from "next/navigation"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, useCallback, useRef } from "react"
 import { useQuantity } from "./quantity-context"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
+import {
+  GamingProductInfo_FormSchema,
+  gamingProductInfo_Schema,
+} from "@/lib/schemas"
 
 const formatQuantity = (quantity: number) => {
   if (quantity >= 1000) {
@@ -22,7 +33,9 @@ interface GamingProductInfoProps {
   variantId: string
 }
 
-const popularAmounts = [300000, 700000, 900000, 10000000]
+const popularAmounts = [30000, 70000, 90000, 100000]
+
+type SchemaType = z.infer<GamingProductInfo_FormSchema>
 
 export default function GamingProductInfo({
   product,
@@ -42,73 +55,75 @@ export default function GamingProductInfo({
   if (!variant) {
     return null
   }
-  const maxQuantity = variant.inventory_quantity || 0
+
+  const maxQuantityPacks = variant?.inventory_quantity || 0
   const variantPrice = useMemo(() => getVariantPrice(variant), [variant])
-  const requiredQuantity =
-    typeof variant.metadata?.required_quantity === "number"
-      ? variant.metadata.required_quantity
-      : 1
+  const packPrice = variantPrice?.calculated_price_number || 0
+  const requiredQuantity = (variant.metadata?.required_quantity as number) || 1
 
-  const [selectedPrice, setSelectedPrice] = useState(
-    variantPrice?.calculated_price_number || 0
-  )
-  const { selectedQuantity, setSelectedQuantity } = useQuantity()
+  const schema = gamingProductInfo_Schema({
+    minQuantity: requiredQuantity,
+    maxPacks: variant.inventory_quantity || 0,
+    priceForMinQuantity: variantPrice?.calculated_price_number || 0,
+  })
 
+  const {
+    register,
+    watch,
+    setValue,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SchemaType>({
+    resolver: zodResolver(schema),
+    mode: "onChange",
+    reValidateMode: "onChange",
+    defaultValues: {
+      price: getCurrentCoinsPrice({
+        selectedQuantity: quantityFromUrl || requiredQuantity,
+        variantPrice: variantPrice?.calculated_price_number,
+      }),
+      coins: quantityFromUrl * requiredQuantity || requiredQuantity,
+      packs: quantityFromUrl || 1,
+    },
+  })
+
+  const price = watch("price")
+  const coins = watch("coins")
+  const packs = watch("packs")
+
+  // ..... price ...... //
   useEffect(() => {
-    if (selectedQuantity < requiredQuantity / 1000) {
-      setSelectedQuantity(requiredQuantity / 1000)
-    }
-  }, [selectedQuantity])
+    const newPacks = Math.round(price / packPrice)
+    const newCoins = newPacks * requiredQuantity
+    if (newPacks !== packs)
+      setValue("packs", Math.min(newPacks, maxQuantityPacks), {
+        shouldValidate: true,
+      })
+    if (newCoins !== coins)
+      setValue("coins", newCoins, { shouldValidate: true })
+  }, [price])
 
-  const [inputPrice, setInputPrice] = useState(selectedPrice)
-  const [inputQuantity, setInputQuantity] = useState(selectedQuantity)
+  // ..... coins ...... //
+  useEffect(() => {
+    const newPacks = Math.round(coins / requiredQuantity)
+    const newPrice = newPacks * packPrice
+    if (newPacks !== packs)
+      setValue("packs", Math.min(newPacks, maxQuantityPacks), { shouldValidate: true })
+    if (newPrice !== price) setValue("price", newPrice, { shouldValidate: true })
+  }, [coins])
 
-  const requiredQuantityK = requiredQuantity / 1000
+  // ..... packs ...... //
+  useEffect(() => {
+    const newPrice = packs * packPrice
+    const newCoins = packs * requiredQuantity
+    if (newPrice !== price)
+      setValue("price", newPrice, { shouldValidate: true })
+    if (newCoins !== coins) setValue("coins", newCoins, { shouldValidate: true })
+  }, [packs])
 
-  const pricePerPackage = variantPrice?.calculated_price_number || 0
 
-  const getRoundedToRequiredQuantity = (quantity: number) => {
-    return (
-      Math.max(1, Math.floor(quantity / requiredQuantityK)) * requiredQuantityK
-    )
-  }
 
-  const getRoundedToPricePerPackage = (price: number) =>
-    Math.max(0.1, Math.floor(price / pricePerPackage)) * pricePerPackage
-
-  const setNormalizedQuantity = (quantity: number) => {
-    const roundedQuantity = getRoundedToRequiredQuantity(quantity)
-    setSelectedQuantity(roundedQuantity)
-    setInputQuantity(roundedQuantity)
-
-    const price = getRoundedToPricePerPackage(
-      (roundedQuantity / requiredQuantityK) * pricePerPackage
-    )
-    setSelectedPrice(price)
-    setInputPrice(price)
-  }
-  const setNormalizedPrice = (price: number) => {
-    const roundedPrice = getRoundedToPricePerPackage(price)
-
-    setSelectedPrice(roundedPrice)
-    setInputPrice(roundedPrice)
-
-    const roundedQuantity = getRoundedToRequiredQuantity(
-      (roundedPrice / pricePerPackage) * requiredQuantityK
-    )
-    setSelectedQuantity(roundedQuantity)
-    setInputQuantity(roundedQuantity)
-  }
-
-  const onPriceBlur = () => {
-    setNormalizedPrice(inputPrice)
-  }
-  const onQuantityBlur = () => {
-    setNormalizedQuantity(inputQuantity)
-  }
-  const onQuantityRangeInputChange = (value: number) => {
-    setNormalizedQuantity(value)
-  }
+  const hasError = !!errors.price || !!errors.coins || !!errors.packs
 
   return (
     <div className="bg-gray-600/30 rounded-[20px] p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card">
@@ -128,46 +143,38 @@ export default function GamingProductInfo({
             </p>
           </div>
 
+          <div className={`w-full mb-4 grid grid-cols-[7fr_10fr] text-center text-xl font-bold ${
+              hasError ? "text-red-600" : "text-[#2B4C3F]"
+          }`}>
+            <span>Price: $</span>
+            <span>Quantity: K</span>
+          </div>
+
+          {/* price */}
           <div className="w-full bg-[#D9F6E8] rounded-[20px] mb-6 grid grid-cols-[7fr_10fr] text-center text-xl font-semibold border border-[#C3DDD1]">
             <input
-              name={"price"}
               type="number"
               min={0.1}
-              step={0.01}
-              value={inputPrice}
-              onChange={(e) => {
-                setInputPrice(Number(e.target.value))
-              }}
-              onBlur={() => onPriceBlur()}
+              {...register("price", { valueAsNumber: true })}
               className="
-                flex items-center justify-center text-center bg-transparent border-none outline-none
-                [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
-              "
+      flex items-center justify-center text-center bg-transparent border-none outline-none
+      [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
+    "
             />
+            {/* coins */}
             <div className="grid place-items-center bg-[#BDEFDB] outline outline-1 outline-[#9BC6B4] rounded-[20px] py-4">
               <div className="relative w-full">
                 <input
-                  name={"quantity"}
                   type="number"
-                  min={1}
-                  step={1}
-                  value={inputQuantity}
-                  onChange={(e) => {
-                    const raw = Number(e.target.value)
-                    const val = Number.isFinite(raw)
-                      ? Math.max(1, Math.floor(raw))
-                      : 1
-                    setInputQuantity(val)
-                  }}
-                  onBlur={() => onQuantityBlur()}
+                  {...register("coins", { valueAsNumber: true })}
+                  min={requiredQuantity}
+                  step={requiredQuantity}
+                  max={maxQuantityPacks * requiredQuantity}
                   className="
-                    flex items-center justify-center text-center bg-transparent border-none outline-none w-full pr-6
-                    [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
-                  "
+          flex items-center justify-center text-center bg-transparent border-none outline-none w-full pr-6
+          [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
+        "
                 />
-                <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-ui-fg-subtle">
-                  K
-                </span>
               </div>
             </div>
           </div>
@@ -176,11 +183,19 @@ export default function GamingProductInfo({
             <div className="relative">
               <VariantQuantityRangeInput
                 variant={variant}
-                selectedQuantity={selectedQuantity}
-                onChange={(value) => onQuantityRangeInputChange(value)}
+                selectedQuantity={packs}
+                onChange={(value) => setValue("packs", value as number)}
               />
             </div>
           </div>
+
+          {errors.coins && (
+            <p className="text-red-500 text-sm mt-1">{errors.coins.message}</p>
+          )}
+
+          {errors.price && (
+            <p className="text-red-500 text-sm mt-1">{errors.price.message}</p>
+          )}
 
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
@@ -189,7 +204,7 @@ export default function GamingProductInfo({
                 <p
                   key={index}
                   onClick={() => {
-                    setNormalizedQuantity(amount)
+                    setValue("coins", amount, { shouldValidate: true })
                   }}
                   className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]"
                 >

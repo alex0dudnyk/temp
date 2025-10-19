@@ -69,7 +69,7 @@ const CartDrawer = ({
 
     open()
 
-    const timer = setTimeout(close, 5000)
+    const timer = setTimeout(close, 500000)
 
     setActiveTimer(timer)
   }

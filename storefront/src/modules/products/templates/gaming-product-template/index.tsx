@@ -109,7 +109,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   }
 
   return (
-      <div className="min-h-screen product-page pt-[140px]">
+      <div className="min-h-screen page-background pt-[140px]">
         {/* Hero Section */}
         <div className="py-8">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
