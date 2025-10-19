@@ -1,6 +1,5 @@
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import LogoIcon from "@/modules/common/icons/logo"
 import MedusaCTA from "@/modules/layout/components/medusa-cta"
+import { NavigationHeader } from "@/modules/layout/templates/nav"
 
 export default function CheckoutLayout({
   children,
@@ -9,7 +8,8 @@ export default function CheckoutLayout({
 }) {
   return (
     <div className="mb-2 w-full relative small:min-h-screen">
-      <div className="h-16">
+        <NavigationHeader />
+      {/*<div className="h-16">
         <nav className="flex h-full items-center content-container justify-between">
           <LocalizedClientLink className="hover:text-blue-300" href="/">
             <h1 className="text-base font-medium flex items-center text-white">
@@ -18,8 +18,11 @@ export default function CheckoutLayout({
             </h1>
           </LocalizedClientLink>
         </nav>
-      </div>
-      <div className="relative" data-testid="checkout-container">
+      </div>*/}
+      <div
+        className="relative page-background pt-[100px]"
+        data-testid="checkout-container"
+      >
         {children}
       </div>
       <div className="py-4 w-full flex items-center justify-center">
