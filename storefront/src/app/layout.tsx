@@ -1,7 +1,10 @@
 import { getBaseURL } from "@/lib/util/env"
 import { Toaster } from "@medusajs/ui"
 import { Analytics } from "@vercel/analytics/next"
-import { GeistSans } from "geist/font/sans"
+import "@fontsource/manrope/400.css"
+import "@fontsource/manrope/500.css"
+import "@fontsource/manrope/600.css"
+import "@fontsource/manrope/700.css"
 import { Metadata } from "next"
 import { ThemeProvider } from "@/lib/context/theme-context"
 import { LanguageProvider } from "@/lib/context/language-context"
@@ -13,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout(props: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-mode="light" className={GeistSans.variable}>
+    <html lang="en" data-mode="light">
       <body>
         <LanguageProvider>
           <ThemeProvider>

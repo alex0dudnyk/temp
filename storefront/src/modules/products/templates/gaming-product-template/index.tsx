@@ -10,7 +10,7 @@ import GamingProductInfo from "./gaming-product-info"
 import { QuantityProvider } from "./quantity-context"
 import { useTranslation } from "@/hooks/use-translation"
 import ToggleSwitcher from "@/modules/home/components/toggle-switch"
-import PriceChart from "@/modules/home/components/area-chart"
+import { PriceChart } from "@/modules/home/components/area-chart"
 
 type GamingProductTemplateProps = {
   product: HttpTypes.StoreProduct
@@ -109,7 +109,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   }
 
   return (
-      <div className="min-h-screen product-page pt-[140px]">
+      <div className="min-h-screen page-background pt-[140px]">
         {/* Hero Section */}
         <div className="py-8">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -178,7 +178,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
         <div className="pt-8">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="w-full h-auto border border-gray-500 rounded-[20px] theme-card place-items-center bg-amber-50">
-              <PriceChart isPdp />
+              <PriceChart isPdp variant={variant} />
             </div>
           </div>
         </div>

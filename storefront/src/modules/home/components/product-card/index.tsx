@@ -6,7 +6,8 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import VariantQuantityRangeInput from "@/modules/common/components/variant-quantity-range-input"
 import { HttpTypes } from "@medusajs/types"
 import { useMemo, useState } from "react"
-import PriceChart from "../area-chart"
+import { PriceChart } from "../area-chart"
+import ThemeButton from "@/modules/common/components/theme-button"
 
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
@@ -52,7 +53,7 @@ export default function ProductCard({
   const productImageUrl = product.images?.[0]?.url || product.thumbnail
 
   return (
-    <div className="grid grid-rows-1 lg:grid-cols-[7fr_4fr] gap-6">
+    <div className="grid grid-rows-1 lg:grid-cols-[383fr_257fr] gap-6">
       {/* Product Card */}
       <div className="bg-gray-600/30 rounded-[20px] p-[20px] border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card flex-1">
         <div className="flex flex-col">
@@ -92,7 +93,7 @@ export default function ProductCard({
                   </p>
                   <p className="text-2xl">-</p>
                   <p className="text-4xl font-bold">
-                    {variantPrice ? "$" + calculatePrice : "N/A"}
+                    {variantPrice ? `$${calculatePrice.toFixed(2)}` : "N/A"}
                   </p>
                 </div>
               </div>
@@ -142,9 +143,10 @@ export default function ProductCard({
 
             <LocalizedClientLink
               href={`/products/${product.handle}/${variant.id}?quantity=${selectedQuantity}`}
-              className="text-[white] grid place-items-center h-10 px-10 rounded-full transition-colors duration-200 theme-more-button"
             >
-              {t("more")}
+              <ThemeButton variant="action">
+                {t("more")}
+              </ThemeButton>
             </LocalizedClientLink>
           </div>
         </div>
@@ -152,10 +154,10 @@ export default function ProductCard({
 
       {/* Price Chart - Desktop: right side, Mobile: below */}
       <div
-        className="lg:w-96 w-full flex-shrink-0 rounded-[20px]"
+        className="w-full flex-shrink-0 rounded-[20px]"
         style={{ backgroundColor: "rgba(255, 255, 255, 0.5)" }}
       >
-        <PriceChart />
+        <PriceChart variant={variant} />
       </div>
     </div>
   )

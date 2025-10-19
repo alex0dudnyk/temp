@@ -22,7 +22,7 @@ export default function ActiveNavLink({ href, children, className = "" }: Active
   return (
     <LocalizedClientLink 
       href={href} 
-      className={`nav-link ${isActive ? 'active' : ''} ${className}`}
+      className={`nav-link ${isActive ? 'active font-bold' : ''} ${className}`}
     >
       {children}
     </LocalizedClientLink>

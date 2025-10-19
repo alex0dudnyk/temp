@@ -7,8 +7,8 @@ export default function Footer() {
   const { t } = useTranslation()
   
   return (
-    <footer>
-      <div className="content-container flex justify-between max-w-7xl p-8">
+    <footer className="hidden lg:block">
+      <div className="flex justify-between max-w-[1300px] py-8 mx-auto">
         <Text className="text-[1.25rem]">
           © {new Date().getFullYear()} Gaming Coins. {t('allRightsReserved')}
         </Text>

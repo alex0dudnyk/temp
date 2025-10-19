@@ -13,3 +13,16 @@ export const getVariantPrice = (variant: HttpTypes.StoreProductVariant) => {
     currency_code: variantPrice.currency_code,
   }
 }
+
+interface ICoinsPriceData {
+  selectedQuantity: number
+  variantPrice: number | null | undefined
+}
+
+export const getCurrentCoinsPrice = ({
+  selectedQuantity,
+  variantPrice,
+}: ICoinsPriceData): number => {
+  const res = selectedQuantity * (variantPrice || 0)
+  return parseFloat(res.toFixed(2))
+}

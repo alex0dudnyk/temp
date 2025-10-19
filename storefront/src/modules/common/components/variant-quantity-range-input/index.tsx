@@ -30,6 +30,7 @@ const VariantQuantityRangeInput = ({
   return (
     <>
       <RangeInput
+        coinsInPack={requiredQuantity}
         minQuantity={minQuantity}
         maxQuantity={maxQuantity}
         selectedQuantity={selectedQuantity}
