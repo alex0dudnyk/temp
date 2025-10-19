@@ -1,6 +1,7 @@
 import { HTMLAttributes, ReactNode } from "react"
 
 import { FormProvider, UseFormReturn } from "react-hook-form"
+import { CustomNativeInput } from "@/lib/form/custom-native-input"
 
 export interface FormProps extends HTMLAttributes<HTMLFormElement> {
   children: ReactNode
@@ -17,3 +18,5 @@ export const Form = ({ methods, children, onSubmit, ...rest }: FormProps) => {
     </FormProvider>
   )
 }
+
+Form.CustomNativeInput = CustomNativeInput
