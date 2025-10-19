@@ -16,14 +16,14 @@ export default async function OrderCompletedTemplate({
 }: OrderCompletedTemplateProps) {
   return (
     <>
-      <div className="min-h-screen from-blue-50 to-white flex flex-col items-center justify-center px-4 py-10">
+      <div className="min-h-screen from-blue-50 to-white flex flex-col items-center justify-center px-4 py-10 page-background">
         {/* Order header */}
-        <div className="max-w-[1300px] w-full bg-white flex flex-col gap-6">
+        <div className="max-w-[1300px] w-full flex flex-col gap-6 bg-transparent">
           <Heading
             level="h1"
             className="flex flex-col gap-y-3 text-ui-fg-base text-3xl w-full flex-1 px-2"
           >
-            <span className="text-sm text-gray-400">
+            <span className="text-sm text-gray-700">
               Order - #{order.display_id}
             </span>
             <span className="text-xl font-semibold text-gray-800">

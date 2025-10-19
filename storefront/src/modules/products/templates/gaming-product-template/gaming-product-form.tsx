@@ -7,12 +7,8 @@ import GamingProductActions from "@/modules/products/templates/gaming-product-te
 import { toast } from "@medusajs/ui"
 import { addToCartEventBus } from "@/lib/data/cart-event-bus"
 import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
 import { getCurrentCoinsPrice, getVariantPrice } from "@/lib/util"
-import {
-  GamingProductInfo_FormSchema,
-  gamingProductInfo_Schema,
-} from "@/lib/schemas"
+import { GamingProductInfo_FormSchema } from "@/lib/schemas"
 import { HttpTypes } from "@medusajs/types"
 import { useSearchParams } from "next/navigation"
 
@@ -39,22 +35,13 @@ export const GamingProductForm: FC<IGamingProductForm_Props> = ({
   //const packPrice = variantPrice?.calculated_price_number || 0
   const requiredQuantity = (variant.metadata?.required_quantity as number) || 1
 
-  const schema = gamingProductInfo_Schema({
-    minQuantity: requiredQuantity,
-    maxPacks: variant.inventory_quantity || 0,
-    priceForMinQuantity: variantPrice?.calculated_price_number || 0,
-  })
-
-  const methods = useForm<GamingProductInfo_FormSchema>({
-    resolver: zodResolver(schema),
-    mode: "onChange",
-    reValidateMode: "onChange",
+  const methods = useForm({
     defaultValues: {
       price: getCurrentCoinsPrice({
         selectedQuantity: quantityFromUrl || 1,
         variantPrice: variantPrice?.calculated_price_number,
       }),
-      coins: quantityFromUrl || 1,
+      coins: quantityFromUrl * requiredQuantity || requiredQuantity,
       packs: quantityFromUrl || 1,
     },
   })
@@ -65,8 +52,6 @@ export const GamingProductForm: FC<IGamingProductForm_Props> = ({
       return
     }
     try {
-
-      toast.loading("Adding to cart...", {duration: 1000})
       //Add to cart with the selected quantity
       addToCartEventBus.emitCartAdd({
         lineItems: [
@@ -75,11 +60,12 @@ export const GamingProductForm: FC<IGamingProductForm_Props> = ({
               ...variant,
               product,
             },
-            quantity: data.coins,
+            quantity: data.packs,
           },
         ],
         regionId: region.id,
       })
+      toast.success("Added to cart")
     } catch (error) {
       console.error("Error during purchase:", error)
       toast("Error occurred during purchase. Please try again.")

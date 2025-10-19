@@ -5,13 +5,11 @@ import { useTheme } from "@/lib/context/theme-context"
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import VariantQuantityRangeInput from "@/modules/common/components/variant-quantity-range-input"
 import { HttpTypes } from "@medusajs/types"
-import {
-  useMemo,
-} from "react"
+import { useMemo } from "react"
 import { useFormContext } from "react-hook-form"
 import { GamingProductInfo_FormSchema } from "@/lib/schemas"
 import { CustomNativeInput } from "@/lib/form"
-import { buildPureDigit } from "@/lib/util"
+import { buildPureDigit, normalizeCoins, normalizePrice } from "@/lib/util"
 
 const formatQuantity = (quantity: string) => {
   if (+quantity >= 1000) {
@@ -26,7 +24,7 @@ interface GamingProductInfoProps {
   variantId: string
 }
 
-const popularAmounts = ["30", "70", "90", "100"]
+const popularAmounts = [300000, 700000, 900000, 1000000]
 
 export default function GamingProductInfo({
   product,
@@ -49,6 +47,7 @@ export default function GamingProductInfo({
   const variantPrice = useMemo(() => getVariantPrice(variant), [variant])
   const packPrice = variantPrice?.calculated_price_number || 0
   const requiredQuantity = (variant.metadata?.required_quantity as number) || 1
+  const maxQuantity = maxQuantityPacks * requiredQuantity
 
   const {
     watch,
@@ -57,26 +56,45 @@ export default function GamingProductInfo({
   } = useFormContext<GamingProductInfo_FormSchema>()
 
   const coins = watch("coins")
+  const price = watch("price")
+  const packs = watch("packs")
 
   const handleCoinsChange = (e: any) => {
     const value = +buildPureDigit(e.target.value || e.currentTarget.value)
-
     if (value !== coins) {
-      setValue("coins", value >= maxQuantityPacks ? maxQuantityPacks : value, {
-        shouldValidate: true,
-      })
-      const newPrice =
-        value >= maxQuantityPacks
-          ? maxQuantityPacks * packPrice
-          : value * packPrice
-      setValue("price", +newPrice.toFixed(2), { shouldValidate: true })
-      setValue("packs", value >= maxQuantityPacks ? maxQuantityPacks : value, {
-        shouldValidate: true,
-      })
+      setValue("coins", value)
     }
   }
 
-  const hasError = !!errors.price || !!errors.coins || !!errors.packs
+  const handleCoinsBlur = (e: any) => {
+    const value = e.target.value
+    const data = {
+      userCoins: value,
+      maxStock: maxQuantity,
+      coinsInPack: requiredQuantity,
+      pricePerPack: packPrice,
+    }
+    const { correctCoins, correctPrice } = normalizeCoins(data)
+    setValue("coins", correctCoins)
+    setValue("price", +correctPrice.toFixed(2))
+    setValue("packs", correctCoins / requiredQuantity)
+  }
+
+  const handlePriceBlur = (e: any) => {
+    const value = e.target.value
+    const data = {
+      userPrice: value,
+      maxStock: maxQuantity,
+      coinsInPack: requiredQuantity,
+      pricePerPack: packPrice,
+    }
+    const { correctCoins, correctPrice } = normalizePrice(data)
+    setValue("coins", correctCoins)
+    setValue("price", +correctPrice.toFixed(2))
+    setValue("packs", correctCoins / requiredQuantity)
+  }
+
+  //const hasError = !!errors.price || !!errors.coins || !!errors.packs
 
   return (
     <div className="bg-gray-600/30 rounded-[20px] p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card">
@@ -97,9 +115,7 @@ export default function GamingProductInfo({
           </div>
 
           <div
-            className={`w-full mb-4 grid grid-cols-[7fr_10fr] text-center text-xl font-bold ${
-              hasError ? "text-red-600" : "text-[#2B4C3F]"
-            }`}
+            className={`w-full mb-4 grid grid-cols-[7fr_10fr] text-center text-xl font-bold text-[#2B4C3F]`}
           >
             <span>Price: $</span>
             <span>Quantity: K</span>
@@ -108,9 +124,11 @@ export default function GamingProductInfo({
           {/* price */}
           <div className="w-full bg-[#D9F6E8] rounded-[20px] mb-6 grid grid-cols-[7fr_10fr] text-center text-xl font-semibold border border-[#C3DDD1]">
             <CustomNativeInput
-              readOnly
+              type={"number"}
+              value={price}
               autoComplete={"off"}
               name="price"
+              onBlur={handlePriceBlur}
               className="
       flex items-center justify-center text-center bg-transparent border-none outline-none
       [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
@@ -124,7 +142,9 @@ export default function GamingProductInfo({
                   name="coins"
                   autoComplete={"off"}
                   value={coins}
+                  type={"number"}
                   onChange={handleCoinsChange}
+                  onBlur={handleCoinsBlur}
                   className="
           flex items-center justify-center text-center bg-transparent border-none outline-none w-full pr-6
           [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
@@ -138,9 +158,10 @@ export default function GamingProductInfo({
             <div className="relative">
               <VariantQuantityRangeInput
                 variant={variant}
-                selectedQuantity={coins}
+                selectedQuantity={packs}
                 onChange={(value) => {
-                  setValue("coins", value)
+                  setValue("packs", value)
+                  setValue("coins", value * requiredQuantity)
                   setValue("price", +(value * packPrice).toFixed(2))
                 }}
               />
@@ -163,10 +184,10 @@ export default function GamingProductInfo({
                   type={"button"}
                   key={index}
                   value={amount}
-                  onClick={handleCoinsChange}
+                  onClick={handleCoinsBlur}
                   className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]"
                 >
-                  {formatQuantity(amount)}
+                  {formatQuantity(amount.toString())}
                 </button>
               ))}
             </div>
