@@ -89,14 +89,14 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
         </RequestQuotePrompt>
       )}*/}
       {/*<CartToCsvButton cart={cart} />*/}
-      <Button
-        onClick={handleEmptyCart}
-        className="w-full h-10 rounded-full shadow-borders-base"
-        variant="secondary"
-        disabled={isPendingApproval}
-      >
-        Empty Cart
-      </Button>
+      {/*<Button*/}
+      {/*  onClick={handleEmptyCart}*/}
+      {/*  className="w-full h-10 rounded-full shadow-borders-base"*/}
+      {/*  variant="secondary"*/}
+      {/*  disabled={isPendingApproval}*/}
+      {/*>*/}
+      {/*  Empty Cart*/}
+      {/*</Button>*/}
     </Container>
   )
 }

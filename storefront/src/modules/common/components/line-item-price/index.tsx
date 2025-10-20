@@ -1,4 +1,4 @@
-import { convertToLocale } from "@/lib/util/money"
+import {convertToLocale, convertToLocaleCurrent} from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { clx, Text } from "@medusajs/ui"
 
@@ -25,6 +25,13 @@ const LineItemPrice = ({
   const currentPrice = item.total ?? 0 / item.quantity - adjustmentsSum
 
   const hasReducedPrice = currentPrice < originalPrice
+
+  const convertToLocaleResult = convertToLocaleCurrent({
+    amount: currentPrice,
+    currency_code: currencyCode ?? "eur",
+  })
+
+  console.log("convertToLocaleCurrentResult", convertToLocaleResult)
 
   return (
     <Text
@@ -57,12 +64,14 @@ const LineItemPrice = ({
             )}
           </>
         )}
-        <span className="text-base-regular text-white" data-testid="product-price">
-          {convertToLocale({
-            amount: currentPrice,
-            currency_code: currencyCode ?? "eur",
-          })}
-        </span>
+        <div className="flex items-center justify-center gap-x-[10px]" data-testid="product-price">
+          <p className="font-bold text-[20px] text-[#05295E]">
+            {convertToLocaleResult.amountFormatted}
+          </p>
+          <p className="font-bold text-[16px] !text-[rgba(0, 0, 0, 0.9)]">
+            {convertToLocaleResult.currencySymbol}
+          </p>
+        </div>
       </span>
     </Text>
   )

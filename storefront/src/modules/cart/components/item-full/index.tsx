@@ -8,14 +8,22 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import Spinner from "@/modules/common/icons/spinner"
 import Thumbnail from "@/modules/products/components/thumbnail"
 import { HttpTypes } from "@medusajs/types"
-import { clx, Container, Input } from "@medusajs/ui"
+import { clx, Container, Heading, Input , Divider} from "@medusajs/ui"
 import { startTransition, useEffect, useState } from "react"
+import Image from "next/image"
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
   showBorders?: boolean
   currencyCode: string
   disabled?: boolean
+}
+
+const formatQuantity = (quantity: number) => {
+  if (+quantity >= 1000) {
+    return `${(+quantity / 1000).toFixed(0)}K`
+  }
+  return quantity
 }
 
 const ItemFull = ({
@@ -85,23 +93,90 @@ const ItemFull = ({
   }
 
   const maxQuantity = item.variant?.inventory_quantity ?? 100
+  const coinsPerPack =
+    (item.variant?.metadata?.required_quantity as number) ?? 1
+  const coins = +quantity * coinsPerPack
+
+  console.log("item", item)
 
   return (
     <Container
-      className={clx("flex gap-4 w-full h-full items-center justify-between", {
-        "shadow-none": !showBorders,
-      })}
+      className={clx(
+        "flex gap-[20px] w-full h-full items-center justify-between p-[30px] bg-[#F1FAF7]",
+        {
+          "shadow-none": !showBorders,
+        }
+      )}
     >
-      <div className="flex gap-x-4 items-start">
-        <LocalizedClientLink href={`/products/${item.product_handle}`}>
-          <Thumbnail
-            thumbnail={item.thumbnail}
-            images={["https://dev-gc.slife.guru/static/1757402734109-Group%2067.jpg"]}
-            size="square"
-            type="full"
-            className="bg-gray-600/30 rounded-lg w-20 h-20"
-          />
-        </LocalizedClientLink>
+      <div className={"flex flex-col gap-y-[10px] w-full"}>
+        {/*......... cart title block ..........*/}
+        <h6 className={"font-normal text-[14px] leading-[100%] tracking-[0%]"}>
+          {item.product?.title}
+        </h6>
+
+        <div className="flex gap-x-[20px] justify-between">
+          {/*......... cart icon block ..........*/}
+          <div className="max-w-[80px] max-h-[80px] w-full h-full">
+            <Image
+              src={
+                "https://dev-gc.slife.guru/static/1757402734109-Group%2067.jpg"
+              }
+              loading={"lazy"}
+              alt={"product icon"}
+              width={80}
+              height={80}
+              className={"rounded-[20px]"}
+            />
+          </div>
+
+          {/*......... cart info block ..........*/}
+          <div className="flex flex-col flex-1">
+            <p className="font-normal text-[14px] text-[rgba(0, 0, 0, 0.5)]">
+              Coins
+            </p>
+
+            <p className="text-[#05295E] font-bold text-[16px]">
+              {item.variant?.title}
+              <span className="ml-[10px] font-[Manrope] font-normal text-[14px] capitalize">
+                {" "}
+                PS4 / PS5 | Comfort Trade | Estimated Delivery Time: 2-4 hours
+              </span>
+            </p>
+            {/*......... actions ..........*/}
+            <div className="flex gap-x-[10px] align-center">
+              <button
+                onClick={() => changeQuantity(item.quantity - 1)}
+                disabled={item.quantity <= 1 || disabled}
+                className="text-[2rem] !bg-transparent !text-[#05295E]"
+              >
+                –
+              </button>
+              <div className="px-[12px] py-[6px] bg-green-100 border border-green-200 rounded-2xl text-blue-900 font-normal text-[14px] leading-[100%] tracking-[0%] flex items-center">
+                {formatQuantity(coins)}
+              </div>
+              <button
+                onClick={() => changeQuantity(item.quantity + 1)}
+                disabled={item.quantity >= maxQuantity || disabled}
+                className="text-[2rem] !bg-transparent flex items-center justify-center !text-[#05295E]  hover:bg-gray-600/50"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          {/*......... cart price block ..........*/}
+          <div className="flex flex-col items-start justify-between min-h-full self-stretch">
+            <LineItemPrice
+              className="hidden small:flex"
+              item={item}
+              currencyCode={currencyCode}
+              style="default"
+            />
+          </div>
+        </div>
+        <Divider className={"p-x-[20px]"}/>
+      </div>
+
+      {/*<div className="flex gap-x-4 items-start">
         <div className="flex flex-col gap-y-2 justify-between min-h-full self-stretch">
           <div className="flex flex-col">
             <span className="text-gray-400 text-[0.6rem]">BRAND</span>
@@ -109,9 +184,7 @@ const ItemFull = ({
             <span className="txt-medium-plus text-white">
               {item.product?.title}
             </span>
-            <span className="text-gray-400 text-xs">
-              {item.variant?.title}
-            </span>
+            <span className="text-gray-400 text-xs">{item.variant?.title}</span>
           </div>
           <div className="flex small:flex-row flex-col gap-2">
             <LineItemPrice
@@ -175,15 +248,16 @@ const ItemFull = ({
             />
           </div>
         </div>
-      </div>
-      <div className="flex flex-col items-start justify-between min-h-full self-stretch">
+      </div>*/}
+
+      {/*<div className="flex flex-col items-start justify-between min-h-full self-stretch">
         <LineItemPrice
           className="hidden small:flex"
           item={item}
           currencyCode={currencyCode}
           style="default"
         />
-      </div>
+      </div>*/}
     </Container>
   )
 }

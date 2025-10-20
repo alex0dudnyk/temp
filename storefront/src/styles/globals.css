@@ -1074,9 +1074,9 @@ body {
   
   /* Checkout form buttons */
   .fc-theme .content-container button {
-    background: var(--fc-accent) !important;
-    color: white !important;
-    border-color: var(--fc-accent) !important;
+    background: var(--fc-accent) ;
+    color: white;
+    border-color: var(--fc-accent);
   }
   
   .wow-theme .content-container button {
@@ -1166,7 +1166,7 @@ body {
   
   /* Override specific Medusa UI classes */
   .fc-theme .bg-ui-bg-base {
-    background-color: var(--fc-bg) !important;
+    background-color: var(--fc-bg);
   }
   
   .wow-theme .bg-ui-bg-base {
