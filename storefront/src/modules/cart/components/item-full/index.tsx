@@ -96,6 +96,7 @@ const ItemFull = ({
         <LocalizedClientLink href={`/products/${item.product_handle}`}>
           <Thumbnail
             thumbnail={item.thumbnail}
+            images={["https://dev-gc.slife.guru/static/1757402734109-Group%2067.jpg"]}
             size="square"
             type="full"
             className="bg-gray-600/30 rounded-lg w-20 h-20"
