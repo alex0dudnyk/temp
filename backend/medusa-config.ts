@@ -1,6 +1,7 @@
 import { Modules, defineConfig, loadEnv } from "@medusajs/framework/utils";
 import { APPROVAL_MODULE } from "./src/modules/approval";
 import { COMPANY_MODULE } from "./src/modules/company";
+import { PRICE_HISTORY_MODULE } from "./src/modules/price-history";
 import { QUOTE_MODULE } from "./src/modules/quote";
 import { VENDOR_MODULE } from "./src/modules/vendor";
 
@@ -54,6 +55,9 @@ module.exports = defineConfig({
     },
     [APPROVAL_MODULE]: {
       resolve: "./modules/approval",
+    },
+    [PRICE_HISTORY_MODULE]: {
+      resolve: "./modules/price-history",
     },
     [Modules.CACHE]: {
       resolve: "@medusajs/medusa/cache-redis",
