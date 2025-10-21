@@ -33,7 +33,7 @@ const FAQTemplate: React.FC = () => {
 
   return (
     <div className="max-w-[1300px] w-full mx-auto mb-14">
-      <h1 className="text-2xl font-bold mb-6" style={{ color: colors.primary }}>
+      <h1 className="text-[32px] leading-2rem font-bold mb-[30px] text-center" style={{ color: colors.primary }}>
         Frequently Asked Questions
       </h1>
 
@@ -67,4 +67,4 @@ const FAQTemplate: React.FC = () => {
   )
 }
 
-export default FAQTemplate
+export default FAQTemplate;
