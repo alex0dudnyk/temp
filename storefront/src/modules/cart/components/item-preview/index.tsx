@@ -5,6 +5,7 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import Thumbnail from "@/modules/products/components/thumbnail"
 import { HttpTypes } from "@medusajs/types"
 import { clx, Container } from "@medusajs/ui"
+import Image from "next/image";
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
@@ -27,13 +28,25 @@ const ItemPreview = ({ item, showBorders = true, currencyCode }: ItemProps) => {
       )}
     >
       <div className="flex gap-x-4 items-start">
-        <LocalizedClientLink href={`/products/${handle}`}>
-          <Thumbnail
-            thumbnail={item.thumbnail}
-            size="square"
-            className="bg-neutral-100 rounded-lg w-10 h-10"
+        {/*<LocalizedClientLink href={`/products/${handle}`}>*/}
+        {/*  <Thumbnail*/}
+        {/*    thumbnail={item.thumbnail}*/}
+        {/*    size="square"*/}
+        {/*    className="bg-neutral-100 rounded-lg w-10 h-10"*/}
+        {/*  />*/}
+        {/*</LocalizedClientLink>*/}
+
+        <div className="max-w-[80px] max-h-[80px] w-full h-full bg-green-100 rounded-[20px]">
+          <Image
+            src={"/coin.png"}
+            loading={"lazy"}
+            alt={"cart item icon"}
+            width={80}
+            height={80}
+            className={"rounded-[20px]"}
           />
-        </LocalizedClientLink>
+        </div>
+
         <div className="flex flex-col gap-y-2 justify-between min-h-full self-stretch">
           <div className="flex flex-col">
             <span className="txt-medium-plus text-neutral-950">
