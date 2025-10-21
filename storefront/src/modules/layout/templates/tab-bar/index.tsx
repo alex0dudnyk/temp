@@ -50,10 +50,10 @@
 
         const ITEMS: { key: BottomNavKey; label: string; route: string }[] = [
           { key: "home", label: "Home", route: "/" },
-          { key: "about", label: "About", route: "" },
+          { key: "about", label: "About", route: "/about" },
           { key: "cart", label: "Cart", route: "/cart" },
           { key: "profile", label: "Profile", route: "/account" },
-          { key: "faq", label: "FAQ", route: "" },
+          { key: "faq", label: "FAQ", route: "/faq" },
         ];
 
         export default function TabBar({
