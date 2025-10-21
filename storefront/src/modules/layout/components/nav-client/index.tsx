@@ -35,9 +35,6 @@ export const NavClient: React.FC<NavClientProps> = ({ customer, cart, children }
           <ActiveNavLink href="/" className="nav-link">
             {t('home')}
           </ActiveNavLink>
-          <ActiveNavLink href="/about" className="nav-link">
-            {t('about')}
-          </ActiveNavLink>
           <ActiveNavLink href="/faq" className="nav-link">
             {t('faq')}
           </ActiveNavLink>
