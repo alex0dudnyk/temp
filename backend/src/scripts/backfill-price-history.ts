@@ -23,9 +23,8 @@ export default async function backfillPriceHistory({ container, args }: ExecArgs
 
   for (const variantId of variantIds) {
     try {
-      const baseAmount = await getBasePriceAmount(query, variantId)
+      const baseAmount = await getBasePriceAmount(query, variantId, logger)
       if (baseAmount == null) {
-        logger.info(`Skip variant ${variantId}: no base price found`)
         continue
       }
 
@@ -42,7 +41,11 @@ export default async function backfillPriceHistory({ container, args }: ExecArgs
   }
 }
 
-async function getBasePriceAmount(query: RemoteQueryFunction, variantId: string): Promise<number | null> {
+async function getBasePriceAmount(
+  query: RemoteQueryFunction,
+  variantId: string,
+  logger: any
+): Promise<number | null> {
   type VariantWithPrices = { id: string; prices: (AdminPrice & { rules_count: number })[] }
   const { data } = (await query.graph({
     entity: "variant",
@@ -51,9 +54,22 @@ async function getBasePriceAmount(query: RemoteQueryFunction, variantId: string)
   })) as unknown as { data: VariantWithPrices[] }
 
   const variant = data?.[0]
-  if (!variant) return null
+  if (!variant) {
+    logger.info(`Skip variant ${variantId}: variant not found`)
+    return null
+  }
   const base = variant.prices?.find((p) => (p as any).rules_count === 0)
-  return base?.amount ?? null
+  if (!base) {
+    logger.info(
+      `Skip variant ${variantId}: no base price found. Prices: ${JSON.stringify(
+        variant.prices ?? [],
+        null,
+        2
+      )}`
+    )
+    return null
+  }
+  return base.amount
 }
 
 function buildSevenDaysHistoryWithNow(latestAmount: number): Array<{ amount: number; created_at: Date }> {
