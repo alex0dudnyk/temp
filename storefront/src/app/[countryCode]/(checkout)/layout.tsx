@@ -7,10 +7,10 @@ export default function CheckoutLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="mb-2 w-full relative small:min-h-screen">
+    <div className="mb-2 w-full relative small:min-h-screen page-background">
       <NavigationHeader />
       <div
-        className="relative page-background pt-[100px]"
+        className="relative pt-[100px]"
         data-testid="checkout-container"
       >
         {children}
