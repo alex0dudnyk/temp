@@ -7,6 +7,7 @@ export type Theme = 'fc' | 'fifa' | 'wow'
 
 const fifa_colors = {
   header: '#FFFFFF',
+  headerBorder: '#B3B3B3',
   bg: '#E3F5F0',
   text: '#000000',
   textMuted: '#666666',
@@ -24,6 +25,7 @@ const fifa_colors = {
 
 const wow_colors = {
   header: '#07172F',
+  headerBorder: '#333333',
   bg: '#14223D',
   text: '#FFFFFF',
   textMuted: '#CCCCCC',

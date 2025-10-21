@@ -346,7 +346,7 @@ body {
   .nav-link {
     position: relative;
     /*padding: 8px 16px;*/
-    transition: all 0.2s ease;
+    transition: opacity 0.2s ease;
   }
 
   .header-container .nav-link.active::after {
@@ -935,8 +935,8 @@ body {
   
   /* Cart page theme styles */
   .fc-theme [data-testid="cart-container"] {
-    background: var(--fc-bg) !important;
-    color: var(--fc-text) !important;
+    background: var(--fc-bg);
+    color: var(--fc-text);
   }
   
   .wow-theme [data-testid="cart-container"] {
@@ -945,7 +945,7 @@ body {
   }
   
   .fc-theme [data-testid="cart-container"] .text-white {
-    color: var(--fc-text) !important;
+    color: var(--fc-text);
   }
   
   .wow-theme [data-testid="cart-container"] .text-white {
@@ -1074,9 +1074,9 @@ body {
   
   /* Checkout form buttons */
   .fc-theme .content-container button {
-    background: var(--fc-accent) !important;
-    color: white !important;
-    border-color: var(--fc-accent) !important;
+    background: var(--fc-accent) ;
+    color: white;
+    border-color: var(--fc-accent);
   }
   
   .wow-theme .content-container button {
@@ -1100,9 +1100,9 @@ body {
   .fc-theme .content-container input[type="tel"],
   .fc-theme .content-container input[type="password"],
   .fc-theme .content-container select {
-    background: var(--fc-card-bg) !important;
-    color: var(--fc-text) !important;
-    border-color: var(--fc-card-border) !important;
+    background: var(--fc-card-bg) ;
+    color: var(--fc-text) ;
+    border-color: var(--fc-card-border) ;
   }
   
   .wow-theme .content-container input[type="text"],
@@ -1166,7 +1166,7 @@ body {
   
   /* Override specific Medusa UI classes */
   .fc-theme .bg-ui-bg-base {
-    background-color: var(--fc-bg) !important;
+    background-color: var(--fc-bg);
   }
   
   .wow-theme .bg-ui-bg-base {
