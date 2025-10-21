@@ -153,10 +153,11 @@ const CartDrawer = ({
           onMouseEnter={cancelTimer}
         >
           <Drawer.Header className="flex self-center">
-            <Drawer.Title className="text-white">
-              {totalItems > 0
-                ? t("youHaveItemsInCart", { count: totalItems })
-                : t("emptyCart")}
+            <Drawer.Title className="text-white font-bold text-[24px]">
+              {/*{totalItems > 0*/}
+              {/*  ? t("youHaveItemsInCart", { count: totalItems })*/}
+              {/*  : t("emptyCart")}*/}
+              My cart
             </Drawer.Title>
           </Drawer.Header>
           {cart?.approvals && cart.approvals.length > 0 && (

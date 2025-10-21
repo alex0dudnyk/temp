@@ -35,13 +35,14 @@ const CartTemplate = ({ customer }: { customer: B2BCustomer | null }) => {
               Product information
             </Heading>
 
-            <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-2 !bg-transparent">
+            <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-[20px] !bg-transparent">
               <div className="flex flex-col gap-y-2">
                 {cart?.approvals && cart.approvals.length > 0 && (
                   <ApprovalStatusBanner cart={cart} />
                 )}
                 <ItemsTemplate cart={cart} />
               </div>
+
               <div className="relative bg-transparent">
                 <div className="flex flex-col gap-y-8 sticky top-20">
                   {cart && cart.region && (

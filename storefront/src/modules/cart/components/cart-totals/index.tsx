@@ -1,10 +1,35 @@
 "use client"
 
+import { useMemo } from "react"
 import { useCart } from "@/lib/context/cart-context"
-import { convertToLocale } from "@/lib/util/money"
-import Divider from "@/modules/common/components/divider"
-import { Text } from "@medusajs/ui"
-import React from "react"
+import { convertToLocale, convertToLocaleCurrent } from "@/lib/util/money"
+import { Divider, Text } from "@medusajs/ui"
+
+const PriceComponent = ({
+  amount,
+  currency_code,
+}: {
+  amount: number
+  currency_code: string
+}) => {
+  const price = useMemo(() => {
+    return convertToLocaleCurrent({ amount: amount ?? 0, currency_code })
+  }, [amount, currency_code])
+
+  return (
+    <div
+      className="flex items-center justify-center gap-x-[10px]"
+      data-testid="product-price"
+    >
+      <Text className="font-bold text-[20px] text-[#05295E]">
+        {price.amountFormatted}
+      </Text>
+      <Text className="font-bold text-[16px] !text-[rgba(0, 0, 0, 0.9)]">
+        {price.currencySymbol}
+      </Text>
+    </div>
+  )
+}
 
 const CartTotals: React.FC = () => {
   const { isUpdatingCart, cart } = useCart()
@@ -22,19 +47,23 @@ const CartTotals: React.FC = () => {
   } = cart
 
   return (
-    <div>
-      <div className="flex flex-col gap-y-2 txt-medium text-ui-fg-subtle ">
+    <div className={"flex flex-col gap-y-[20px]"}>
+      <div className="flex flex-col gap-y-[20px] txt-medium text-ui-fg-subtle ">
         <div className="flex items-center justify-between">
-          <Text className="flex gap-x-1 items-center">
-            Subtotal (excl. shipping and taxes)
+          <Text className="flex gap-x-1 items-center font-normal text-[14px]">
+            Subtotal
           </Text>
-          <Text
-            data-testid="cart-item-subtotal"
-            data-value={item_subtotal || 0}
-          >
-            {convertToLocale({ amount: item_subtotal ?? 0, currency_code })}
-          </Text>
+
+          <PriceComponent amount={item_subtotal} currency_code={currency_code} />
+
+          {/*<Text*/}
+          {/*  data-testid="cart-item-subtotal"*/}
+          {/*  data-value={item_subtotal || 0}*/}
+          {/*>*/}
+          {/*  {convertToLocale({ amount: item_subtotal ?? 0, currency_code })}*/}
+          {/*</Text>*/}
         </div>
+
         {!!discount_total && (
           <div className="flex items-center justify-between">
             <Text>Discount</Text>
@@ -48,17 +77,24 @@ const CartTotals: React.FC = () => {
             </Text>
           </div>
         )}
+
         <div className="flex items-center justify-between">
           <Text>Shipping</Text>
-          <Text data-testid="cart-shipping" data-value={shipping_total || 0}>
-            {convertToLocale({ amount: shipping_total ?? 0, currency_code })}
-          </Text>
+
+          <PriceComponent amount={shipping_total} currency_code={currency_code}/>
+
+          {/*<Text data-testid="cart-shipping" data-value={shipping_total || 0}>*/}
+          {/*  {convertToLocale({ amount: shipping_total ?? 0, currency_code })}*/}
+          {/*</Text>*/}
         </div>
         <div className="flex justify-between">
           <Text className="flex gap-x-1 items-center ">Taxes</Text>
-          <Text data-testid="cart-taxes" data-value={tax_total || 0}>
-            {convertToLocale({ amount: tax_total ?? 0, currency_code })}
-          </Text>
+
+          <PriceComponent amount={tax_total} currency_code={currency_code}/>
+
+          {/*<Text data-testid="cart-taxes" data-value={tax_total || 0}>*/}
+          {/*  {convertToLocale({ amount: tax_total ?? 0, currency_code })}*/}
+          {/*</Text>*/}
         </div>
         {!!gift_card_total && (
           <div className="flex items-center justify-between">
@@ -74,19 +110,22 @@ const CartTotals: React.FC = () => {
           </div>
         )}
       </div>
-      <Divider className="my-2" />
+
+      <Divider />
+
       <div className="flex items-center justify-between text-ui-fg-base mb-2 txt-medium ">
         <Text className="font-medium">Total</Text>
         {isUpdatingCart ? (
           <div className="w-28 h-6 mt-[3px] bg-neutral-200 rounded-full animate-pulse" />
         ) : (
-          <Text
-            className="txt-xlarge-plus"
-            data-testid="cart-total"
-            data-value={total || 0}
-          >
-            {convertToLocale({ amount: total ?? 0, currency_code })}
-          </Text>
+            <PriceComponent amount={total} currency_code={currency_code}/>
+          // <Text
+          //   className="txt-xlarge-plus"
+          //   data-testid="cart-total"
+          //   data-value={total || 0}
+          // >
+          //   {convertToLocale({ amount: total ?? 0, currency_code })}
+          // </Text>
         )}
       </div>
     </div>

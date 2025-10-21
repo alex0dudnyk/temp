@@ -65,12 +65,12 @@ const LineItemPrice = ({
           </>
         )}
         <div className="flex items-center justify-center gap-x-[10px]" data-testid="product-price">
-          <p className="font-bold text-[20px] text-[#05295E]">
+          <span className="font-bold text-[20px] text-[#05295E]">
             {convertToLocaleResult.amountFormatted}
-          </p>
-          <p className="font-bold text-[16px] !text-[rgba(0, 0, 0, 0.9)]">
+          </span>
+          <span className="font-bold text-[16px] !text-[rgba(0, 0, 0, 0.9)]">
             {convertToLocaleResult.currencySymbol}
-          </p>
+          </span>
         </div>
       </span>
     </Text>

@@ -11,9 +11,9 @@ import { HttpTypes } from "@medusajs/types"
 import { clx, Container, Heading, Input, Divider } from "@medusajs/ui"
 import { startTransition, useEffect, useState } from "react"
 import Image from "next/image"
-import Accordion from "@/modules/products/components/product-tabs/accordion"
-import PromotionCode from "@/modules/checkout/components/promotion-code";
-import {B2BCart} from "@/types";
+import PromotionCode from "@/modules/checkout/components/promotion-code"
+import { B2BCart } from "@/types"
+import { Trash } from "@medusajs/icons"
 
 type ItemProps = {
   cart: B2BCart
@@ -31,7 +31,7 @@ const formatQuantity = (quantity: number) => {
 }
 
 const ItemFull = ({
-    cart,
+  cart,
   item,
   showBorders = true,
   currencyCode,
@@ -102,10 +102,14 @@ const ItemFull = ({
     (item.variant?.metadata?.required_quantity as number) ?? 1
   const coins = +quantity * coinsPerPack
 
+  const handleDelete = async (id: string) => {
+    await handleDeleteItem(id)
+  }
+
   return (
     <Container
       className={clx(
-        "flex gap-[20px] w-full h-full items-center justify-between p-[30px] bg-[#F1FAF7]",
+        "flex gap-[20px] w-full h-full items-center justify-between p-[30px] bg-[#F1FAF7] rounded-[20px]",
         {
           "shadow-none": !showBorders,
         }
@@ -172,13 +176,21 @@ const ItemFull = ({
               currencyCode={currencyCode}
               style="default"
             />
+
+            <button
+              onClick={() => handleDelete(item.id)}
+              className={
+                "flex self-end items-center justify-center h-[30px] w-[30px] !bg-transparent text-[#05295E]"
+              }
+            >
+              <Trash className={"text-[#05295E] scale-[1.5]"} />
+            </button>
           </div>
         </div>
         <Divider className={"p-x-[20px]"} />
 
         {/*......... accordion promotion code block ..........*/}
-
-        <PromotionCode cart={cart}/>
+        <PromotionCode cart={cart} />
       </div>
 
       {/*<div className="flex gap-x-4 items-start">
