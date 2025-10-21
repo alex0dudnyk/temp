@@ -8,11 +8,15 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import Spinner from "@/modules/common/icons/spinner"
 import Thumbnail from "@/modules/products/components/thumbnail"
 import { HttpTypes } from "@medusajs/types"
-import { clx, Container, Heading, Input , Divider} from "@medusajs/ui"
+import { clx, Container, Heading, Input, Divider } from "@medusajs/ui"
 import { startTransition, useEffect, useState } from "react"
 import Image from "next/image"
+import Accordion from "@/modules/products/components/product-tabs/accordion"
+import PromotionCode from "@/modules/checkout/components/promotion-code";
+import {B2BCart} from "@/types";
 
 type ItemProps = {
+  cart: B2BCart
   item: HttpTypes.StoreCartLineItem
   showBorders?: boolean
   currencyCode: string
@@ -27,6 +31,7 @@ const formatQuantity = (quantity: number) => {
 }
 
 const ItemFull = ({
+    cart,
   item,
   showBorders = true,
   currencyCode,
@@ -97,8 +102,6 @@ const ItemFull = ({
     (item.variant?.metadata?.required_quantity as number) ?? 1
   const coins = +quantity * coinsPerPack
 
-  console.log("item", item)
-
   return (
     <Container
       className={clx(
@@ -116,11 +119,9 @@ const ItemFull = ({
 
         <div className="flex gap-x-[20px] justify-between">
           {/*......... cart icon block ..........*/}
-          <div className="max-w-[80px] max-h-[80px] w-full h-full">
+          <div className="max-w-[80px] max-h-[80px] w-full h-full bg-green-100 rounded-[20px]">
             <Image
-              src={
-                "https://dev-gc.slife.guru/static/1757402734109-Group%2067.jpg"
-              }
+              src={"/coin.png"}
               loading={"lazy"}
               alt={"product icon"}
               width={80}
@@ -173,7 +174,11 @@ const ItemFull = ({
             />
           </div>
         </div>
-        <Divider className={"p-x-[20px]"}/>
+        <Divider className={"p-x-[20px]"} />
+
+        {/*......... accordion promotion code block ..........*/}
+
+        <PromotionCode cart={cart}/>
       </div>
 
       {/*<div className="flex gap-x-4 items-start">

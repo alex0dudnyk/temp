@@ -37,6 +37,7 @@ const ItemsTemplate = ({ cart, showBorders = true }: ItemsTemplateProps) => {
             currencyCode={cart.currency_code}
             showBorders={showBorders}
             key={item.id}
+            cart={cart}
             item={
               item as StoreCartLineItem & {
                 metadata?: { note?: string }
