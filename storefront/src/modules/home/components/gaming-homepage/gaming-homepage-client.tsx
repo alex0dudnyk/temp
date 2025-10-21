@@ -1,13 +1,15 @@
 "use client"
 
+import { useTheme } from "@/lib/context/theme-context"
 import { listCollections } from "@/lib/data/collections"
+import { getPriceHistoryByVariantIds } from "@/lib/data/price-history"
 import { getProductsById } from "@/lib/data/products"
+import { VariantPriceHistory } from "@/types/price-history"
 import { HttpTypes } from "@medusajs/types"
 import { useCallback, useEffect, useState } from "react"
 import CollectionSwitcher from "../collection-switcher"
-import ProductCard from "../product-card"
 import DynamicOptionSelector from "../dynamic-option-selector"
-import { useTheme } from "@/lib/context/theme-context"
+import ProductCard from "../product-card"
 
 interface GamingHomepageClientProps {
   collections: HttpTypes.StoreCollection[]
@@ -18,22 +20,36 @@ export default function GamingHomepageClient({
   collections,
   region,
 }: GamingHomepageClientProps) {
-  const { theme, getThemeByCollection } = useTheme()
-  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null)
+  const { theme, getThemeByCollection } = useTheme() || {
+    theme: null,
+    getThemeByCollection: () => null as any,
+  }
+  const [selectedCollectionId, setSelectedCollectionId] = useState<
+    string | null
+  >(null)
   const [products, setProducts] = useState<HttpTypes.StoreProduct[]>([])
   const [loading, setLoading] = useState(false)
+  const [variantPriceHistory, setVariantPriceHistory] = useState<
+    Record<string, any[][]>
+  >({})
 
-  const [filteredProducts, setFilteredProducts] = useState<HttpTypes.StoreProduct[]>([])
-  const [availableOptions, setAvailableOptions] = useState<Record<string, string[]>>({})
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string | undefined>>({})
+  const [filteredProducts, setFilteredProducts] = useState<
+    HttpTypes.StoreProduct[]
+  >([])
+  const [availableOptions, setAvailableOptions] = useState<
+    Record<string, string[]>
+  >({})
+  const [selectedOptions, setSelectedOptions] = useState<
+    Record<string, string | undefined>
+  >({})
 
   useEffect(() => {
     if (theme !== null && collections.length > 0 && !selectedCollectionId) {
-      const matchingCollection = collections.find(collection => {
+      const matchingCollection = collections.find((collection) => {
         const collectionTheme = getThemeByCollection(collection.title)
         return collectionTheme === theme
       })
-      
+
       if (matchingCollection) {
         setSelectedCollectionId(matchingCollection.id)
       } else {
@@ -93,47 +109,70 @@ export default function GamingHomepageClient({
     const allVariants = products.flatMap((product) => {
       return (product.variants || []).map((variant) => ({
         product,
-        variant
+        variant,
       }))
     })
 
     const filteredVariants = allVariants.filter(({ variant }) => {
-      const hasSelectedFilters = Object.values(selectedOptions).some(value => value !== undefined)
+      const hasSelectedFilters = Object.values(selectedOptions).some(
+        (value) => value !== undefined
+      )
       if (!hasSelectedFilters) {
         return true
       }
 
       const variantOptions = variant?.options || []
-      
+
       return variantOptions.every((option) => {
         const optionTitle = option.option?.title?.trim()
         if (!optionTitle) return true
-        
+
         const selectedValue = selectedOptions[optionTitle as string]
-        
+
         if (!selectedValue) {
           return true
         }
-        
+
         return option.value === selectedValue
       })
     })
 
     const productMap = new Map<string, HttpTypes.StoreProduct>()
-    
+
     filteredVariants.forEach(({ product, variant }) => {
       if (!productMap.has(product.id)) {
         productMap.set(product.id, {
           ...product,
-          variants: []
+          variants: [],
         })
       }
       productMap.get(product.id)!.variants!.push(variant)
     })
 
     const filteredProductsArray = Array.from(productMap.values())
-    console.log('Filtered products:', filteredProductsArray.length, 'Selected options:', selectedOptions)
+    console.log(
+      "Filtered products:",
+      filteredProductsArray.length,
+      "Selected options:",
+      selectedOptions
+    )
     setFilteredProducts(filteredProductsArray)
+
+    // Fetch price histories for the variants we will render
+    const variantIdsToFetch = filteredVariants
+      .map((v) => v.variant.id!)
+      .filter(Boolean)
+    if (variantIdsToFetch.length) {
+      getPriceHistoryByVariantIds(variantIdsToFetch)
+        .then((buckets) =>
+          setVariantPriceHistory(
+            buckets as Record<string, VariantPriceHistory[][]>
+          )
+        )
+        .catch(() => setVariantPriceHistory({}))
+    } else {
+      setVariantPriceHistory({})
+    }
   }, [selectedOptions, products])
 
   const handleCollectionChange = (collectionId: string) => {
@@ -141,10 +180,10 @@ export default function GamingHomepageClient({
   }
 
   const handleOptionChange = (optionTitle: string, value: string) => {
-    console.log('Option changed:', optionTitle, value)
-    setSelectedOptions(prev => ({
+    console.log("Option changed:", optionTitle, value)
+    setSelectedOptions((prev) => ({
       ...prev,
-      [optionTitle]: value || undefined
+      [optionTitle]: value || undefined,
     }))
   }
 
@@ -182,23 +221,25 @@ export default function GamingHomepageClient({
       }
 
       const filteredVariants = variants.filter((variant) => {
-        const hasSelectedFilters = Object.values(selectedOptions).some(value => value !== undefined)
+        const hasSelectedFilters = Object.values(selectedOptions).some(
+          (value) => value !== undefined
+        )
         if (!hasSelectedFilters) {
           return true
         }
 
         const variantOptions = variant?.options || []
-        
+
         return variantOptions.every((option) => {
           const optionTitle = option.option?.title?.trim()
           if (!optionTitle) return true
-          
+
           const selectedValue = selectedOptions[optionTitle as string]
-          
+
           if (!selectedValue) {
             return true
           }
-          
+
           return option.value === selectedValue
         })
       })
@@ -217,12 +258,12 @@ export default function GamingHomepageClient({
       />
 
       <DynamicOptionSelector
-        options={Object.keys(availableOptions).map(optionTitle => {
+        options={Object.keys(availableOptions).map((optionTitle) => {
           const option = {
             title: optionTitle,
             values: availableOptions[optionTitle],
             selectedValue: selectedOptions[optionTitle],
-            onChange: (value: string) => handleOptionChange(optionTitle, value)
+            onChange: (value: string) => handleOptionChange(optionTitle, value),
           }
           return option
         })}
@@ -231,9 +272,7 @@ export default function GamingHomepageClient({
         <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
           {loading ? (
             <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">
-              <div className="text-white text-center">
-                Loading products...
-              </div>
+              <div className="text-white text-center">Loading products...</div>
             </div>
           ) : products.length > 0 && filteredProducts.length > 0 ? (
             <div className="flex flex-col gap-6">
@@ -245,6 +284,7 @@ export default function GamingHomepageClient({
                     product={product}
                     region={region}
                     variant={variant}
+                    priceHistoryBuckets={variantPriceHistory[variant.id!]}
                   />
                 ))
               })}

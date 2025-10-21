@@ -2,14 +2,14 @@
 
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
+import { CustomNativeInput } from "@/lib/form"
+import { GamingProductInfo_FormSchema } from "@/lib/schemas"
+import { buildPureDigit, normalizeCoins, normalizePrice } from "@/lib/util"
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import VariantQuantityRangeInput from "@/modules/common/components/variant-quantity-range-input"
 import { HttpTypes } from "@medusajs/types"
 import { useMemo } from "react"
 import { useFormContext } from "react-hook-form"
-import { GamingProductInfo_FormSchema } from "@/lib/schemas"
-import { CustomNativeInput } from "@/lib/form"
-import { buildPureDigit, normalizeCoins, normalizePrice } from "@/lib/util"
 
 const formatQuantity = (quantity: string) => {
   if (+quantity >= 1000) {

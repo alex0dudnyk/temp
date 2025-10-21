@@ -1,14 +1,15 @@
 "use client"
 
-import { HttpTypes } from "@medusajs/types"
-import { notFound } from "next/navigation"
-import React, { useState, useEffect } from "react"
-import { useTheme } from "@/lib/context/theme-context"
-import { useRouter } from "next/navigation"
 import { useTranslation } from "@/hooks/use-translation"
-import ToggleSwitcher from "@/modules/home/components/toggle-switch"
+import { useTheme } from "@/lib/context/theme-context"
+import { getPriceHistoryByVariantIds } from "@/lib/data/price-history"
 import { PriceChart } from "@/modules/home/components/area-chart"
+import ToggleSwitcher from "@/modules/home/components/toggle-switch"
 import { GamingProductForm } from "@/modules/products/templates/gaming-product-template/gaming-product-form"
+import { VariantPriceHistory } from "@/types/price-history"
+import { HttpTypes } from "@medusajs/types"
+import { notFound, useRouter } from "next/navigation"
+import React, { useEffect, useState } from "react"
 
 type GamingProductTemplateProps = {
   product: HttpTypes.StoreProduct
@@ -35,13 +36,41 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   initialQuantity = 1,
 }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme()
+  const { theme } = useTheme() || { theme: "fc" as const }
   const router = useRouter()
   const [isClient, setIsClient] = useState(false)
+  const [priceHistoryBuckets, setPriceHistoryBuckets] = useState<
+    Record<string, VariantPriceHistory[][]>
+  >({})
 
   useEffect(() => {
     setIsClient(true)
   }, [])
+
+  useEffect(() => {
+    const v = product.variants?.map((v) => v.id!).filter(Boolean) || []
+    if (!v.length) return
+    getPriceHistoryByVariantIds(v)
+      .then((buckets) => {
+        // Ensure the result is always Record<string, VariantPriceHistory[][]>
+        // If the value is VariantPriceHistory[] instead of [][] per key, wrap in an array
+        const normalized: Record<string, VariantPriceHistory[][]> = {}
+        Object.entries(buckets).forEach(([key, val]) => {
+          if (
+            Array.isArray(val) &&
+            (val.length === 0 || Array.isArray(val[0]))
+          ) {
+            // Already [][] type
+            normalized[key] = val as VariantPriceHistory[][]
+          } else {
+            // Convert [VariantPriceHistory] => [[VariantPriceHistory]]
+            normalized[key] = [val as VariantPriceHistory[]]
+          }
+        })
+        setPriceHistoryBuckets(normalized)
+      })
+      .catch(() => setPriceHistoryBuckets({}))
+  }, [product.id])
 
   const currentTheme = isClient ? theme || "fc" : "fc"
 
@@ -179,7 +208,13 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       <div className="pt-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="w-full h-auto border border-gray-500 rounded-[20px] theme-card place-items-center bg-amber-50">
-            <PriceChart isPdp variant={variant} />
+            {variant && (
+              <PriceChart
+                isPdp
+                variant={variant}
+                priceHistoryBuckets={priceHistoryBuckets[variant.id] ?? []}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -187,12 +222,12 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       {/* Main Content Section */}
       <div className="pt-5 pb-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <GamingProductForm
-              variant={variant}
-              product={product}
-              region={region}
-              variantId={variantId}
-            />
+          <GamingProductForm
+            variant={variant}
+            product={product}
+            region={region}
+            variantId={variantId}
+          />
         </div>
       </div>
 

@@ -3,16 +3,18 @@
 import { useTranslation } from "@/hooks/use-translation"
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import ThemeButton from "@/modules/common/components/theme-button"
 import VariantQuantityRangeInput from "@/modules/common/components/variant-quantity-range-input"
+import { VariantPriceHistory } from "@/types/price-history"
 import { HttpTypes } from "@medusajs/types"
 import { useMemo, useState } from "react"
 import { PriceChart } from "../area-chart"
-import ThemeButton from "@/modules/common/components/theme-button"
 
 interface ProductCardProps {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
   variant: HttpTypes.StoreProductVariant
+  priceHistoryBuckets?: VariantPriceHistory[][]
 }
 
 const popularAmounts = [300000, 700000, 900000, 10000000]
@@ -28,6 +30,7 @@ export default function ProductCard({
   product,
   region,
   variant,
+  priceHistoryBuckets,
 }: ProductCardProps) {
   const { t } = useTranslation()
   const variantPrice = getVariantPrice(variant)
@@ -144,9 +147,7 @@ export default function ProductCard({
             <LocalizedClientLink
               href={`/products/${product.handle}/${variant.id}?quantity=${selectedQuantity}`}
             >
-              <ThemeButton variant="action">
-                {t("more")}
-              </ThemeButton>
+              <ThemeButton variant="action">{t("more")}</ThemeButton>
             </LocalizedClientLink>
           </div>
         </div>
@@ -157,7 +158,10 @@ export default function ProductCard({
         className="w-full flex-shrink-0 rounded-[20px]"
         style={{ backgroundColor: "rgba(255, 255, 255, 0.5)" }}
       >
-        <PriceChart variant={variant} />
+        <PriceChart
+          variant={variant}
+          priceHistoryBuckets={priceHistoryBuckets ?? []}
+        />
       </div>
     </div>
   )
