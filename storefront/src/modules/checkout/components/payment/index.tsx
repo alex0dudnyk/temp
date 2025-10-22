@@ -119,13 +119,13 @@ const Payment = ({
       return "Please provide your email"
     }
 
-    if (!cart.shipping_address?.address_1) {
-      return "Please provide shipping address"
-    }
+    // if (!cart.shipping_address?.address_1) {
+    //   return "Please provide shipping address"
+    // }
 
-    if (!cart.billing_address?.address_1) {
-      return "Please provide billing address"
-    }
+    // if (!cart.billing_address?.address_1) {
+    //   return "Please provide billing address"
+    // }
 
     // Перевірка методу оплати
     if (!paidByGiftcard && !selectedPaymentMethod) {
