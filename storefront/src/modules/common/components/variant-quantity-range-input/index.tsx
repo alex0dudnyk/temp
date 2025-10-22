@@ -20,6 +20,8 @@ const VariantQuantityRangeInput = ({
 }) => {
   const { t } = useTranslation()
 
+  console.log("variant", variant)
+
   const minQuantity = 1
   const maxQuantity = variant.inventory_quantity || 0
   const requiredQuantity =
