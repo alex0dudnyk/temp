@@ -12,16 +12,15 @@ type ItemsTemplateProps = {
   showTotal?: boolean
 }
 
-const ItemsTemplate = ({
-  cart,
-  showBorders = true,
-  showTotal = true,
-}: ItemsTemplateProps) => {
+const ItemsTemplate = ({ cart, showBorders = true }: ItemsTemplateProps) => {
   const items = cart?.items
-  const totalQuantity = useMemo(
-    () => cart?.items?.reduce((acc, item) => acc + item.quantity, 0),
-    [cart?.items]
-  )
+
+  if (!items) return null
+
+  // const totalQuantity = useMemo(
+  //   () => cart?.items?.reduce((acc, item) => acc + item.quantity, 0),
+  //   [cart?.items]
+  // )
 
   const { isPendingAdminApproval, isPendingSalesManagerApproval } =
     getCartApprovalStatus(cart)
@@ -32,36 +31,21 @@ const ItemsTemplate = ({
   return (
     <div className="w-full flex flex-col gap-y-2">
       <div className="flex flex-col gap-y-2 w-full">
-        {items &&
-          items.map((item: StoreCartLineItem) => {
-            return (
-              <ItemFull
-                disabled={isPendingApproval}
-                currencyCode={cart?.currency_code}
-                showBorders={showBorders}
-                key={item.id}
-                item={
-                  item as StoreCartLineItem & {
-                    metadata?: { note?: string }
-                  }
-                }
-              />
-            )
-          })}
+        {items.map((item: StoreCartLineItem) => (
+          <ItemFull
+            disabled={isPendingApproval}
+            currencyCode={cart.currency_code}
+            showBorders={showBorders}
+            key={item.id}
+            cart={cart}
+            item={
+              item as StoreCartLineItem & {
+                metadata?: { note?: string }
+              }
+            }
+          />
+        ))}
       </div>
-      {showTotal && (
-        <Container>
-          <div className="flex items-start justify-between h-full self-stretch">
-            <Text className="text-white">Total: {totalQuantity} items</Text>
-            <Text className="text-white">
-              {convertToLocale({
-                amount: cart?.item_total,
-                currency_code: cart?.currency_code,
-              })}
-            </Text>
-          </div>
-        </Container>
-      )}
     </div>
   )
 }

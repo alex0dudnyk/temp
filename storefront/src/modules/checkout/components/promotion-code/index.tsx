@@ -61,38 +61,45 @@ const PromotionCode: React.FC<PromotionCodeProps> = ({ cart }) => {
   const [message, formAction] = useActionState(submitPromotionForm, null)
 
   return (
-    <div className="w-full bg-white flex flex-col">
+    <div className="w-full flex flex-col">
       <div className="txt-medium">
         {!isCheckout && !isPendingApproval && (
-          <form action={(a) => addPromotionCode(a)} className="w-full mb-5">
+          <form
+            action={(a) => addPromotionCode(a)}
+            className="w-full flex flex-col"
+          >
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"
-              className="flex gap-x-1 my-2 items-center txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              className="flex self-end !text-[#05295E] gap-x-[10px] my-2 items-center !bg-transparent txt-medium hover:text-ui-fg-interactive-hover font-normal text-[16px] capitalize"
               data-testid="add-discount-button"
             >
-              Enter Promotion Code{" "}
-              {isOpen ? <ChevronUpMini /> : <ChevronDownMini />}
+              Add a discount {isOpen ? <ChevronUpMini /> : <ChevronDownMini />}
             </button>
 
             {isOpen && (
               <>
-                <div className="grid grid-cols-[1fr_auto] w-full gap-x-2">
+                <div className="flex w-full gap-x-[20px] align-center">
                   <Input
-                    className="w-full"
+                    autoComplete={"off"}
+                    className="w-full max-w-[338px] font-normal text-[16px]"
+                    style={{
+                      background:
+                        "linear-gradient(0deg, #D9F6E8, #D9F6E8),linear-gradient(0deg, rgba(0, 208, 93, 0), rgba(0, 208, 93, 0))",
+                    }}
+                    placeholder={"Enter a discount code"}
                     id="promotion-input"
                     name="code"
                     type="text"
                     autoFocus={false}
                     data-testid="discount-input"
                   />
-                  <SubmitButton
-                    className="w-fit h-8"
-                    variant="secondary"
+                  <button
+                    className="w-fit -translate-y-[4px] !border-[1px] !border-[solid] !border-[rgba(0,102,123,1)] rounded-[20px] px-[30px] py-[8px] font-bold text-[20px] !bg-gradient-to-r !from-[#00D05D] !to-[#04AD9F] disabled:from-gray-500 disabled:to-gray-600 text-[white] transition-all duration-200 hover:opacity-75 disabled:scale-100 disabled:cursor-not-allowed"
                     data-testid="discount-apply-button"
                   >
-                    Apply
-                  </SubmitButton>
+                    Use
+                  </button>
                 </div>
 
                 <ErrorMessage

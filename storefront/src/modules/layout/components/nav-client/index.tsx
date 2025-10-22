@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/context/language-context'
 import ActiveNavLink from "@/modules/layout/components/active-nav-link"
 import { LanguageSwitcher } from "@/modules/layout/components/language-switcher"
 import { useTheme } from '@/lib/context/theme-context'
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 
 interface NavClientProps {
   customer: any
@@ -26,18 +27,17 @@ export const NavClient: React.FC<NavClientProps> = ({ customer, cart, children }
         className={`max-w-[1300px] h-20 mx-auto header-container rounded-[20px] border flex justify-between items-center px-[30px] ${flexDirection}`}
         style={{ backgroundColor: colors.header, color: colors.text, borderColor: colors.accent }}
       >
-        <span className="text-[32px] font-bold logo-text">Gaming coins</span>
+        <LocalizedClientLink href="/" className="text-[32px] font-bold logo-text">
+          Gaming coins
+        </LocalizedClientLink>
 
         <nav className={`flex items-center ${language === "en"? "gap-20" : "gap-12"} text-xl ${flexDirection}`}>
-          <ActiveNavLink href="/" className="home-link">
+          <ActiveNavLink href="/" className="nav-link">
             {t('home')}
           </ActiveNavLink>
-          <button className="nav-link opacity-60 hover:opacity-100">
-            {t('about')}
-          </button>
-          <button className="nav-link opacity-60 hover:opacity-100">
+          <ActiveNavLink href="/faq" className="nav-link">
             {t('faq')}
-          </button>
+          </ActiveNavLink>
         </nav>
 
         <div className={`flex items-center gap-[30px] ${flexDirection}`}>

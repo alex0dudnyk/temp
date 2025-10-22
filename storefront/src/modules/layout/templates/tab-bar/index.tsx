@@ -22,11 +22,6 @@
               <path d="M3 10.0005C2.99993 9.70955 3.06333 9.4221 3.18579 9.1582C3.30824 8.89429 3.4868 8.66028 3.709 8.47248L10.709 2.47248C11.07 2.16739 11.5274 2 12 2C12.4726 2 12.93 2.16739 13.291 2.47248L20.291 8.47248C20.5132 8.66028 20.6918 8.89429 20.8142 9.1582C20.9367 9.4221 21.0001 9.70955 21 10.0005V19.0005C21 19.5309 20.7893 20.0396 20.4142 20.4147C20.0391 20.7898 19.5304 21.0005 19 21.0005H5C4.46957 21.0005 3.96086 20.7898 3.58579 20.4147C3.21071 20.0396 3 19.5309 3 19.0005V10.0005Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           ),
-          about: (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-              <path d="M11.9991 2L15.1031 8.728L22.4611 9.601L17.0211 14.631L18.4651 21.899L11.9991 18.28L5.53311 21.9L6.97711 14.632L1.53711 9.6L8.89611 8.727L11.9991 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
-            </svg>
-          ),
           cart: (
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
               <path d="M3.55559 14.257C2.83759 10.904 2.47759 9.227 3.37859 8.114C4.27859 7 5.99359 7 9.42259 7H14.5786C18.0086 7 19.7216 7 20.6226 8.114C21.5236 9.228 21.1636 10.904 20.4456 14.257L20.0166 16.257C19.5296 18.53 19.2866 19.666 18.4616 20.333C17.6366 21 16.4746 21 14.1506 21H9.85059C7.52659 21 6.36459 21 5.54059 20.333C4.71459 19.666 4.47059 18.53 3.98459 16.257L3.55559 14.257Z" stroke="currentColor" strokeWidth="1.5"/>
@@ -50,10 +45,9 @@
 
         const ITEMS: { key: BottomNavKey; label: string; route: string }[] = [
           { key: "home", label: "Home", route: "/" },
-          { key: "about", label: "About", route: "" },
           { key: "cart", label: "Cart", route: "/cart" },
           { key: "profile", label: "Profile", route: "/account" },
-          { key: "faq", label: "FAQ", route: "" },
+          { key: "faq", label: "FAQ", route: "/faq" },
         ];
 
         export default function TabBar({

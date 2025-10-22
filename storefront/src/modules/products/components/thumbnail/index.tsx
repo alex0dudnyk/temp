@@ -1,8 +1,37 @@
+import { FC } from "react"
+
 import { clx } from "@medusajs/ui"
 import Image from "next/image"
-import React from "react"
 
 import PlaceholderImage from "@/modules/common/icons/placeholder-image"
+
+const ImageOrPlaceholder = ({
+  image,
+  size,
+  type,
+  altText,
+}: Pick<ThumbnailProps, "size" | "type" | "altText"> & {
+  image?: string
+}) => {
+  return image ? (
+    <Image
+      src={image}
+      alt={altText || ""}
+      className={clx("absolute inset-0 object-contain", {
+        "p-4": type === "full",
+        "p-2": type === "preview",
+      })}
+      draggable={false}
+      quality={50}
+      sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
+      fill
+    />
+  ) : (
+    <div className="w-full h-full absolute inset-0 flex items-center justify-center">
+      <PlaceholderImage size={size === "small" ? 16 : 24} />
+    </div>
+  )
+}
 
 type ThumbnailProps = {
   thumbnail?: string | null
@@ -16,7 +45,7 @@ type ThumbnailProps = {
   altText?: string
 }
 
-const Thumbnail: React.FC<ThumbnailProps> = ({
+const Thumbnail: FC<ThumbnailProps> = ({
   thumbnail,
   images,
   size = "small",
@@ -26,7 +55,7 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   type,
   altText = "Thumbnail",
 }) => {
-  const initialImage = thumbnail || images?.[0]?.url
+  const initialImage = thumbnail || images?.[0]?.url || images?.[0]
 
   return (
     <div
@@ -41,35 +70,12 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
       })}
       data-testid={dataTestid}
     >
-      <ImageOrPlaceholder image={initialImage} size={size} type={type} altText={altText} />
-    </div>
-  )
-}
-
-const ImageOrPlaceholder = ({
-  image,
-  size,
-  type,
-  altText,
-}: Pick<ThumbnailProps, "size" | "type" | "altText"> & {
-  image?: string
-}) => {
-  return image ? (
-    <Image
-      src={image}
-      alt={altText}
-      className={clx("absolute inset-0 object-contain", {
-        "p-4": type === "full",
-        "p-2": type === "preview",
-      })}
-      draggable={false}
-      quality={50}
-      sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
-      fill
-    />
-  ) : (
-    <div className="w-full h-full absolute inset-0 flex items-center justify-center">
-      <PlaceholderImage size={size === "small" ? 16 : 24} />
+      <ImageOrPlaceholder
+        image={initialImage}
+        size={size}
+        type={type}
+        altText={altText}
+      />
     </div>
   )
 }

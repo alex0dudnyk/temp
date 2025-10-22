@@ -2,6 +2,7 @@
 
 import { Text } from "@medusajs/ui"
 import { useTranslation } from "@/hooks/use-translation"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 
 export default function Footer() {
   const { t } = useTranslation()
@@ -14,13 +15,13 @@ export default function Footer() {
         </Text>
 
         <div className="right flex gap-4">
-          <Text className="text-[1.25rem]">
+          <LocalizedClientLink href="/privacy-policy" className="text-[1.25rem]">
             Privacy Policy
-          </Text>
+          </LocalizedClientLink>
 
-          <Text className="text-[1.25rem]">
+          <LocalizedClientLink href="/terms" className="text-[1.25rem]">
             Terms of Service
-          </Text>
+          </LocalizedClientLink>
         </div>
       </div>
     </footer>
