@@ -1,7 +1,7 @@
-import { debounce } from "lodash"
-import { useCallback, useEffect, useState, useRef, ChangeEvent } from "react"
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
+import { debounce } from "lodash"
+import { ChangeEvent, useCallback, useRef, useState } from "react"
 
 const RangeInput = ({
   minQuantity,
@@ -83,6 +83,16 @@ const RangeInput = ({
         onChange={handleChange}
         value={selectedQuantity}
         onMouseMove={(e) => updateThumbPosition(Number(e.currentTarget.value))}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault()
+            e.stopPropagation()
+            // ensure latest value is propagated
+            const value = Number((e.currentTarget as HTMLInputElement).value)
+            updateThumbPosition(value)
+            debouncedOnChange(value)
+          }
+        }}
         className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
         onMouseEnter={() =>
           setTooltipState((prev) => ({ ...prev, isHovered: true }))

@@ -1,7 +1,6 @@
 "use client"
 
 import { useTranslation } from "@/hooks/use-translation"
-import { useTheme } from "@/lib/context/theme-context"
 import { CustomNativeInput } from "@/lib/form"
 import { GamingProductInfo_FormSchema } from "@/lib/schemas"
 import { buildPureDigit, normalizeCoins, normalizePrice } from "@/lib/util"
@@ -11,7 +10,7 @@ import { HttpTypes } from "@medusajs/types"
 import { useMemo } from "react"
 import { useFormContext } from "react-hook-form"
 
-const formatQuantity = (quantity: string) => {
+const formatQuantity = (quantity: number | string) => {
   if (+quantity >= 1000) {
     return `${(+quantity / 1000).toFixed(0)}K`
   }
@@ -32,7 +31,6 @@ export default function GamingProductInfo({
   variantId,
 }: GamingProductInfoProps) {
   const { t } = useTranslation()
-  const { theme } = useTheme()
 
   const variant = useMemo(
     () => product.variants?.find((v) => v.id === variantId),
@@ -60,16 +58,16 @@ export default function GamingProductInfo({
   const packs = watch("packs")
 
   const handleCoinsChange = (e: any) => {
-    const value = +buildPureDigit(e.target.value || e.currentTarget.value)
-    if (value !== coins) {
-      setValue("coins", value)
+    const thousands = +buildPureDigit(e.target.value || e.currentTarget.value)
+    const nextCoins = thousands * 1000
+    if (nextCoins !== coins) {
+      setValue("coins", nextCoins)
     }
   }
 
-  const handleCoinsBlur = (e: any) => {
-    const value = e.target.value
+  const applyCoinsValue = (userCoins: number) => {
     const data = {
-      userCoins: value,
+      userCoins,
       maxStock: maxQuantity,
       coinsInPack: requiredQuantity,
       pricePerPack: packPrice,
@@ -78,6 +76,16 @@ export default function GamingProductInfo({
     setValue("coins", correctCoins)
     setValue("price", +correctPrice.toFixed(2))
     setValue("packs", correctCoins / requiredQuantity)
+  }
+
+  const handleCoinsBlur = (e: any) => {
+    const thousands = Number(e.target.value)
+    const userCoins = thousands * 1000
+    applyCoinsValue(userCoins)
+  }
+
+  const handlePopularSelect = (amountCoins: number) => {
+    applyCoinsValue(amountCoins)
   }
 
   const handlePriceBlur = (e: any) => {
@@ -89,6 +97,7 @@ export default function GamingProductInfo({
       pricePerPack: packPrice,
     }
     const { correctCoins, correctPrice } = normalizePrice(data)
+
     setValue("coins", correctCoins)
     setValue("price", +correctPrice.toFixed(2))
     setValue("packs", correctCoins / requiredQuantity)
@@ -129,6 +138,13 @@ export default function GamingProductInfo({
               autoComplete={"off"}
               name="price"
               onBlur={handlePriceBlur}
+              onKeyDown={(e: any) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  handlePriceBlur(e)
+                }
+              }}
               className="
       flex items-center justify-center text-center bg-transparent border-none outline-none
       [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
@@ -141,10 +157,17 @@ export default function GamingProductInfo({
                 <CustomNativeInput
                   name="coins"
                   autoComplete={"off"}
-                  value={coins}
+                  value={Math.floor((coins || 0) / 1000)}
                   type={"number"}
                   onChange={handleCoinsChange}
                   onBlur={handleCoinsBlur}
+                  onKeyDown={(e: any) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      handleCoinsBlur(e)
+                    }
+                  }}
                   className="
           flex items-center justify-center text-center bg-transparent border-none outline-none w-full pr-6
           [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
@@ -184,7 +207,7 @@ export default function GamingProductInfo({
                   type={"button"}
                   key={index}
                   value={amount}
-                  onClick={handleCoinsBlur}
+                  onClick={() => handlePopularSelect(amount)}
                   className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]"
                 >
                   {formatQuantity(amount.toString())}

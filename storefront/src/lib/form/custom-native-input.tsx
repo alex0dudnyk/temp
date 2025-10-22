@@ -1,7 +1,8 @@
-import { FC, ChangeEvent } from "react"
+import { ChangeEvent, FC } from "react"
 import { Controller, useFormContext } from "react-hook-form"
 
-export interface CustomNativeInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface CustomNativeInputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {
   name: string
 }
 
@@ -19,10 +20,15 @@ export const CustomNativeInput: FC<CustomNativeInputProps> = ({
       render={({ field, fieldState: { error } }) => (
         <input
           {...field}
-          value={field.value}
+          value={props.value !== undefined ? (props.value as any) : field.value}
           onChange={(e: ChangeEvent<HTMLInputElement>) => {
-            const value = e.target.value
-            field.onChange(value)
+            if (typeof props.onChange === "function") {
+              // allow parent to fully control value updates
+              ;(props.onChange as any)(e)
+            } else {
+              const value = e.target.value
+              field.onChange(value)
+            }
           }}
           className={className || ""}
           {...props}

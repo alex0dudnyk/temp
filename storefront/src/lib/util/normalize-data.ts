@@ -19,7 +19,7 @@ export const normalizeCoins = ({
   let correctCoins = Math.min(userCoins, maxStock)
 
   if (correctCoins % coinsInPack !== 0) {
-    const packs = Math.round(correctCoins / coinsInPack)
+    const packs = Math.floor(correctCoins / coinsInPack)
     correctCoins = packs * coinsInPack
   }
   correctCoins = Math.max(correctCoins, coinsInPack)
@@ -51,8 +51,8 @@ export const normalizePrice = ({
   // round packs
   let packs = correctPrice / pricePerPack
   if (!Number.isInteger(packs)) {
-    // to more price
-    packs = Math.ceil(packs)
+    // round down to nearest pack price
+    packs = Math.floor(packs)
     correctPrice = packs * pricePerPack
   }
 

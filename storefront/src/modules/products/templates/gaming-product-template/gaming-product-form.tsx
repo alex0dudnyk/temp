@@ -1,16 +1,16 @@
 "use client"
 
-import { FC, useMemo } from "react"
-import { Form } from "@/lib/form"
-import GamingProductInfo from "@/modules/products/templates/gaming-product-template/gaming-product-info"
-import GamingProductActions from "@/modules/products/templates/gaming-product-template/gaming-product-actions"
-import { toast } from "@medusajs/ui"
 import { addToCartEventBus } from "@/lib/data/cart-event-bus"
-import { useForm } from "react-hook-form"
-import { getCurrentCoinsPrice, getVariantPrice } from "@/lib/util"
+import { Form } from "@/lib/form"
 import { GamingProductInfo_FormSchema } from "@/lib/schemas"
+import { getCurrentCoinsPrice, getVariantPrice } from "@/lib/util"
+import GamingProductActions from "@/modules/products/templates/gaming-product-template/gaming-product-actions"
+import GamingProductInfo from "@/modules/products/templates/gaming-product-template/gaming-product-info"
 import { HttpTypes } from "@medusajs/types"
+import { toast } from "@medusajs/ui"
 import { useSearchParams } from "next/navigation"
+import { FC, useMemo } from "react"
+import { useForm } from "react-hook-form"
 
 interface IGamingProductForm_Props {
   product: HttpTypes.StoreProduct
@@ -35,14 +35,23 @@ export const GamingProductForm: FC<IGamingProductForm_Props> = ({
   //const packPrice = variantPrice?.calculated_price_number || 0
   const requiredQuantity = (variant.metadata?.required_quantity as number) || 1
 
+  // Ensure at least 1 pack on init; floor any fractional quantity
+  const initialPacks = Math.max(1, Math.floor(quantityFromUrl || 1))
+  console.log("[GamingProductForm] init defaults", {
+    quantityFromUrl,
+    initialPacks,
+    requiredQuantity,
+    packPrice: variantPrice?.calculated_price_number || 0,
+  })
+
   const methods = useForm({
     defaultValues: {
       price: getCurrentCoinsPrice({
-        selectedQuantity: quantityFromUrl || 1,
+        selectedQuantity: initialPacks,
         variantPrice: variantPrice?.calculated_price_number,
       }),
-      coins: quantityFromUrl * requiredQuantity || requiredQuantity,
-      packs: quantityFromUrl || 1,
+      coins: initialPacks * requiredQuantity,
+      packs: initialPacks,
     },
   })
 
