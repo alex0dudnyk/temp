@@ -1,9 +1,9 @@
 "use client"
 
-import { HttpTypes } from "@medusajs/types"
-import { useTheme } from "@/lib/context/theme-context"
 import { useTranslation } from "@/hooks/use-translation"
+import { useTheme } from "@/lib/context/theme-context"
 import ToggleSwitcher from "@/modules/home/components/toggle-switch"
+import { HttpTypes } from "@medusajs/types"
 
 interface CollectionSwitcherProps {
   collections: HttpTypes.StoreCollection[]
@@ -20,7 +20,7 @@ export default function CollectionSwitcher({
   const { colors, setTheme, getThemeByCollection } = useTheme()
 
   const handleCollectionSelect = (collectionId: string) => {
-    const selectedCollection = collections.find(c => c.id === collectionId)
+    const selectedCollection = collections.find((c) => c.id === collectionId)
     if (selectedCollection) {
       const newTheme = getThemeByCollection(selectedCollection.title)
       setTheme(newTheme)
@@ -28,17 +28,20 @@ export default function CollectionSwitcher({
     onCollectionChange(collectionId)
   }
 
-  const options = collections.map(collection => ({
+  const options = collections.map((collection) => ({
     label: collection.title,
     value: collection.id,
   }))
 
   return (
-    <div className="py-16">
+    <div>
       <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
         <div className="mb-6">
-          <h2 className="text-3xl font-bold sm:text-4xl" style={{ color: colors.primary }}>
-            {t('whatAreYouInterestedIn')}
+          <h2
+            className="text-3xl font-bold sm:text-4xl"
+            style={{ color: colors.primary }}
+          >
+            {t("whatAreYouInterestedIn")}
           </h2>
         </div>
         <ToggleSwitcher

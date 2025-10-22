@@ -1,25 +1,23 @@
 "use client"
 
+import { useTranslation } from "@/hooks/use-translation"
 import { useCart } from "@/lib/context/cart-context"
 import { checkSpendingLimit } from "@/lib/util/check-spending-limit"
 import { getCheckoutStep } from "@/lib/util/get-checkout-step"
 import { convertToLocale } from "@/lib/util/money"
-import AppliedPromotions from "@/modules/cart/components/applied-promotions"
 import ApprovalStatusBanner from "@/modules/cart/components/approval-status-banner"
 import ItemsTemplate from "@/modules/cart/templates/items"
 import Button from "@/modules/common/components/button"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import ShoppingBag from "@/modules/common/icons/shopping-bag"
-import FreeShippingPriceNudge from "@/modules/shipping/components/free-shipping-price-nudge"
 import ActiveNavLink from "@/modules/layout/components/active-nav-link"
+import FreeShippingPriceNudge from "@/modules/shipping/components/free-shipping-price-nudge"
 import { B2BCustomer } from "@/types"
 import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
-import { ExclamationCircle, LockClosedSolidMini } from "@medusajs/icons"
+import { ExclamationCircle } from "@medusajs/icons"
 import { Drawer, Text } from "@medusajs/ui"
 import { usePathname } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useTranslation } from "@/hooks/use-translation"
-import clsx from "clsx";
 
 type CartDrawerProps = {
   customer: B2BCustomer | null
