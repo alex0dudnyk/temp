@@ -11,6 +11,17 @@ type ItemProps = {
 }
 
 const Item = ({ item, order }: ItemProps) => {
+  const requiredQuantity: number | unknown = item.variant?.metadata?.required_quantity;
+
+  // Format amount
+  function formatAmount(amount: number | null | undefined) {
+    if (amount === null || amount === undefined) {
+      return ""
+    }
+
+    return amount / 1000 + "K"
+  }
+
   return (
     <tr className="flex gap-x-4">
       <td className="w-20">
@@ -26,13 +37,16 @@ const Item = ({ item, order }: ItemProps) => {
           <LineItemOptions
             variant={item.variant}
             data-testid="product-variant"
+            hide-amount={true}
           />
         </div>
 
         <div className="flex justify-between w-full">
           <div>
             <Text className="text-xs">
-              <span data-testid="product-quantity">{item.quantity}</span>x{" "}
+              <span data-testid="product-quantity">{
+                requiredQuantity ? formatAmount(item.quantity * requiredQuantity) : item.quantity + "x"
+              }</span>{" "}
             </Text>
           </div>
 
