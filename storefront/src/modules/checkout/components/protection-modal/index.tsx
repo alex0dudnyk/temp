@@ -1,10 +1,10 @@
 "use client"
 
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { useEffect, useState } from "react"
-import LocalizedClientLink from "@/modules/common/components/localized-client-link";
 
 enum STORAGE_KEYS {
-    CHECKOUT_PROTECTION = "hasCheckoutProtection"
+  CHECKOUT_PROTECTION = "hasCheckoutProtection",
 }
 
 export const ProtectionModal = () => {
@@ -26,7 +26,7 @@ export const ProtectionModal = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-      <div className="flex flex-col gap-y-[20px] bg-[#FFFFFF] rounded-2xl shadow-xl p-[60px] max-w-[550px] w-full text-center animate-fadeIn">
+      <div className="flex flex-col gap-y-[20px] bg-[#FFFFFF] rounded-2xl shadow-xl p-[60px] max-w-[430px] w-full text-center animate-fadeIn">
         <h2 className="font-bold text-[32px] text-lg text-[#05295E]">
           Your data is protected
         </h2>
@@ -36,9 +36,7 @@ export const ProtectionModal = () => {
         </p>
         <div className="flex justify-center gap-3 mt-[20px]">
           <LocalizedClientLink href={"/terms"}>
-            <button
-              className="px-[40px] py-[6px] border border-emerald-500 text-emerald-600 rounded-full hover:bg-emerald-50 transition"
-            >
+            <button className="px-[40px] py-[6px] border border-emerald-500 text-emerald-600 rounded-full hover:bg-emerald-50 transition">
               Learn more
             </button>
           </LocalizedClientLink>
