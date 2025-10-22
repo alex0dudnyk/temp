@@ -11,7 +11,9 @@ import CollectionSwitcher from "../collection-switcher"
 import DynamicOptionSelector from "../dynamic-option-selector"
 import ProductCard from "../product-card"
 
-const allowedOptions = ["Platform"]
+const allowedOptions: string[] = [
+  // "Platform"
+]
 
 interface GamingHomepageClientProps {
   collections: HttpTypes.StoreCollection[]

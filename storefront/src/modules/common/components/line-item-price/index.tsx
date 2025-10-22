@@ -1,6 +1,8 @@
-import {convertToLocale, convertToLocaleCurrent} from "@/lib/util/money"
+import { useCart } from "@/lib/context/cart-context"
+import { convertToLocale, convertToLocaleCurrent } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { clx, Text } from "@medusajs/ui"
+import { Text, clx } from "@medusajs/ui"
+import { useEffect, useRef } from "react"
 
 type LineItemPriceProps = {
   item: HttpTypes.StoreCartLineItem | HttpTypes.StoreOrderLineItem
@@ -15,19 +17,33 @@ const LineItemPrice = ({
   className,
   currencyCode,
 }: LineItemPriceProps) => {
+  const { isUpdatingCart } = useCart()
   const adjustmentsSum = (item.adjustments || []).reduce(
     (acc, adjustment) => adjustment.amount + acc,
     0
   )
 
-  const originalPrice = item.original_total ?? 0 / item.quantity
+  const quantity = Math.max(1, Number(item.quantity) || 1)
+  const fallbackTotal = (item.unit_price || 0) * quantity
+  const originalTotal = item.original_total ?? fallbackTotal
+  const safeTotal = item.total ?? fallbackTotal
 
-  const currentPrice = item.total ?? 0 / item.quantity - adjustmentsSum
+  const originalPrice = originalTotal / quantity
+  const currentPrice = safeTotal / quantity - adjustmentsSum
+
+  const previousPriceRef = useRef<number>(currentPrice)
+  useEffect(() => {
+    if (Number.isFinite(currentPrice)) {
+      previousPriceRef.current = currentPrice
+    }
+  }, [currentPrice])
+
+  const displayPrice = isUpdatingCart ? previousPriceRef.current : currentPrice
 
   const hasReducedPrice = currentPrice < originalPrice
 
   const convertToLocaleResult = convertToLocaleCurrent({
-    amount: currentPrice,
+    amount: displayPrice,
     currency_code: currencyCode ?? "eur",
   })
 
@@ -35,10 +51,7 @@ const LineItemPrice = ({
 
   return (
     <Text
-      className={clx(
-        "flex flex-col gap-x-2 text-white items-end",
-        className
-      )}
+      className={clx("flex flex-col gap-x-2 text-white items-end", className)}
     >
       <span className="flex flex-col text-left">
         {hasReducedPrice && (
@@ -64,7 +77,10 @@ const LineItemPrice = ({
             )}
           </>
         )}
-        <div className="flex items-center justify-center gap-x-[10px]" data-testid="product-price">
+        <div
+          className="flex items-center justify-center gap-x-[10px]"
+          data-testid="product-price"
+        >
           <span className="font-bold text-[20px] text-[#05295E]">
             {convertToLocaleResult.amountFormatted}
           </span>
