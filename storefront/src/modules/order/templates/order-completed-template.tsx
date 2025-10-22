@@ -1,54 +1,113 @@
+"use client"
+
 import { Heading } from "@medusajs/ui"
 import CheckoutTotals from "@/modules/checkout/components/checkout-totals"
-//import Help from "@/modules/order/components/help"
 import Items from "@/modules/order/components/items"
 import OrderDetails from "@/modules/order/components/order-details"
 import PaymentDetails from "@/modules/order/components/payment-details"
 import ShippingDetails from "@/modules/order/components/shipping-details"
 import { B2BOrder } from "@/types"
+import { useTheme } from "@/lib/context/theme-context"
 
 type OrderCompletedTemplateProps = {
   order: B2BOrder
 }
 
-export default async function OrderCompletedTemplate({
+export default function OrderCompletedTemplate({
   order,
 }: OrderCompletedTemplateProps) {
+  const { colors } = useTheme();
+
+  console.log(order)
+
   return (
     <>
-      <div className="min-h-screen from-blue-50 to-white flex flex-col items-center justify-center px-4 py-10 page-background">
+      <div className="min-h-[calc(100vh-94px)] flex flex-col items-center px-4 pt-[230px] page-background">
         {/* Order header */}
         <div className="max-w-[1300px] w-full flex flex-col gap-6 bg-transparent">
           <Heading
             level="h1"
-            className="flex flex-col gap-y-3 text-ui-fg-base text-3xl w-full flex-1 px-2"
+            className="flex items-center gap-x-[10px] w-full flex-1"
           >
-            <span className="text-sm text-gray-700">
-              Order - #{order.display_id}
-            </span>
-            <span className="text-xl font-semibold text-gray-800">
-              Thank you!
-            </span>
+            <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="1" y="1" width="50" height="50" rx="25" stroke="#00D05D" strokeWidth="2" />
+              <path d="M16 25.729L21.628 31.357C21.826 31.5576 22.0618 31.7168 22.3218 31.8255C22.5818 31.9343 22.8608 31.9902 23.1427 31.9902C23.4245 31.9902 23.7035 31.9343 23.9635 31.8255C24.2235 31.7168 24.4594 31.5576 24.6573 31.357L36 20.0156" stroke="#00D05D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+
+            <div>
+              <span className="text-sm opacity-50" style={{ color: colors.text }}>
+                #{order.display_id}
+              </span>
+              <h1 className="text-2xl font-bold" style={{ color: colors.primary }}>
+                Thank you!
+              </h1>
+            </div>
           </Heading>
 
           <div className="flex flex-col md:flex-row gap-5">
             {/* Left section */}
-            <div className="flex-1 border border-blue-100 rounded-xl p-6 bg-[rgba(241,_250,_247,_1)]">
-              <h2 className="text-lg font-semibold text-gray-800 mb-1">
+            <div
+              className="flex-1 border rounded-[20px] p-[30px]"
+              style={{ backgroundColor: colors.cardBg, borderColor: colors.cardBorder }}
+            >
+              <h2 className="text-xl font-bold mb-5" style={{ color: colors.primary }}>
                 Your order is confirmed
               </h2>
-              <p className="text-sm text-gray-500 mb-6">
+              <p className="text-base mb-5" style={{ color: colors.text }}>
                 You’ll receive a confirmation email with your order number
                 shortly.
               </p>
 
-              <ShippingDetails order={order} />
+              <hr className="opacity-10 mb-5" style={{ borderColor: colors.text }}/>
 
-              <PaymentDetails order={order} />
+              <h2 className="text-xl font-bold mb-5" style={{ color: colors.primary }}>
+                Order Details
+              </h2>
 
-              <ShippingDetails order={order} />
+              <div className="grid grid-cols-2 items-start gap-x-10">
+                <table>
+                  <tbody>
+                  <tr>
+                    <td className="pr-4 opacity-70" style={{ color: colors.text }}>Contact information:</td>
+                    <td style={{ color: colors.text }}>{order.email}</td>
+                  </tr>
+                  <tr>
+                    <td className="pr-4 pt-5 opacity-70" style={{ color: colors.text }}>Player Name:</td>
+                    <td className="pt-5" style={{ color: colors.text }}>Lorem ipsum</td>
+                  </tr>
+                  <tr>
+                    <td colSpan={2} className="pt-5" >
+                      <hr className="opacity-10" style={{ borderColor: colors.text }}/>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="pr-4 pt-5 opacity-70" style={{ color: colors.text }}>Delivery Methods:</td>
+                    <td className="pt-5"  style={{ color: colors.text }}>Comfort trade</td>
+                  </tr>
+                  <tr>
+                    <td className="pr-4 pt-5 opacity-70" style={{ color: colors.text }}>Delivery Speed:</td>
+                    <td className="pt-5"  style={{ color: colors.text }}>1 h</td>
+                  </tr>
+                  </tbody>
+                </table>
 
-              <OrderDetails order={order} />
+                <table>
+                  <tbody>
+                  <tr>
+                    <td className="pr-4 opacity-70" style={{ color: colors.text }}>Payment methods:</td>
+                    <td style={{ color: colors.text }}>Lorem ipsum</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {/*<ShippingDetails order={order} />*/}
+
+              {/*<PaymentDetails order={order} />*/}
+
+              {/*<ShippingDetails order={order} />*/}
+
+              {/*<OrderDetails order={order} />*/}
             </div>
 
             {/* Right section (Summary) */}
