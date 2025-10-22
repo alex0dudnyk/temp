@@ -149,7 +149,7 @@ const CartDrawer = ({
           </ActiveNavLink>
         </Drawer.Trigger>
         <Drawer.Content
-          className="font-sans z-50 rounded-[20px] m-[35px] p-0 inset-y-0 sm:right-0 bg-[#f7fefd] flex flex-col justify-between min-h-[calc(100vh-70px)] max-w-[400px] w-full shadow-xl"
+          className="font-sans z-50 rounded-[20px] m-[35px] p-0 inset-y-0 sm:right-0 bg-[#F1FAF7] flex flex-col justify-between min-h-[calc(100vh-70px)] max-w-[400px] w-full shadow-xl"
           onMouseEnter={cancelTimer}
         >
           <Drawer.Header className="flex self-center">
@@ -175,6 +175,7 @@ const CartDrawer = ({
               <>
                 <ItemsTemplate
                   cart={cart}
+                  isSideCart
                   showBorders={false}
                   showTotal={false}
                 />
@@ -187,12 +188,14 @@ const CartDrawer = ({
                     />
                   )}
                   <div className="flex justify-between">
-                    <Text className="text-white">{t("subtotal")}</Text>
-                    <Text className="text-white">
-                      {convertToLocale({
-                        amount: subtotal,
-                        currency_code: cart?.currency_code,
-                      })}
+                    <Text className="text-[#05295E] font-bold text-[20px]">{t("subtotal")}</Text>
+                    <Text className="text-[#05295E] font-bold text-[20px]">
+                      {subtotal} $
+
+                      {/*{convertToLocale({*/}
+                      {/*  amount: subtotal,*/}
+                      {/*  currency_code: cart?.currency_code,*/}
+                      {/*})}*/}
                     </Text>
                   </div>
                   <div className="flex flex-col gap-y-2">

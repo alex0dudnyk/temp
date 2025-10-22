@@ -1,17 +1,10 @@
 "use client"
 
 import { useCart } from "@/lib/context/cart-context"
-import AddNoteButton from "@/modules/cart/components/add-note-button"
-import DeleteButton from "@/modules/common/components/delete-button"
 import LineItemPrice from "@/modules/common/components/line-item-price"
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import Spinner from "@/modules/common/icons/spinner"
-import Thumbnail from "@/modules/products/components/thumbnail"
 import { HttpTypes } from "@medusajs/types"
-import { clx, Container, Heading, Input, Divider } from "@medusajs/ui"
 import { startTransition, useEffect, useState } from "react"
 import Image from "next/image"
-import PromotionCode from "@/modules/checkout/components/promotion-code"
 import { B2BCart } from "@/types"
 import { Trash } from "@medusajs/icons"
 
@@ -107,14 +100,6 @@ const ItemFull = ({
   }
 
   return (
-    <Container
-      className={clx(
-        "flex gap-[20px] w-full h-full items-center justify-between p-[30px] bg-[#F1FAF7] rounded-[20px]",
-        {
-          "shadow-none": !showBorders,
-        }
-      )}
-    >
       <div className={"flex flex-col gap-y-[10px] w-full"}>
         {/*......... cart title block ..........*/}
         <h6 className={"font-normal text-[14px] leading-[100%] tracking-[0%]"}>
@@ -187,13 +172,14 @@ const ItemFull = ({
             </button>
           </div>
         </div>
-        <Divider className={"p-x-[20px]"} />
-
-        {/*......... accordion promotion code block ..........*/}
-        <PromotionCode cart={cart} />
       </div>
+  )
+}
 
-      {/*<div className="flex gap-x-4 items-start">
+export default ItemFull
+
+
+{/*<div className="flex gap-x-4 items-start">
         <div className="flex flex-col gap-y-2 justify-between min-h-full self-stretch">
           <div className="flex flex-col">
             <span className="text-gray-400 text-[0.6rem]">BRAND</span>
@@ -267,7 +253,7 @@ const ItemFull = ({
         </div>
       </div>*/}
 
-      {/*<div className="flex flex-col items-start justify-between min-h-full self-stretch">
+{/*<div className="flex flex-col items-start justify-between min-h-full self-stretch">
         <LineItemPrice
           className="hidden small:flex"
           item={item}
@@ -275,8 +261,3 @@ const ItemFull = ({
           style="default"
         />
       </div>*/}
-    </Container>
-  )
-}
-
-export default ItemFull

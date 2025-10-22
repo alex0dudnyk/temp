@@ -4,6 +4,7 @@ import { Text } from "@medusajs/ui"
 import LineItemOptions from "@/modules/common/components/line-item-options"
 import ThumbnailClient from "@/modules/products/components/thumbnail/thumbnail-client"
 import ItemTotalPrice from "./item-total-price"
+import Image from "next/image";
 
 type ItemProps = {
   item: HttpTypes.StoreOrderLineItem
@@ -11,7 +12,7 @@ type ItemProps = {
 }
 
 const Item = ({ item, order }: ItemProps) => {
-  const requiredQuantity: number | unknown = item.variant?.metadata?.required_quantity;
+  const requiredQuantity: number  = item.variant?.metadata?.required_quantity as number || 0;
 
   // Format amount
   function formatAmount(amount: number | null | undefined) {
@@ -22,10 +23,21 @@ const Item = ({ item, order }: ItemProps) => {
     return amount / 1000 + "K"
   }
 
+  //todo: fix in ThumbnailClient
   return (
     <tr className="flex gap-x-4">
-      <td className="w-20">
-        <ThumbnailClient thumbnail={item.thumbnail} size="square" />
+      <td className="">
+        {/*<ThumbnailClient thumbnail={item.thumbnail} size="square" />*/}
+        <div className="bg-green-100 rounded-[20px] ">
+          <Image
+            src={"/coin.png"}
+            loading={"lazy"}
+            alt={"cart item icon"}
+            width={80}
+            height={80}
+            className={"rounded-[20px]"}
+          />
+        </div>
       </td>
 
       <td className="flex flex-col w-full">
@@ -44,13 +56,13 @@ const Item = ({ item, order }: ItemProps) => {
         <div className="flex justify-between w-full">
           <div>
             <Text className="text-xs">
-              <span data-testid="product-quantity">{
-                requiredQuantity ? formatAmount(item.quantity * requiredQuantity) : item.quantity + "x"
-              }</span>{" "}
+              <span data-testid="product-quantity">
+                {requiredQuantity
+                  ? formatAmount(item.quantity * requiredQuantity)
+                  : item.quantity + "x"}
+              </span>{" "}
             </Text>
           </div>
-
-          <div></div>
 
           <div>
             <ItemTotalPrice item={item} currencyCode={order.currency_code} />
