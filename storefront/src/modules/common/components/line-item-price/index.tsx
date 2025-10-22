@@ -1,6 +1,6 @@
 import { convertToLocale, convertToLocaleCurrent } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { Text, clx } from "@medusajs/ui"
+import { clx } from "@medusajs/ui"
 
 type LineItemPriceProps = {
   item: HttpTypes.StoreCartLineItem | HttpTypes.StoreOrderLineItem
@@ -34,7 +34,7 @@ const LineItemPrice = ({
   console.log("convertToLocaleCurrentResult", convertToLocaleResult)
 
   return (
-    <Text
+    <div
       className={clx("flex flex-col gap-x-2 text-white items-end", className)}
     >
       <span className="flex flex-col text-left">
@@ -73,7 +73,7 @@ const LineItemPrice = ({
           </span>
         </div>
       </span>
-    </Text>
+    </div>
   )
 }
 

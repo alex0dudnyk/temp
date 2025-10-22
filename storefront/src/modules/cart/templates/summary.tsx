@@ -1,15 +1,14 @@
 "use client"
 
+import { useTranslation } from "@/hooks/use-translation"
 import { useCart } from "@/lib/context/cart-context"
-import { getCheckoutStep } from "@/lib/util/get-checkout-step"
 import CartTotals from "@/modules/cart/components/cart-totals"
 import Button from "@/modules/common/components/button"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { B2BCustomer } from "@/types"
 import { ApprovalStatusType } from "@/types/approval"
 import { ExclamationCircle } from "@medusajs/icons"
-import {Container, Divider} from "@medusajs/ui"
-import { useTranslation } from "@/hooks/use-translation"
+import { Container, Divider } from "@medusajs/ui"
 
 type SummaryProps = {
   customer: B2BCustomer | null
@@ -22,10 +21,7 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
 
   if (!cart) return null
 
-  const checkoutStep = getCheckoutStep(cart)
-  const checkoutPath = checkoutStep
-    ? `/checkout?step=${checkoutStep}`
-    : "/checkout"
+  const checkoutPath = "/checkout"
 
   const checkoutButtonLink = customer ? checkoutPath : "/account"
 
@@ -48,20 +44,20 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
         </div>
       )}
       <LocalizedClientLink
-          className="mt-[20px]"
+        className="mt-[20px]"
         href={checkoutButtonLink}
         data-testid="checkout-button"
       >
         <Button
-            variant={"transparent"}
+          variant={"transparent"}
           className="w-full p-y-[12px] border-[1px] border-[solid] h-10 rounded-full shadow-none !border-[#00667B] !text-[#00667B] !bg-transparent font-bold text-[20px]"
           disabled={spendLimitExceeded}
         >
           {customer
             ? spendLimitExceeded
-              ? t('spendingLimitExceeded')
-              : t('checkout')
-            : t('logInToCheckout')}
+              ? t("spendingLimitExceeded")
+              : t("checkout")
+            : t("logInToCheckout")}
         </Button>
       </LocalizedClientLink>
       {/*{!!customer && (

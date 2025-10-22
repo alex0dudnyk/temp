@@ -3,7 +3,6 @@
 import { useTranslation } from "@/hooks/use-translation"
 import { useCart } from "@/lib/context/cart-context"
 import { checkSpendingLimit } from "@/lib/util/check-spending-limit"
-import { getCheckoutStep } from "@/lib/util/get-checkout-step"
 import { convertToLocale } from "@/lib/util/money"
 import ApprovalStatusBanner from "@/modules/cart/components/approval-status-banner"
 import ItemsTemplate from "@/modules/cart/templates/items"
@@ -108,12 +107,7 @@ const CartDrawer = ({
     close()
   }, [pathname])
 
-  const checkoutStep = cart ? getCheckoutStep(cart) : undefined
-  const checkoutPath = customer
-    ? checkoutStep
-      ? `/checkout?step=${checkoutStep}`
-      : "/checkout"
-    : "/account"
+  const checkoutPath = customer ? "/checkout" : "/account"
 
   return (
     <>

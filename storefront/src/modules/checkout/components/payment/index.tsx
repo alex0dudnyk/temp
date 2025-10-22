@@ -14,12 +14,12 @@ import Button from "@/modules/common/components/button"
 import Divider from "@/modules/common/components/divider"
 import { ApprovalStatusType } from "@/types"
 import { RadioGroup } from "@headlessui/react"
-import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
-import { Container, Heading, Text, clx } from "@medusajs/ui"
+import { CheckCircleSolid, ExclamationCircle } from "@medusajs/icons"
+import { Container, Heading, Text } from "@medusajs/ui"
 import { PaymentElement } from "@stripe/react-stripe-js"
 import { StripePaymentElementOptions } from "@stripe/stripe-js"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { useCallback, useContext, useMemo, useState } from "react"
 
 const Payment = ({
   cart,
@@ -43,25 +43,54 @@ const Payment = ({
     null
   )
 
-  const handlePaymentMethodChange = (value: string) => {
+  const handlePaymentMethodChange = async (value: string) => {
     setSelectedPaymentMethod(value)
+    setError(null)
+
+    // Ініціалізація Paytabs одразу при виборі методу
+    if (isPaytabs(value)) {
+      setIsLoading(true)
+      try {
+        const { payment_collection } = await initiatePaymentSession(cart, {
+          provider_id: value,
+          context: {
+            cart_id: cart.id,
+          },
+        })
+
+        const paymentSession =
+          payment_collection?.payment_sessions?.[
+            payment_collection.payment_sessions.length - 1
+          ]
+
+        const redirect_url = paymentSession?.data?.redirect_url
+
+        if (typeof redirect_url === "string") {
+          setPaytabsRedirectUrl(redirect_url)
+        }
+      } catch (err: any) {
+        setError(err.message)
+      } finally {
+        setIsLoading(false)
+      }
+    }
   }
 
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
 
-  const isOpen = searchParams.get("step") === "payment"
+  const requiresApproval =
+    cart.company?.approval_settings?.requires_admin_approval ||
+    cart.company?.approval_settings?.requires_sales_manager_approval
 
   const cartApprovalStatus = cart.approval_status?.status
+  const customerIsAdmin = cart.customer?.employee?.is_admin || false
 
   const stripeReady = useContext(StripeContext)
 
   const paidByGiftcard =
     cart?.gift_cards && cart?.gift_cards?.length > 0 && cart?.total === 0
-
-  const paymentReady =
-    (activeSession && cart?.shipping_methods.length !== 0) || paidByGiftcard
 
   const useOptions: StripePaymentElementOptions = useMemo(() => {
     return {
@@ -79,42 +108,50 @@ const Payment = ({
     [searchParams]
   )
 
-  const handleEdit = () => {
-    router.push(pathname + "?" + createQueryString("step", "payment"), {
-      scroll: false,
-    })
+  const validateCheckout = (): string | null => {
+    // Перевірка методу доставки
+    if (!cart.shipping_methods || cart.shipping_methods.length === 0) {
+      return "Please select a delivery method"
+    }
+
+    // Перевірка контактних даних
+    if (!cart.email) {
+      return "Please provide your email"
+    }
+
+    if (!cart.shipping_address?.address_1) {
+      return "Please provide shipping address"
+    }
+
+    if (!cart.billing_address?.address_1) {
+      return "Please provide billing address"
+    }
+
+    // Перевірка методу оплати
+    if (!paidByGiftcard && !selectedPaymentMethod) {
+      return "Please select a payment method"
+    }
+
+    return null
   }
 
   const handleSubmit = async () => {
     setIsLoading(true)
+    setError(null)
+
+    const validationError = validateCheckout()
+    if (validationError) {
+      setError(validationError)
+      setIsLoading(false)
+      return
+    }
+
     try {
       if (isPaytabs(selectedPaymentMethod)) {
-        if (!paytabsRedirectUrl) {
-          setIsLoading(true)
-
-          //types lie about data property
-          const { payment_collection } = await initiatePaymentSession(cart, {
-            provider_id: selectedPaymentMethod,
-            data: {
-              cart_id: cart.id,
-            },
-          })
-
-          const paymentSession =
-            payment_collection?.payment_sessions?.[
-              payment_collection.payment_sessions.length - 1
-            ]
-
-          const redirect_url = paymentSession?.data?.redirect_url
-
-          setIsLoading(false)
-
-          if (typeof redirect_url === "string") {
-            setPaytabsRedirectUrl(redirect_url)
-            window.location.href = redirect_url
-          }
-        } else {
+        if (paytabsRedirectUrl) {
           window.location.href = paytabsRedirectUrl
+        } else {
+          setError("Payment session not initialized")
         }
       } else {
         const shouldInputCard =
@@ -130,12 +167,16 @@ const Payment = ({
         }
 
         if (!shouldInputCard) {
-          return router.push(
-            pathname + "?" + createQueryString("step", "review"),
-            {
-              scroll: false,
-            }
-          )
+          const step =
+            requiresApproval &&
+            (!customerIsAdmin ||
+              cartApprovalStatus !== ApprovalStatusType.APPROVED)
+              ? "review"
+              : "review"
+
+          return router.push(pathname + "?" + createQueryString("step", step), {
+            scroll: false,
+          })
         }
       }
     } catch (err: any) {
@@ -145,157 +186,100 @@ const Payment = ({
     }
   }
 
-  useEffect(() => {
-    setError(null)
-  }, [isOpen])
+  const isComplete = paidByGiftcard || !!selectedPaymentMethod
 
   return (
     <Container>
       <div className="flex flex-col gap-y-2">
-        <div className="flex flex-row items-center justify-between w-full">
-          <Heading
-            level="h2"
-            className={clx("flex flex-row text-xl gap-x-2 items-center", {
-              "opacity-50 pointer-events-none select-none":
-                !isOpen && !paymentReady,
-            })}
-          >
-            Payment Method
-            {!isOpen && paymentReady && <CheckCircleSolid />}
-          </Heading>
-          {!isOpen &&
-            paymentReady &&
-            cartApprovalStatus !== ApprovalStatusType.PENDING && (
-              <Text>
-                <button
-                  onClick={handleEdit}
-                  className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-                  data-testid="edit-payment-button"
-                >
-                  Edit
-                </button>
-              </Text>
-            )}
-        </div>
-        {(isOpen || (cart && paymentReady && activeSession)) && <Divider />}
+        <Heading
+          level="h2"
+          className="flex flex-row text-xl gap-x-2 items-center"
+        >
+          Payment Method
+          {isComplete ? (
+            <CheckCircleSolid className="text-green-500" />
+          ) : (
+            <ExclamationCircle className="text-orange-500" />
+          )}
+        </Heading>
+        <Divider />
       </div>
       <div>
-        <div className={isOpen ? "block" : "hidden"}>
-          {!paidByGiftcard && availablePaymentMethods?.length && (
-            <>
-              <RadioGroup
-                value={selectedPaymentMethod}
-                onChange={(value: string) => handlePaymentMethodChange(value)}
-              >
-                {availablePaymentMethods
-                  .sort((a, b) => {
-                    return a.provider_id > b.provider_id ? 1 : -1
-                  })
-                  .map((paymentMethod) => {
-                    return (
-                      <PaymentContainer
-                        paymentInfoMap={paymentInfoMap}
-                        paymentProviderId={paymentMethod.id}
-                        key={paymentMethod.id}
-                        selectedPaymentOptionId={selectedPaymentMethod}
-                      />
-                    )
-                  })}
-              </RadioGroup>
-              {stripeReady && selectedPaymentMethod === "pp_stripe_stripe" && (
-                <div className="mt-5 transition-all duration-150 ease-in-out">
-                  <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                    Enter your payment details:
-                  </Text>
-
-                  <PaymentElement
-                    options={useOptions}
-                    onChange={(e) => {
-                      setStripeComplete(e.complete)
-                    }}
-                  />
-                </div>
-              )}
-            </>
-          )}
-
-          {paidByGiftcard && (
-            <div className="flex flex-col w-1/3">
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method-summary"
-              >
-                Gift card
-              </Text>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-y-2 items-end">
-            <ErrorMessage
-              error={error}
-              data-testid="payment-method-error-message"
-            />
-            <Button
-              size="large"
-              className="mt-6"
-              onClick={handleSubmit}
-              isLoading={isLoading}
-              disabled={
-                (selectedPaymentMethod === "pp_stripe_stripe" &&
-                  activeSession &&
-                  !stripeComplete) ||
-                (!selectedPaymentMethod && !paidByGiftcard)
-              }
-              data-testid="submit-payment-button"
+        {!paidByGiftcard && availablePaymentMethods?.length && (
+          <>
+            <RadioGroup
+              value={selectedPaymentMethod}
+              onChange={(value: string) => handlePaymentMethodChange(value)}
             >
-              {!activeSession && isStripeFunc(selectedPaymentMethod)
-                ? " Enter payment details"
-                : isPaytabs(selectedPaymentMethod)
-                ? "Go to Paytabs"
-                : "Next step"}
-            </Button>
-          </div>
-        </div>
-
-        <div className={isOpen ? "hidden" : "block"}>
-          {cart && paymentReady && activeSession ? (
-            <div className="flex items-center gap-x-1 w-full pt-2">
-              <div className="flex flex-col w-1/3">
-                <Text
-                  className="txt-medium text-ui-fg-subtle"
-                  data-testid="payment-method-summary"
-                >
-                  {paymentInfoMap[selectedPaymentMethod]?.title ||
-                    selectedPaymentMethod}
+              {availablePaymentMethods
+                .sort((a, b) => {
+                  return a.provider_id > b.provider_id ? 1 : -1
+                })
+                .map((paymentMethod) => {
+                  return (
+                    <PaymentContainer
+                      paymentInfoMap={paymentInfoMap}
+                      paymentProviderId={paymentMethod.id}
+                      key={paymentMethod.id}
+                      selectedPaymentOptionId={selectedPaymentMethod}
+                    />
+                  )
+                })}
+            </RadioGroup>
+            {stripeReady && selectedPaymentMethod === "pp_stripe_stripe" && (
+              <div className="mt-5 transition-all duration-150 ease-in-out">
+                <Text className="txt-medium-plus text-ui-fg-base mb-1">
+                  Enter your payment details:
                 </Text>
+
+                <PaymentElement
+                  options={useOptions}
+                  onChange={(e) => {
+                    setStripeComplete(e.complete)
+                  }}
+                />
               </div>
-              <div className="flex flex-col w-1/3">
-                <div
-                  className="flex gap-2 txt-medium text-ui-fg-subtle items-center"
-                  data-testid="payment-details-summary"
-                >
-                  <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
-                    {paymentInfoMap[selectedPaymentMethod]?.icon || (
-                      <CreditCard />
-                    )}
-                  </Container>
-                  <Text>{paymentInfoMap[selectedPaymentMethod]?.title}</Text>
-                </div>
-              </div>
-            </div>
-          ) : paidByGiftcard ? (
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment method
-              </Text>
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method-summary"
-              >
-                Gift card
-              </Text>
-            </div>
-          ) : null}
+            )}
+          </>
+        )}
+
+        {paidByGiftcard && (
+          <div className="flex flex-col w-1/3">
+            <Text
+              className="txt-medium text-ui-fg-subtle"
+              data-testid="payment-method-summary"
+            >
+              Gift card
+            </Text>
+          </div>
+        )}
+
+        <div className="flex flex-col gap-y-2 items-end">
+          <ErrorMessage
+            error={error}
+            data-testid="payment-method-error-message"
+          />
+          <Button
+            size="large"
+            className="mt-6"
+            onClick={handleSubmit}
+            isLoading={isLoading}
+            disabled={
+              (selectedPaymentMethod === "pp_stripe_stripe" &&
+                activeSession &&
+                !stripeComplete) ||
+              (!selectedPaymentMethod && !paidByGiftcard)
+            }
+            data-testid="submit-payment-button"
+          >
+            {!selectedPaymentMethod && !paidByGiftcard
+              ? t("selectPaymentMethod")
+              : requiresApproval &&
+                (!customerIsAdmin ||
+                  cartApprovalStatus !== ApprovalStatusType.APPROVED)
+              ? t("reviewOrder")
+              : t("securePayment")}
+          </Button>
         </div>
       </div>
     </Container>

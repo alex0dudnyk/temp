@@ -1,9 +1,12 @@
 import { clx, Label } from "@medusajs/ui"
 import React, { useEffect, useImperativeHandle, useState } from "react"
 
+import { useLanguage } from "@/lib/context/language-context"
 import Eye from "@/modules/common/icons/eye"
 import EyeOff from "@/modules/common/icons/eye-off"
-import { useLanguage } from "@/lib/context/language-context"
+
+const disabledClasses =
+  "disabled:cursor-not-allowed disabled:caret-transparent disabled:opacity-60 disabled:hover:!bg-ui-bg-field"
 
 type InputProps = Omit<
   Omit<React.InputHTMLAttributes<HTMLInputElement>, "size">,
@@ -15,6 +18,7 @@ type InputProps = Omit<
   name: string
   topLabel?: string
   colSpan?: 1 | 2
+  disabled?: boolean
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -28,6 +32,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       topLabel,
       colSpan = 1,
       className,
+      disabled,
       ...props
     },
     ref
@@ -35,7 +40,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputRef = React.useRef<HTMLInputElement>(null)
     const [showPassword, setShowPassword] = useState(false)
     const [inputType, setInputType] = useState(type)
-    const { isRTL } = useLanguage();
+    const { isRTL } = useLanguage()
 
     useEffect(() => {
       if (type === "password" && showPassword) {
@@ -61,16 +66,20 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             placeholder=" "
             required={required}
             className={clx(
-              "pb-1 block w-full h-10 mt-0 bg-ui-bg-field rounded-[10px] appearance-none focus:outline-none focus:ring-0 focus:shadow-borders-interactive-with-active hover:bg-ui-bg-field-hover border border-black/10",
-              className
+              "pl-3 pt-[7px] block w-full h-10 mt-0 bg-ui-bg-field rounded-[10px] appearance-none focus:outline-none focus:ring-0 focus:shadow-borders-interactive-with-active hover:bg-ui-bg-field-hover border border-black/10",
+              className,
+              disabled && disabledClasses
             )}
             {...props}
             ref={inputRef}
+            disabled={disabled}
           />
           <label
             htmlFor={name}
             onClick={() => inputRef.current?.focus()}
-            className={`flex items-center justify-center mx-3 px-1 transition-all absolute duration-300 top-[0.65rem] ${isRTL ? "right-0" : "left-0"} -z-1 origin-0 text-neutral-400`}
+            className={`flex items-center justify-center mx-3 px-1 transition-all absolute duration-300 top-[0.65rem] ${
+              isRTL ? "right-0" : "left-0"
+            } -z-1 origin-0 text-neutral-400`}
           >
             {label}
             {required && <span className="text-rose-500">*</span>}

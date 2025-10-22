@@ -1,63 +1,24 @@
 import { useTranslation } from "@/hooks/use-translation"
 import Input from "@/modules/common/components/input"
-import { B2BCart, B2BCustomer } from "@/types"
-import React, { useEffect, useMemo, useState } from "react"
+import React from "react"
 
 const ContactDetailsForm = ({
-  customer,
-  cart,
+  values,
+  onChange,
+  disabled,
 }: {
-  customer: B2BCustomer | null
-  cart: B2BCart | null
+  values: Record<string, string>
+  onChange: (name: string, value: string) => void
+  disabled?: boolean
 }) => {
   const { t } = useTranslation()
-  const [formData, setFormData] = useState<Record<string, string>>({
-    email: "",
-    invoice_recipient: "",
-    cost_center: "",
-    requisition_number: "",
-    door_code: "",
-    notes: "",
-    account_login: "",
-    account_password: "",
-    backup_code_1: "",
-    backup_code_2: "",
-    backup_code_3: "",
-  })
-
-  const countriesInRegion = useMemo(
-    () => cart?.region?.countries?.map((c) => c.iso_2),
-    [cart?.region]
-  )
-
-  useEffect(() => {
-    if (cart && cart.email) {
-      setFormData((prevState) => ({
-        ...prevState,
-        email: cart.email || "",
-        invoice_recipient: cart.metadata?.invoice_recipient?.toString() || "",
-        cost_center: cart.metadata?.cost_center?.toString() || "",
-        requisition_number: cart.metadata?.requisition_number?.toString() || "",
-        door_code: cart.metadata?.door_code?.toString() || "",
-        notes: cart.metadata?.notes?.toString() || "",
-        account_login: cart.metadata?.account_login?.toString() || "",
-        account_password: cart.metadata?.account_password?.toString() || "",
-        backup_code_1: cart.metadata?.backup_code_1?.toString() || "",
-        backup_code_2: cart.metadata?.backup_code_2?.toString() || "",
-        backup_code_3: cart.metadata?.backup_code_3?.toString() || "",
-      }))
-    }
-  }, [cart])
 
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLInputElement | HTMLSelectElement
     >
   ) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
+    onChange(e.target.name, e.target.value)
   }
 
   return (
@@ -66,97 +27,60 @@ const ContactDetailsForm = ({
         label={t("email")}
         name="email"
         autoComplete="email"
-        value={formData["email"]}
+        value={values["email"] || ""}
         onChange={handleChange}
         required
+        disabled={disabled}
         data-testid="email-input"
         className="small:col-span-2"
       />
       <Input
         label="Account login"
         name="account_login"
-        value={formData["account_login"]}
+        value={values["account_login"] || ""}
         onChange={handleChange}
         required
+        disabled={disabled}
         data-testid="account-login-input"
         className="small:col-span-2"
       />
       <Input
         label="Account password"
         name="account_password"
-        value={formData["account_password"]}
+        value={values["account_password"] || ""}
         onChange={handleChange}
         required
+        disabled={disabled}
         data-testid="account-password-input"
         className="small:col-span-2"
       />
       <Input
         label="Backup code 1"
         name="backup_code_1"
-        value={formData["backup_code_1"]}
+        value={values["backup_code_1"] || ""}
         onChange={handleChange}
         required
+        disabled={disabled}
         data-testid="backup-code-1-input"
       />
       <Input
         label="Backup code 2"
         name="backup_code_2"
-        value={formData["backup_code_2"]}
+        value={values["backup_code_2"] || ""}
         onChange={handleChange}
         required
+        disabled={disabled}
         data-testid="backup-code-2-input"
       />
       <Input
         label="Backup code 3"
         name="backup_code_3"
-        value={formData["backup_code_3"]}
+        value={values["backup_code_3"] || ""}
         onChange={handleChange}
         required
+        disabled={disabled}
         data-testid="backup-code-3-input"
       />
-      <Input
-        label={t("invoiceRecipient")}
-        name="invoice_recipient"
-        autoComplete="family-name"
-        value={formData["invoice_recipient"]}
-        onChange={handleChange}
-        data-testid="invoice-recipient-input"
-      />
-      <Input
-        label={t("costCenter")}
-        name="cost_center"
-        value={formData["cost_center"]}
-        onChange={handleChange}
-        data-testid="cost-center-input"
-      />
-      <Input
-        label={t("requisitionNumber")}
-        name="requisition_number"
-        value={formData["requisition_number"]}
-        onChange={handleChange}
-        data-testid="requisition-number-input"
-      />
-      <Input
-        label="Door code/goods mark"
-        name="door_code"
-        value={formData["door_code"]}
-        onChange={handleChange}
-        data-testid="door-code-input"
-      />
-      <div className="col-span-2">
-        <Input
-          label={t("notes")}
-          name="notes"
-          value={formData["notes"]}
-          onChange={handleChange}
-          data-testid="notes-input"
-          className="small:col-span-2"
-        />
-        <label className="text-xs italic text-neutral-500">
-          The note will only appear on the invoice and order confirmation and
-          will not be read by the merchant.
-        </label>
-      </div>
     </div>
   )
 }
