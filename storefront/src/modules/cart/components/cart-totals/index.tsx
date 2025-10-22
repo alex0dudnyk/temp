@@ -1,37 +1,12 @@
 "use client"
 
-import { useMemo } from "react"
+import { FC } from "react"
 import { useCart } from "@/lib/context/cart-context"
 import { convertToLocale, convertToLocaleCurrent } from "@/lib/util/money"
 import { Divider, Text } from "@medusajs/ui"
+import { PriceComponent } from "@/modules/common/components"
 
-const PriceComponent = ({
-  amount,
-  currency_code,
-}: {
-  amount: number
-  currency_code: string
-}) => {
-  const price = useMemo(() => {
-    return convertToLocaleCurrent({ amount: amount ?? 0, currency_code })
-  }, [amount, currency_code])
-
-  return (
-    <div
-      className="flex items-center justify-center gap-x-[10px]"
-      data-testid="product-price"
-    >
-      <Text className="font-bold text-[20px] text-[#05295E]">
-        {price.amountFormatted}
-      </Text>
-      <Text className="font-bold text-[16px] !text-[rgba(0, 0, 0, 0.9)]">
-        {price.currencySymbol}
-      </Text>
-    </div>
-  )
-}
-
-const CartTotals: React.FC = () => {
+const CartTotals: FC = () => {
   const { isUpdatingCart, cart } = useCart()
 
   if (!cart) return null
@@ -54,7 +29,10 @@ const CartTotals: React.FC = () => {
             Subtotal
           </Text>
 
-          <PriceComponent amount={item_subtotal} currency_code={currency_code} />
+          <PriceComponent
+            amount={item_subtotal}
+            currency_code={currency_code}
+          />
 
           {/*<Text*/}
           {/*  data-testid="cart-item-subtotal"*/}
@@ -81,7 +59,10 @@ const CartTotals: React.FC = () => {
         <div className="flex items-center justify-between">
           <Text>Shipping</Text>
 
-          <PriceComponent amount={shipping_total} currency_code={currency_code}/>
+          <PriceComponent
+            amount={shipping_total}
+            currency_code={currency_code}
+          />
 
           {/*<Text data-testid="cart-shipping" data-value={shipping_total || 0}>*/}
           {/*  {convertToLocale({ amount: shipping_total ?? 0, currency_code })}*/}
@@ -90,7 +71,7 @@ const CartTotals: React.FC = () => {
         <div className="flex justify-between">
           <Text className="flex gap-x-1 items-center ">Taxes</Text>
 
-          <PriceComponent amount={tax_total} currency_code={currency_code}/>
+          <PriceComponent amount={tax_total} currency_code={currency_code} />
 
           {/*<Text data-testid="cart-taxes" data-value={tax_total || 0}>*/}
           {/*  {convertToLocale({ amount: tax_total ?? 0, currency_code })}*/}
@@ -118,7 +99,7 @@ const CartTotals: React.FC = () => {
         {isUpdatingCart ? (
           <div className="w-28 h-6 mt-[3px] bg-neutral-200 rounded-full animate-pulse" />
         ) : (
-            <PriceComponent amount={total} currency_code={currency_code}/>
+          <PriceComponent amount={total} currency_code={currency_code} />
           // <Text
           //   className="txt-xlarge-plus"
           //   data-testid="cart-total"

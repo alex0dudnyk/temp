@@ -117,8 +117,6 @@ const CartDrawer = ({
       : "/checkout"
     : "/account"
 
-  console.log("cart", cart)
-
   return (
     <>
       {isOpen && (
