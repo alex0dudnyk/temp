@@ -18,8 +18,8 @@ export default function OrderCompletedTemplate({
 }: OrderCompletedTemplateProps) {
   const { colors } = useTheme()
 
-  const { verify }: any = order.payment_collections?.[0].payments?.[0]?.data
-  const paymentInfo = verify?.payment_info
+  const paymentData = order.payment_collections?.[0].payments?.[0]?.provider_id;
+  const paymentMethod = paymentData ? paymentData?.split("_")?.[1] : "";
 
   return (
     <>
@@ -168,9 +168,7 @@ export default function OrderCompletedTemplate({
                       >
                         Payment methods:
                       </td>
-                      <td style={{ color: colors.text }}>{`${
-                        paymentInfo.payment_method || ""
-                      } ${paymentInfo.payment_description || ""}`}</td>
+                      <td style={{ color: colors.text, textTransform: "capitalize" }}>{paymentMethod}</td>
                     </tr>
                   </tbody>
                 </table>
