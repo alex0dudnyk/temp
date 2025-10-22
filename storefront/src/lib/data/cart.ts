@@ -293,7 +293,7 @@ export async function initiatePaymentSession(
   cart: B2BCart,
   data: {
     provider_id: string
-    context?: Record<string, unknown>
+    data?: Record<string, unknown>
   }
 ) {
   const headers = {

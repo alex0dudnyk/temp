@@ -19,7 +19,7 @@ import { Container, Heading, Text } from "@medusajs/ui"
 import { PaymentElement } from "@stripe/react-stripe-js"
 import { StripePaymentElementOptions } from "@stripe/stripe-js"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useContext, useMemo, useState } from "react"
+import { useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 const Payment = ({
   cart,
@@ -39,6 +39,7 @@ const Payment = ({
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(
     activeSession?.provider_id ?? ""
   )
+
   const [paytabsRedirectUrl, setPaytabsRedirectUrl] = useState<string | null>(
     null
   )
@@ -53,7 +54,7 @@ const Payment = ({
       try {
         const { payment_collection } = await initiatePaymentSession(cart, {
           provider_id: value,
-          context: {
+          data: {
             cart_id: cart.id,
           },
         })
@@ -75,6 +76,12 @@ const Payment = ({
       }
     }
   }
+
+  useEffect(() => {
+    if (!activeSession?.provider_id && availablePaymentMethods?.[0]?.id) {
+      handlePaymentMethodChange(availablePaymentMethods[0].id)
+    }
+  }, [])
 
   const searchParams = useSearchParams()
   const router = useRouter()
