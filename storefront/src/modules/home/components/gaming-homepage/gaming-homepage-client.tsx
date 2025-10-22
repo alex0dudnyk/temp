@@ -11,6 +11,8 @@ import CollectionSwitcher from "../collection-switcher"
 import DynamicOptionSelector from "../dynamic-option-selector"
 import ProductCard from "../product-card"
 
+const allowedOptions = ["Platform"]
+
 interface GamingHomepageClientProps {
   collections: HttpTypes.StoreCollection[]
   region: HttpTypes.StoreRegion
@@ -258,15 +260,18 @@ export default function GamingHomepageClient({
       />
 
       <DynamicOptionSelector
-        options={Object.keys(availableOptions).map((optionTitle) => {
-          const option = {
-            title: optionTitle,
-            values: availableOptions[optionTitle],
-            selectedValue: selectedOptions[optionTitle],
-            onChange: (value: string) => handleOptionChange(optionTitle, value),
-          }
-          return option
-        })}
+        options={Object.keys(availableOptions)
+          .filter((optionTitle) => allowedOptions.includes(optionTitle))
+          .map((optionTitle) => {
+            const option = {
+              title: optionTitle,
+              values: availableOptions[optionTitle],
+              selectedValue: selectedOptions[optionTitle],
+              onChange: (value: string) =>
+                handleOptionChange(optionTitle, value),
+            }
+            return option
+          })}
       />
       <div className="pt-5 pb-10 bg-gray-900 theme-product-list">
         <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">

@@ -28,6 +28,8 @@ const deliveryTime = {
   "10M - 20M": "6 - 12 Hours",
 }
 
+const allowedOptions = ["Platform"]
+
 const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   product,
   region,
@@ -182,23 +184,27 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
             {/*</h2>*/}
 
             <div className="flex items-center gap-4">
-              {Object.entries(availableOptions).map(([optionTitle, values]) => (
-                <div key={optionTitle} className="flex items-center gap-2">
-                  {/*<label className="font-medium capitalize text-white">*/}
-                  {/*  {optionTitle}:*/}
-                  {/*</label>*/}
+              {Object.entries(availableOptions)
+                .filter(([optionTitle]) => allowedOptions.includes(optionTitle))
+                .map(([optionTitle, values]) => (
+                  <div key={optionTitle} className="flex items-center gap-2">
+                    {/*<label className="font-medium capitalize text-white">*/}
+                    {/*  {optionTitle}:*/}
+                    {/*</label>*/}
 
-                  <ToggleSwitcher
-                    options={values.map((value) => ({
-                      label: value,
-                      value: value,
-                    }))}
-                    selectedValue={selectedOptions[optionTitle] || ""}
-                    onChange={(value) => handleOptionChange(optionTitle, value)}
-                    optionClassName="w-[130px] h-[48px]"
-                  ></ToggleSwitcher>
-                </div>
-              ))}
+                    <ToggleSwitcher
+                      options={values.map((value) => ({
+                        label: value,
+                        value: value,
+                      }))}
+                      selectedValue={selectedOptions[optionTitle] || ""}
+                      onChange={(value) =>
+                        handleOptionChange(optionTitle, value)
+                      }
+                      optionClassName="w-[130px] h-[48px]"
+                    ></ToggleSwitcher>
+                  </div>
+                ))}
             </div>
           </div>
         </div>
