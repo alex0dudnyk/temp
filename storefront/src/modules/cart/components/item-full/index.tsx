@@ -8,7 +8,7 @@ import { Trash } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { Container, Divider, clx } from "@medusajs/ui"
 import Image from "next/image"
-import { startTransition, useEffect, useRef, useState } from "react"
+import { startTransition, useEffect, useState } from "react"
 
 type ItemProps = {
   cart: B2BCart
@@ -39,55 +39,6 @@ const ItemFull = ({
 
   const { handleDeleteItem, handleUpdateCartQuantity } = useCart()
 
-  const updateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pendingQuantityRef = useRef<number | null>(null)
-
-  const scheduleQuantityUpdate = (finalQuantity: number) => {
-    if (updateTimeoutRef.current) {
-      clearTimeout(updateTimeoutRef.current)
-      updateTimeoutRef.current = null
-    }
-
-    pendingQuantityRef.current = finalQuantity
-
-    updateTimeoutRef.current = setTimeout(async () => {
-      const quantityToApply = pendingQuantityRef.current ?? finalQuantity
-      console.log("[Cart.ItemFull] debounced update fired", {
-        lineItemId: item.id,
-        quantityToApply,
-      })
-      await handleUpdateCartQuantity(item.id, quantityToApply)
-      console.log("[Cart.ItemFull] debounced update finished", {
-        lineItemId: item.id,
-        quantityToApply,
-      })
-      updateTimeoutRef.current = null
-      pendingQuantityRef.current = null
-    }, 300)
-  }
-
-  const flushQuantityUpdate = async (overrideQuantity?: number) => {
-    if (updateTimeoutRef.current) {
-      clearTimeout(updateTimeoutRef.current)
-      updateTimeoutRef.current = null
-    }
-
-    const finalQuantity =
-      overrideQuantity ?? pendingQuantityRef.current ?? Number(quantity)
-
-    console.log("[Cart.ItemFull] flush update", {
-      lineItemId: item.id,
-      finalQuantity,
-    })
-
-    pendingQuantityRef.current = null
-    await handleUpdateCartQuantity(item.id, finalQuantity)
-    console.log("[Cart.ItemFull] flush update finished", {
-      lineItemId: item.id,
-      finalQuantity,
-    })
-  }
-
   const changeQuantity = async (newQuantity: number) => {
     setError(null)
     // setUpdating(true)
@@ -95,7 +46,8 @@ const ItemFull = ({
     startTransition(() => {
       setQuantity(newQuantity.toString())
     })
-    scheduleQuantityUpdate(Number(newQuantity))
+
+    await handleUpdateCartQuantity(item.id, Number(newQuantity))
   }
 
   useEffect(() => {
@@ -108,17 +60,16 @@ const ItemFull = ({
     }
 
     if (value > maxQuantity) {
-      flushQuantityUpdate(maxQuantity)
-      return
+      changeQuantity(maxQuantity)
     }
 
     if (value < 1) {
       setUpdating(true)
       handleDeleteItem(item.id)
       setUpdating(false)
-      return
     }
-    flushQuantityUpdate(value)
+
+    changeQuantity(value)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -127,7 +78,7 @@ const ItemFull = ({
     }
 
     if (e.key === "Enter") {
-      flushQuantityUpdate(Number(quantity))
+      changeQuantity(Number(quantity))
     }
 
     if (e.key === "ArrowUp" && e.shiftKey) {

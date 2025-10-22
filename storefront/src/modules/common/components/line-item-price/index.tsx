@@ -1,8 +1,6 @@
-import { useCart } from "@/lib/context/cart-context"
 import { convertToLocale, convertToLocaleCurrent } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { Text, clx } from "@medusajs/ui"
-import { useEffect, useRef } from "react"
 
 type LineItemPriceProps = {
   item: HttpTypes.StoreCartLineItem | HttpTypes.StoreOrderLineItem
@@ -17,33 +15,19 @@ const LineItemPrice = ({
   className,
   currencyCode,
 }: LineItemPriceProps) => {
-  const { isUpdatingCart } = useCart()
   const adjustmentsSum = (item.adjustments || []).reduce(
     (acc, adjustment) => adjustment.amount + acc,
     0
   )
 
-  const quantity = Math.max(1, Number(item.quantity) || 1)
-  const fallbackTotal = (item.unit_price || 0) * quantity
-  const originalTotal = item.original_total ?? fallbackTotal
-  const safeTotal = item.total ?? fallbackTotal
+  const originalPrice = item.original_total ?? 0 / item.quantity
 
-  const originalPrice = originalTotal / quantity
-  const currentPrice = safeTotal / quantity - adjustmentsSum
-
-  const previousPriceRef = useRef<number>(currentPrice)
-  useEffect(() => {
-    if (Number.isFinite(currentPrice)) {
-      previousPriceRef.current = currentPrice
-    }
-  }, [currentPrice])
-
-  const displayPrice = isUpdatingCart ? previousPriceRef.current : currentPrice
+  const currentPrice = item.total ?? 0 / item.quantity - adjustmentsSum
 
   const hasReducedPrice = currentPrice < originalPrice
 
   const convertToLocaleResult = convertToLocaleCurrent({
-    amount: displayPrice,
+    amount: currentPrice,
     currency_code: currencyCode ?? "eur",
   })
 
