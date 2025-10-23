@@ -5,12 +5,12 @@ import compareAddresses from "@/lib/util/compare-addresses"
 import BillingAddressForm from "@/modules/checkout/components/billing-address-form"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import { SubmitButton } from "@/modules/checkout/components/submit-button"
-import CheckboxWithLabel from "@/modules/common/components/labeled-checkbox"
 import Divider from "@/modules/common/components/divider"
+import CheckboxWithLabel from "@/modules/common/components/labeled-checkbox"
 import { B2BCart } from "@/types"
 import { ApprovalStatusType } from "@/types/approval"
 import { CheckCircleSolid } from "@medusajs/icons"
-import { clx, Container, Heading, Text, useToggleState } from "@medusajs/ui"
+import { Container, Heading, Text, clx, useToggleState } from "@medusajs/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useState } from "react"
 
@@ -53,7 +53,7 @@ const BillingAddress = ({ cart }: { cart: B2BCart | null }) => {
     if (!sameAsBilling && cart?.shipping_address) {
       const { id, ...billing_address } = cart.shipping_address
       await updateCart({ billing_address })
-      router.push(pathname + "?step=delivery", { scroll: false })
+      router.push(pathname, { scroll: false })
     }
   }
 
@@ -63,7 +63,7 @@ const BillingAddress = ({ cart }: { cart: B2BCart | null }) => {
       return
     })
 
-    router.push(pathname + "?step=delivery", { scroll: false })
+    router.push(pathname, { scroll: false })
   }
 
   return (
