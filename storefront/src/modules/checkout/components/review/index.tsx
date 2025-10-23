@@ -7,10 +7,10 @@ import { checkSpendingLimit } from "@/lib/util/check-spending-limit"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import PaymentButton from "@/modules/checkout/components/payment-button"
 import Button from "@/modules/common/components/button"
+import CustomCheckbox from "@/modules/common/components/checkbox"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { B2BCart, B2BCustomer } from "@/types"
 import { ExclamationCircle } from "@medusajs/icons"
-import { Checkbox } from "@medusajs/ui"
 import { useState } from "react"
 
 const Review = ({
@@ -53,11 +53,14 @@ const Review = ({
         )}
       </div>
       <div className="flex items-start gap-x-1 w-full">
-        <Checkbox
-          checked={isCheckboxChecked}
-          onCheckedChange={(checked) => setIsCheckboxChecked(Boolean(checked))}
-          className="w-4 h-4 rounded-md"
-        />
+        <div className="min-w-5">
+          <CustomCheckbox
+            name="accept-terms-checkbox"
+            dataTestId="accept-terms-checkbox"
+            checked={isCheckboxChecked}
+            onChange={() => setIsCheckboxChecked(!isCheckboxChecked)}
+          />
+        </div>
         <p className="text-gray-400 mb-1">
           By Completing this order, I agree to Gaming coins
           <LocalizedClientLink

@@ -22,7 +22,7 @@ const CheckoutTotals: React.FC<{
   } = cartOrOrder
 
   return (
-    <div>
+    <div className="flex flex-col gap-y-[20px]">
       <div className="flex flex-col gap-y-2 txt-medium text-ui-fg-subtle ">
         <div className="flex items-center justify-between">
           <Text className="flex gap-x-1 items-center">Subtotal</Text>
@@ -53,8 +53,7 @@ const CheckoutTotals: React.FC<{
                 textClassname={"!text-[16px]"}
               />
               {/*
-              {convertToLocale({ amount: discount_total ?? 0, currency_code })}
-*/}
+              {convertToLocale({ amount: discount_total ?? 0, currency_code })}*/}
             </Text>
           </div>
         )}

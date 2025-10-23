@@ -1,11 +1,9 @@
 "use client"
 
 import LineItemPrice from "@/modules/common/components/line-item-price"
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import Thumbnail from "@/modules/products/components/thumbnail"
 import { HttpTypes } from "@medusajs/types"
 import { clx, Container } from "@medusajs/ui"
-import Image from "next/image";
+import Image from "next/image"
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
@@ -21,7 +19,7 @@ const ItemPreview = ({ item, showBorders = true, currencyCode }: ItemProps) => {
   return (
     <Container
       className={clx(
-        "flex gap-4 w-full h-full items-center justify-between p-0",
+        "flex gap-4 w-full h-full items-center justify-between p-0 theme-card",
         {
           "shadow-none": !showBorders,
         }
@@ -36,7 +34,7 @@ const ItemPreview = ({ item, showBorders = true, currencyCode }: ItemProps) => {
         {/*  />*/}
         {/*</LocalizedClientLink>*/}
 
-        <div className="max-w-[80px] max-h-[80px] w-full h-full bg-green-100 rounded-[20px]">
+        <div className="max-w-[80px] max-h-[80px] w-full h-full bg-[#d9f6e8] rounded-[20px]">
           <Image
             src={"/coin.png"}
             loading={"lazy"}
