@@ -14,6 +14,7 @@ import { useTranslation } from "@/hooks/use-translation"
 import CustomCheckbox from "@/modules/common/components/checkbox"
 import ThemeButton from "@/modules/common/components/theme-button"
 import { useTheme } from "@/lib/context/theme-context"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -130,7 +131,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
         {t("registerCTA")}
       </Text>
       <form className="w-full max-w-[25rem]" action={formAction}>
-        <div className="flex flex-col w-full gap-y-[10px] mb-20">
+        <div className="flex flex-col w-full gap-y-[10px] mb-[30px]">
           <Input
             label={t('email')}
             name="email"
@@ -198,11 +199,14 @@ const Register = ({ setCurrentView, regions }: Props) => {
           ></CustomCheckbox>
           <Label
             id="terms-label"
-            className="flex items-center text-ui-fg-base !text-xs hover:cursor-pointer !transform-none"
+            className="flex items-center gap-x-[3px] text-ui-fg-base !text-xs hover:cursor-pointer !transform-none"
             htmlFor="terms-checkbox"
             data-testid="terms-label"
           >
             {t('agreement')}
+            <LocalizedClientLink href="/terms" target="_blank" className="font-bold">{t('termsOfService')}</LocalizedClientLink>
+            {t('agreementAnd')}
+            <LocalizedClientLink href="/privacy-policy" target="_blank" className="font-bold">{t('privacyNotice')}</LocalizedClientLink>
           </Label>
         </div>
         <ThemeButton
