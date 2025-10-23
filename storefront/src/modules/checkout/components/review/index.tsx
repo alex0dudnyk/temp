@@ -53,7 +53,7 @@ const Review = ({
         )}
       </div>
       <div className="flex items-start gap-x-1 w-full">
-        <div className="min-w-5">
+        <div className="min-w-5 mr-[10px]">
           <CustomCheckbox
             name="accept-terms-checkbox"
             dataTestId="accept-terms-checkbox"
@@ -62,7 +62,7 @@ const Review = ({
           />
         </div>
         <p className="text-gray-400 mb-1">
-          By Completing this order, I agree to Gaming coins
+          By Completing this order, I agree to Gaming coins{" "}
           <LocalizedClientLink
             href="/terms-of-sale"
             className="hover:text-blue-300 font-bold"

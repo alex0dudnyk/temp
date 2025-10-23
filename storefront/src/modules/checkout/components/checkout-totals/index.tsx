@@ -25,7 +25,7 @@ const CheckoutTotals: React.FC<{
     <div className="flex flex-col gap-y-[20px]">
       <div className="flex flex-col gap-y-2 txt-medium text-ui-fg-subtle ">
         <div className="flex items-center justify-between">
-          <Text className="flex gap-x-1 items-center">Subtotal</Text>
+          <span className="flex gap-x-1 items-center grey-text">Subtotal</span>
           <Text
             data-testid="cart-item-subtotal"
             data-value={item_subtotal || 0}
@@ -40,7 +40,7 @@ const CheckoutTotals: React.FC<{
         </div>
         {!!discount_total && (
           <div className="flex items-center justify-between">
-            <Text>Discount</Text>
+            <span className="grey-text">Discount</span>
             <Text
               className="text-ui-fg-interactive"
               data-testid="cart-discount"
@@ -58,7 +58,9 @@ const CheckoutTotals: React.FC<{
           </div>
         )}
         <div className="flex justify-between">
-          <Text className="flex gap-x-1 items-center ">Payment Fee</Text>
+          <span className="flex gap-x-1 items-center grey-text">
+            Payment Fee
+          </span>
           <Text data-testid="cart-taxes" data-value={tax_total || 0}>
             <PriceComponent
               amount={tax_total}
@@ -69,7 +71,7 @@ const CheckoutTotals: React.FC<{
           </Text>
         </div>
         <div className="flex items-center justify-between">
-          <Text>Delivery</Text>
+          <span className="grey-text">Delivery</span>
           <Text data-testid="cart-shipping" data-value={shipping_total || 0}>
             <PriceComponent
               amount={shipping_total}
@@ -81,7 +83,7 @@ const CheckoutTotals: React.FC<{
         </div>
         {!!gift_card_total && (
           <div className="flex items-center justify-between">
-            <Text>Gift card</Text>
+            <span className="grey-text">Gift card</span>
             <Text
               className="text-ui-fg-interactive"
               data-testid="cart-gift-card-amount"
@@ -95,7 +97,7 @@ const CheckoutTotals: React.FC<{
       </div>
       <Divider className="my-2" />
       <div className="flex items-center justify-between text-ui-fg-base mb-2 txt-medium ">
-        <Text className="font-medium text-[14px] text-[#00000080]">Total</Text>
+        <span className="font-medium text-[14px] grey-text">Total</span>
         <Text
           className="txt-xlarge-plus"
           data-testid="cart-total"
