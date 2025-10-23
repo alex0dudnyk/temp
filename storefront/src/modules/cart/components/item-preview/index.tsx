@@ -1,5 +1,6 @@
 "use client"
 
+import { removeCoinsAmountInTitle } from "@/lib/util/remove-coins-amount-in-title"
 import LineItemPrice from "@/modules/common/components/line-item-price"
 import { HttpTypes } from "@medusajs/types"
 import { clx, Container } from "@medusajs/ui"
@@ -15,6 +16,17 @@ const ItemPreview = ({ item, showBorders = true, currencyCode }: ItemProps) => {
   const { handle } = item.variant?.product ?? {}
 
   const maxQuantity = item.variant?.inventory_quantity ?? 100
+
+  const requiredQuantity =
+    (item.variant?.metadata?.required_quantity as number) ?? 1
+
+  function formatAmount(amount: number | null | undefined) {
+    if (amount === null || amount === undefined) {
+      return ""
+    }
+
+    return amount / 1000 + "K"
+  }
 
   return (
     <Container
@@ -51,7 +63,7 @@ const ItemPreview = ({ item, showBorders = true, currencyCode }: ItemProps) => {
               {item.product?.title}
             </span>
             <span className="text-neutral-600 text-xs">
-              {item.variant?.title}
+              {removeCoinsAmountInTitle(item.variant?.title)}
             </span>
           </div>
           <div className="flex small:flex-row flex-col gap-2">
@@ -74,7 +86,7 @@ const ItemPreview = ({ item, showBorders = true, currencyCode }: ItemProps) => {
           currencyCode={currencyCode}
         />
         <span className="self-end text-xs text-neutral-600 italic">
-          {item.quantity}x
+          {formatAmount(item.quantity * (requiredQuantity ?? 1))}
         </span>
       </div>
     </Container>
