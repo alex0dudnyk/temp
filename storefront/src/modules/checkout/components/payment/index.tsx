@@ -9,7 +9,6 @@ import {
 import { initiatePaymentSession } from "@/lib/data/cart"
 import PaymentContainer from "@/modules/checkout/components/payment-container"
 import { StripeContext } from "@/modules/checkout/components/payment-wrapper"
-import Divider from "@/modules/common/components/divider"
 import { ApprovalStatusType } from "@/types"
 import { RadioGroup } from "@headlessui/react"
 import { CheckCircleSolid, ExclamationCircle } from "@medusajs/icons"
@@ -194,11 +193,11 @@ const Payment = ({
   const isComplete = paidByGiftcard || !!selectedPaymentMethod
 
   return (
-    <Container>
-      <div className="flex flex-col gap-y-2">
+    <div>
+      <div className="flex flex-col mb-[20px]">
         <Heading
           level="h2"
-          className="flex flex-row text-xl gap-x-2 items-center"
+          className="flex flex-row text-xl gap-x-2 items-center font-bold"
         >
           Payment Method
           {isComplete ? (
@@ -207,9 +206,13 @@ const Payment = ({
             <ExclamationCircle className="text-orange-500" />
           )}
         </Heading>
-        <Divider />
       </div>
-      <div>
+      <Container className="theme-card rounded-[20px]">
+        <div className="ml-[3px] mb-[12px]">
+          <span className="grey-text font-size-[14px]">
+            Choose payment method
+          </span>
+        </div>
         {!paidByGiftcard && availablePaymentMethods?.length && (
           <>
             <RadioGroup
@@ -220,13 +223,14 @@ const Payment = ({
                 .sort((a, b) => {
                   return a.provider_id > b.provider_id ? 1 : -1
                 })
-                .map((paymentMethod) => {
+                .map((paymentMethod, index) => {
                   return (
                     <PaymentContainer
                       paymentInfoMap={paymentInfoMap}
                       paymentProviderId={paymentMethod.id}
                       key={paymentMethod.id}
                       selectedPaymentOptionId={selectedPaymentMethod}
+                      isLast={index === availablePaymentMethods.length - 1}
                     />
                   )
                 })}
@@ -286,8 +290,8 @@ const Payment = ({
               : t("securePayment")}
           </Button>
         </div> */}
-      </div>
-    </Container>
+      </Container>
+    </div>
   )
 }
 

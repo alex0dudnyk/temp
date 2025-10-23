@@ -11,6 +11,7 @@ type PaymentContainerProps = {
   selectedPaymentOptionId: string | null
   disabled?: boolean
   paymentInfoMap: Record<string, { title: string; icon: JSX.Element }>
+  isLast?: boolean
 }
 
 const PaymentContainer: React.FC<PaymentContainerProps> = ({
@@ -18,6 +19,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
   selectedPaymentOptionId,
   paymentInfoMap,
   disabled = false,
+  isLast = false,
 }) => {
   const isDevelopment = process.env.NODE_ENV === "development"
 
@@ -53,7 +55,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
           <PaymentTest className="small:hidden text-[10px]" />
         )}
       </RadioGroup.Option>
-      <Divider />
+      {!isLast && <Divider />}
     </>
   )
 }

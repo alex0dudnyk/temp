@@ -3,7 +3,6 @@
 import { useTranslation } from "@/hooks/use-translation"
 import { setContactDetails } from "@/lib/data/cart"
 import Button from "@/modules/common/components/button"
-import Divider from "@/modules/common/components/divider"
 import { B2BCart, B2BCustomer } from "@/types"
 import { CheckCircleSolid, ExclamationCircle } from "@medusajs/icons"
 import { Container, Heading } from "@medusajs/ui"
@@ -96,21 +95,20 @@ const ContactDetails = ({
   }
 
   return (
-    <Container>
-      <div className="flex flex-col gap-y-2">
+    <div>
+      <div className="flex flex-col">
         <Heading
           level="h2"
-          className="flex flex-row text-xl gap-x-2 items-center font-medium"
+          className="flex flex-row text-xl gap-x-2 items-center font-medium mb-[20px] font-bold"
         >
-          Contact Details
+          Contact Information
           {isComplete ? (
             <CheckCircleSolid className="text-green-500" />
           ) : (
             <ExclamationCircle className="text-orange-500" />
           )}
         </Heading>
-        <Divider />
-        <div className="pb-4">
+        <Container className="theme-card p-[30px] rounded-[20px]">
           <ContactDetailsForm
             values={values}
             onChange={handleFieldChange}
@@ -128,9 +126,9 @@ const ContactDetails = ({
             </div>
           )}
           <ErrorMessage error={message} data-testid="address-error-message" />
-        </div>
+        </Container>
       </div>
-    </Container>
+    </div>
   )
 }
 

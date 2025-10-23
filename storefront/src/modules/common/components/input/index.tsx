@@ -77,7 +77,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <label
             htmlFor={name}
             onClick={() => inputRef.current?.focus()}
-            className={`flex items-center justify-center mx-3 px-1 transition-all absolute duration-300 top-[0.65rem] ${
+            className={`flex items-center justify-center mx-3 ml-[5px] px-1 transition-all absolute duration-300 top-[0.65rem] ${
               isRTL ? "right-0" : "left-0"
             } -z-1 origin-0 text-neutral-400`}
           >

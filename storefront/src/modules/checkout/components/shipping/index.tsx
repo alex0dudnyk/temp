@@ -50,60 +50,65 @@ const Shipping: React.FC<ShippingProps> = ({
   }, [])
 
   return (
-    <Container>
-      <div className="flex flex-col gap-y-2">
+    <div>
+      <div className="flex flex-col mb-[20px]">
         <Heading
           level="h2"
-          className="flex flex-row text-xl gap-x-2 items-center"
+          className="flex flex-row text-xl gap-x-2 items-center font-bold"
         >
-          Delivery Method
+          Delivery
           {isComplete ? (
             <CheckCircleSolid className="text-green-500" />
           ) : (
             <ExclamationCircle className="text-orange-500" />
           )}
         </Heading>
-        <Divider />
       </div>
-      <div data-testid="delivery-options-container">
-        <div className="">
-          <RadioGroup value={selectedMethodId} onChange={set}>
-            {availableShippingMethods?.map((option) => (
-              <div key={option.id}>
-                <RadioGroupOption
-                  value={option.id}
-                  data-testid="delivery-option-radio"
-                  className={clx(
-                    "flex items-center justify-between text-small-regular cursor-pointer py-2",
-                    {
-                      "border-ui-border-interactive":
-                        option.id === selectedShippingMethod?.id,
-                    }
-                  )}
-                  disabled={isLoading}
-                >
-                  <div className="flex items-center gap-x-4">
-                    <Radio checked={option.id === selectedShippingMethod?.id} />
-                    <span className="text-base-regular">{option.name}</span>
-                  </div>
-                  <span className="justify-self-end text-ui-fg-base">
-                    {convertToLocale({
-                      amount: option.amount!,
-                      currency_code: cart?.currency_code,
-                    })}
-                  </span>
-                </RadioGroupOption>
-                <Divider />
-              </div>
-            ))}
-          </RadioGroup>
+      <Container
+        className="theme-card rounded-[20px]"
+        data-testid="delivery-options-container"
+      >
+        <div className="ml-[3px] mb-[12px]">
+          <span className="grey-text font-size-[14px]">
+            Choose delivery method
+          </span>
         </div>
+        <RadioGroup value={selectedMethodId} onChange={set}>
+          {availableShippingMethods?.map((option, index) => (
+            <div key={option.id}>
+              <RadioGroupOption
+                value={option.id}
+                data-testid="delivery-option-radio"
+                className={clx(
+                  "flex items-center justify-between text-small-regular cursor-pointer py-2",
+                  {
+                    "border-ui-border-interactive":
+                      option.id === selectedShippingMethod?.id,
+                  }
+                )}
+                disabled={isLoading}
+              >
+                <div className="flex items-center gap-x-4">
+                  <Radio checked={option.id === selectedShippingMethod?.id} />
+                  <span className="text-base-regular">{option.name}</span>
+                </div>
+                <span className="justify-self-end text-ui-fg-base">
+                  {convertToLocale({
+                    amount: option.amount!,
+                    currency_code: cart?.currency_code,
+                  })}
+                </span>
+              </RadioGroupOption>
+              {index !== availableShippingMethods.length - 1 && <Divider />}
+            </div>
+          ))}
+        </RadioGroup>
         <ErrorMessage
           error={error}
           data-testid="delivery-option-error-message"
         />
-      </div>
-    </Container>
+      </Container>
+    </div>
   )
 }
 

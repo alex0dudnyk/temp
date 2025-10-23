@@ -22,7 +22,7 @@ const ContactDetailsForm = ({
   }
 
   return (
-    <div className="flex flex-col small:grid small:grid-cols-2 gap-4">
+    <div className="flex flex-col small:grid small:grid-cols-2 gap-4 theme-card">
       <Input
         label={t("email")}
         name="email"
@@ -32,7 +32,7 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="email-input"
-        className="small:col-span-2"
+        className="small:col-span-2 bg-[white] hover:!bg-[white] focus:!bg-[white]"
       />
       <Input
         label="Account login"
@@ -42,7 +42,7 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="account-login-input"
-        className="small:col-span-2"
+        className="small:col-span-2 bg-[white] hover:!bg-[white] focus:!bg-[white]"
       />
       <Input
         label="Account password"
@@ -52,7 +52,7 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="account-password-input"
-        className="small:col-span-2"
+        className="small:col-span-2 bg-[white] hover:!bg-[white] focus:!bg-[white]"
       />
       <Input
         label="Backup code 1"
@@ -62,6 +62,7 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="backup-code-1-input"
+        className="bg-[white] hover:!bg-[white] focus:!bg-[white]"
       />
       <Input
         label="Backup code 2"
@@ -71,6 +72,7 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="backup-code-2-input"
+        className="bg-[white] hover:!bg-[white] focus:!bg-[white]"
       />
       <Input
         label="Backup code 3"
@@ -80,6 +82,7 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="backup-code-3-input"
+        className="bg-[white] hover:!bg-[white] focus:!bg-[white]"
       />
     </div>
   )
