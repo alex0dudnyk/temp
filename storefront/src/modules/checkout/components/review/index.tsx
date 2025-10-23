@@ -2,12 +2,17 @@
 
 import { Text } from "@medusajs/ui"
 
+import { useTranslation } from "@/hooks/use-translation"
+import { isPaytabs } from "@/lib/constants"
+import { initiatePaymentSession } from "@/lib/data/cart"
 import { checkSpendingLimit } from "@/lib/util/check-spending-limit"
+import ErrorMessage from "@/modules/checkout/components/error-message"
 import PaymentButton from "@/modules/checkout/components/payment-button"
 import Button from "@/modules/common/components/button"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { B2BCart, B2BCustomer } from "@/types"
 import { ExclamationCircle } from "@medusajs/icons"
+import { useState } from "react"
 
 const Review = ({
   cart,
@@ -19,6 +24,9 @@ const Review = ({
   const spendLimitExceeded = customer
     ? checkSpendingLimit(cart, customer)
     : false
+
+  const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+  const isPaytabsSelected = isPaytabs(paymentSession?.provider_id)
 
   return (
     <div className="flex flex-col gap-y-2">
@@ -56,10 +64,83 @@ const Review = ({
             Place Order
           </Button>
         </>
+      ) : isPaytabsSelected ? (
+        <PaytabsReviewButton cart={cart} />
       ) : (
         <PaymentButton cart={cart} data-testid="submit-order-button" />
       )}
     </div>
+  )
+}
+
+const PaytabsReviewButton = ({ cart }: { cart: B2BCart }) => {
+  const { t } = useTranslation()
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handlePaytabs = async () => {
+    setSubmitting(true)
+    setError(null)
+    try {
+      const existing = cart.payment_collection?.payment_sessions?.find(
+        (s) => s.status === "pending" && isPaytabs(s.provider_id)
+      )
+
+      let redirectUrl = (existing as any)?.data?.redirect_url as
+        | string
+        | undefined
+      let providerId = existing?.provider_id
+
+      if (!redirectUrl) {
+        if (!providerId) {
+          providerId = cart.payment_collection?.payment_sessions?.find((s) =>
+            isPaytabs(s.provider_id)
+          )?.provider_id
+        }
+
+        if (providerId) {
+          const { payment_collection } = await initiatePaymentSession(cart, {
+            provider_id: providerId,
+            data: { cart_id: cart.id },
+          })
+          const newSession =
+            payment_collection?.payment_sessions?.[
+              payment_collection.payment_sessions.length - 1
+            ]
+          redirectUrl = (newSession as any)?.data?.redirect_url as
+            | string
+            | undefined
+        }
+      }
+
+      if (typeof redirectUrl === "string") {
+        window.location.href = redirectUrl
+        return
+      }
+
+      setError("Payment session not initialized")
+    } catch (e: any) {
+      setError(e.message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const notReady = !cart.email || (cart.shipping_methods?.length ?? 0) < 1
+
+  return (
+    <>
+      <Button
+        className="w-full h-10 rounded-full shadow-none"
+        disabled={notReady}
+        isLoading={submitting}
+        onClick={handlePaytabs}
+        data-testid="submit-order-button"
+      >
+        {t("securePayment")}
+      </Button>
+      <ErrorMessage error={error} data-testid="paytabs-review-error" />
+    </>
   )
 }
 

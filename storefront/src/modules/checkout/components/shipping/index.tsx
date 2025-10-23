@@ -10,7 +10,7 @@ import { RadioGroup, Radio as RadioGroupOption } from "@headlessui/react"
 import { CheckCircleSolid, ExclamationCircle } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { Container, Heading, clx } from "@medusajs/ui"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 type ShippingProps = {
   cart: B2BCart
@@ -42,6 +42,12 @@ const Shipping: React.FC<ShippingProps> = ({
         setIsLoading(false)
       })
   }
+
+  useEffect(() => {
+    if (!selectedShippingMethod) {
+      set(availableShippingMethods?.[0]?.id || "")
+    }
+  }, [])
 
   return (
     <Container>

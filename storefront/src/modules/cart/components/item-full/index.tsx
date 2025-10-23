@@ -1,12 +1,10 @@
 "use client"
 
 import { useCart } from "@/lib/context/cart-context"
-import PromotionCode from "@/modules/checkout/components/promotion-code"
 import LineItemPrice from "@/modules/common/components/line-item-price"
 import { B2BCart } from "@/types"
 import { Trash } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
-import { Container, Divider, clx } from "@medusajs/ui"
 import Image from "next/image"
 import { startTransition, useEffect, useState } from "react"
 
@@ -102,93 +100,86 @@ const ItemFull = ({
   }
 
   return (
-    <Container
-      className={clx(
-        "flex gap-[20px] w-full h-full items-center justify-between p-[30px] bg-[#F1FAF7] rounded-[20px]",
-        {
-          "shadow-none": !showBorders,
-        }
-      )}
-    >
-      <div className={"flex flex-col gap-y-[10px] w-full"}>
-        {/*......... cart title block ..........*/}
-        <h6 className={"font-normal text-[14px] leading-[100%] tracking-[0%]"}>
-          {item.product?.title}
-        </h6>
+    <div className={"flex flex-col gap-y-[10px] w-full"}>
+      {/*......... cart title block ..........*/}
+      <h6 className={"font-normal text-[14px] leading-[100%] tracking-[0%]"}>
+        {item.product?.title}
+      </h6>
 
-        <div className="flex gap-x-[20px] justify-between">
-          {/*......... cart icon block ..........*/}
-          <div className="max-w-[80px] max-h-[80px] w-full h-full bg-green-100 rounded-[20px]">
-            <Image
-              src={"/coin.png"}
-              loading={"lazy"}
-              alt={"product icon"}
-              width={80}
-              height={80}
-              className={"rounded-[20px]"}
-            />
-          </div>
+      <div className="flex gap-x-[20px] justify-between">
+        {/*......... cart icon block ..........*/}
+        <div className="max-w-[80px] max-h-[80px] w-full h-full bg-green-100 rounded-[20px]">
+          <Image
+            src={"/coin.png"}
+            loading={"lazy"}
+            alt={"product icon"}
+            width={80}
+            height={80}
+            className={"rounded-[20px]"}
+          />
+        </div>
 
-          {/*......... cart info block ..........*/}
-          <div className="flex flex-col flex-1">
-            <p className="font-normal text-[14px] text-[rgba(0, 0, 0, 0.5)]">
-              Coins
-            </p>
+        {/*......... cart info block ..........*/}
+        <div className="flex flex-col flex-1">
+          <p className="font-normal text-[14px] text-[rgba(0, 0, 0, 0.5)]">
+            Coins
+          </p>
 
-            <p className="text-[#05295E] font-bold text-[16px]">
-              {item.variant?.title}
-              <span className="ml-[10px] font-[Manrope] font-normal text-[14px] capitalize">
-                {" "}
-                PS4 / PS5 | Comfort Trade | Estimated Delivery Time: 2-4 hours
-              </span>
-            </p>
-            {/*......... actions ..........*/}
-            <div className="flex gap-x-[10px] align-center">
-              <button
-                onClick={() => changeQuantity(item.quantity - 1)}
-                disabled={item.quantity <= 1 || disabled}
-                className="text-[2rem] !bg-transparent !text-[#05295E]"
-              >
-                –
-              </button>
-              <div className="px-[12px] py-[6px] bg-green-100 border border-green-200 rounded-2xl text-blue-900 font-normal text-[14px] leading-[100%] tracking-[0%] flex items-center">
-                {formatQuantity(coins)}
-              </div>
-              <button
-                onClick={() => changeQuantity(item.quantity + 1)}
-                disabled={item.quantity >= maxQuantity || disabled}
-                className="text-[2rem] !bg-transparent flex items-center justify-center !text-[#05295E]  hover:bg-gray-600/50"
-              >
-                +
-              </button>
-            </div>
-          </div>
-          {/*......... cart price block ..........*/}
-          <div className="flex flex-col items-start justify-between min-h-full self-stretch">
-            <LineItemPrice
-              className="hidden small:flex"
-              item={item}
-              currencyCode={currencyCode}
-              style="default"
-            />
-
+          <p className="text-[#05295E] font-bold text-[16px]">
+            {item.variant?.title}
+            <span className="ml-[10px] font-[Manrope] font-normal text-[14px] capitalize">
+              {" "}
+              PS4 / PS5 | Comfort Trade | Estimated Delivery Time: 2-4 hours
+            </span>
+          </p>
+          {/*......... actions ..........*/}
+          <div className="flex gap-x-[10px] align-center">
             <button
-              onClick={() => handleDelete(item.id)}
-              className={
-                "flex self-end items-center justify-center h-[30px] w-[30px] !bg-transparent text-[#05295E]"
-              }
+              onClick={() => changeQuantity(item.quantity - 1)}
+              disabled={item.quantity <= 1 || disabled}
+              className="text-[2rem] !bg-transparent !text-[#05295E]"
             >
-              <Trash className={"text-[#05295E] scale-[1.5]"} />
+              –
+            </button>
+            <div className="px-[12px] py-[6px] bg-green-100 border border-green-200 rounded-2xl text-blue-900 font-normal text-[14px] leading-[100%] tracking-[0%] flex items-center">
+              {formatQuantity(coins)}
+            </div>
+            <button
+              onClick={() => changeQuantity(item.quantity + 1)}
+              disabled={item.quantity >= maxQuantity || disabled}
+              className="text-[2rem] !bg-transparent flex items-center justify-center !text-[#05295E]  hover:bg-gray-600/50"
+            >
+              +
             </button>
           </div>
         </div>
-        <Divider className={"p-x-[20px]"} />
+        {/*......... cart price block ..........*/}
+        <div className="flex flex-col items-start justify-between min-h-full self-stretch">
+          <LineItemPrice
+            className="hidden small:flex"
+            item={item}
+            currencyCode={currencyCode}
+            style="default"
+          />
 
-        {/*......... accordion promotion code block ..........*/}
-        <PromotionCode cart={cart} />
+          <button
+            onClick={() => handleDelete(item.id)}
+            className={
+              "flex self-end items-center justify-center h-[30px] w-[30px] !bg-transparent text-[#05295E]"
+            }
+          >
+            <Trash className={"text-[#05295E] scale-[1.5]"} />
+          </button>
+        </div>
       </div>
+    </div>
+  )
+}
 
-      {/*<div className="flex gap-x-4 items-start">
+export default ItemFull
+
+{
+  /*<div className="flex gap-x-4 items-start">
         <div className="flex flex-col gap-y-2 justify-between min-h-full self-stretch">
           <div className="flex flex-col">
             <span className="text-gray-400 text-[0.6rem]">BRAND</span>
@@ -260,18 +251,16 @@ const ItemFull = ({
             />
           </div>
         </div>
-      </div>*/}
+      </div>*/
+}
 
-      {/*<div className="flex flex-col items-start justify-between min-h-full self-stretch">
+{
+  /*<div className="flex flex-col items-start justify-between min-h-full self-stretch">
         <LineItemPrice
           className="hidden small:flex"
           item={item}
           currencyCode={currencyCode}
           style="default"
         />
-      </div>*/}
-    </Container>
-  )
+      </div>*/
 }
-
-export default ItemFull

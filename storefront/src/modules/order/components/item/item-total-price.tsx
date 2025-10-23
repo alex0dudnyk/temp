@@ -3,6 +3,7 @@ import { clx } from "@medusajs/ui"
 import { getPercentageDiff } from "@/lib/util/get-precentage-diff"
 import { convertToLocale } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
+import {PriceComponent} from "@/modules/common/components";
 
 type ItemTotalPriceProps = {
   item: HttpTypes.StoreCartLineItem | HttpTypes.StoreOrderLineItem
@@ -38,10 +39,11 @@ const ItemTotalPrice = ({ item, currencyCode }: ItemTotalPriceProps) => {
             "text-ui-fg-interactive": hasReducedPrice,
           })}
         >
-          {convertToLocale({
-            amount: currentPrice,
-            currency_code: currencyCode,
-          })}
+            <PriceComponent amount={currentPrice} currency_code={currencyCode} textClassname={"!text-[16px]"}/>
+          {/*{convertToLocale({*/}
+          {/*  amount: currentPrice,*/}
+          {/*  currency_code: currencyCode,*/}
+          {/*})}*/}
         </span>
       </div>
     </div>

@@ -2,7 +2,11 @@
 
 import { useTranslation } from "@/hooks/use-translation"
 import { isManual, isPaypal, isPaytabs, isStripe } from "@/lib/constants"
-import { createCartApproval, placeOrder } from "@/lib/data/cart"
+import {
+  createCartApproval,
+  initiatePaymentSession,
+  placeOrder,
+} from "@/lib/data/cart"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import Button from "@/modules/common/components/button"
 import Spinner from "@/modules/common/icons/spinner"
@@ -114,13 +118,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         />
       )
     case isPaytabs(paymentSession?.provider_id):
-      return (
-        <PaytabsPaymentButton
-          notReady={notReady}
-          cart={cart}
-          data-testid={dataTestId}
-        />
-      )
+      return <PaytabsPaymentButton notReady={notReady} cart={cart} />
     default:
       return <Button disabled>Select a payment method</Button>
   }
@@ -469,14 +467,52 @@ const PaytabsPaymentButton = ({
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const onPaymentCompleted = async () => {
-    await completeCart(cart)
-      .catch((err) => {
-        setErrorMessage(err.message)
-      })
-      .finally(() => {
-        setSubmitting(false)
-      })
+  const handlePaytabs = async () => {
+    setSubmitting(true)
+    try {
+      // Try to reuse existing paytabs session
+      const existing = cart.payment_collection?.payment_sessions?.find(
+        (s) => s.status === "pending" && isPaytabs(s.provider_id)
+      )
+      let redirectUrl = (existing as any)?.data?.redirect_url as
+        | string
+        | undefined
+      let providerId = existing?.provider_id
+
+      if (!redirectUrl) {
+        // If no redirect url, (re)initiate session using the detected provider
+        if (!providerId) {
+          providerId = cart.payment_collection?.payment_sessions?.find((s) =>
+            isPaytabs(s.provider_id)
+          )?.provider_id
+        }
+
+        if (providerId) {
+          const { payment_collection } = await initiatePaymentSession(cart, {
+            provider_id: providerId,
+            data: { cart_id: cart.id },
+          })
+          const newSession =
+            payment_collection?.payment_sessions?.[
+              payment_collection.payment_sessions.length - 1
+            ]
+          redirectUrl = (newSession as any)?.data?.redirect_url as
+            | string
+            | undefined
+        }
+      }
+
+      if (typeof redirectUrl === "string") {
+        window.location.href = redirectUrl
+        return
+      }
+
+      setErrorMessage("Payment session not initialized")
+    } catch (e: any) {
+      setErrorMessage(e.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -485,15 +521,15 @@ const PaytabsPaymentButton = ({
         className="w-full"
         disabled={notReady}
         isLoading={submitting}
-        onClick={onPaymentCompleted}
+        onClick={handlePaytabs}
         size="large"
         data-testid="submit-order-button"
       >
-        Place order
+        Pay with Paytabs
       </Button>
       <ErrorMessage
         error={errorMessage}
-        data-testid="manual-payment-error-message"
+        data-testid="paytabs-payment-error-message"
       />
     </>
   )

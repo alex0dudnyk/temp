@@ -7,10 +7,8 @@ import {
   paymentInfoMap,
 } from "@/lib/constants"
 import { initiatePaymentSession } from "@/lib/data/cart"
-import ErrorMessage from "@/modules/checkout/components/error-message"
 import PaymentContainer from "@/modules/checkout/components/payment-container"
 import { StripeContext } from "@/modules/checkout/components/payment-wrapper"
-import Button from "@/modules/common/components/button"
 import Divider from "@/modules/common/components/divider"
 import { ApprovalStatusType } from "@/types"
 import { RadioGroup } from "@headlessui/react"
@@ -249,7 +247,7 @@ const Payment = ({
             )}
           </>
         )}
-
+        {/*
         {paidByGiftcard && (
           <div className="flex flex-col w-1/3">
             <Text
@@ -259,9 +257,9 @@ const Payment = ({
               Gift card
             </Text>
           </div>
-        )}
+        )} */}
 
-        <div className="flex flex-col gap-y-2 items-end">
+        {/* <div className="flex flex-col gap-y-2 items-end">
           <ErrorMessage
             error={error}
             data-testid="payment-method-error-message"
@@ -287,7 +285,7 @@ const Payment = ({
               ? t("reviewOrder")
               : t("securePayment")}
           </Button>
-        </div>
+        </div> */}
       </div>
     </Container>
   )

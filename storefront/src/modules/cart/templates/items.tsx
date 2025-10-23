@@ -3,16 +3,22 @@ import { convertToLocale } from "@/lib/util/money"
 import ItemFull from "@/modules/cart/components/item-full"
 import { B2BCart } from "@/types/global"
 import { StoreCartLineItem } from "@medusajs/types"
-import { Container, Text } from "@medusajs/ui"
+import { clx, Container, Divider, Text } from "@medusajs/ui"
 import { useMemo } from "react"
+import PromotionCode from "@/modules/checkout/components/promotion-code"
 
 type ItemsTemplateProps = {
   cart: B2BCart
   showBorders?: boolean
   showTotal?: boolean
+  isSideCart?: boolean
 }
 
-const ItemsTemplate = ({ cart, showBorders = true }: ItemsTemplateProps) => {
+const ItemsTemplate = ({
+  cart,
+  showBorders = true,
+  isSideCart = false,
+}: ItemsTemplateProps) => {
   const items = cart?.items
 
   if (!items) return null
@@ -29,23 +35,37 @@ const ItemsTemplate = ({ cart, showBorders = true }: ItemsTemplateProps) => {
     isPendingAdminApproval || isPendingSalesManagerApproval
 
   return (
-    <div className="w-full flex flex-col gap-y-2">
-      <div className="flex flex-col gap-y-2 w-full">
-        {items.map((item: StoreCartLineItem) => (
-          <ItemFull
-            disabled={isPendingApproval}
-            currencyCode={cart.currency_code}
-            showBorders={showBorders}
-            key={item.id}
-            cart={cart}
-            item={
-              item as StoreCartLineItem & {
-                metadata?: { note?: string }
+    <div className="flex flex-col gap-y-2 w-full">
+      <Container
+        className={clx(
+          "flex flex-col gap-[20px] w-full h-full p-[30px] bg-[#F1FAF7] rounded-[20px]",
+          {
+            "shadow-none": !showBorders,
+          }
+        )}
+      >
+        {items.map((item: StoreCartLineItem, index) => (
+          <>
+            <ItemFull
+              disabled={isPendingApproval}
+              currencyCode={cart.currency_code}
+              showBorders={showBorders}
+              key={item.id}
+              cart={cart}
+              item={
+                item as StoreCartLineItem & {
+                  metadata?: { note?: string }
+                }
               }
-            }
-          />
+            />
+
+              {index < items.length - 1 && <Divider />}
+          </>
         ))}
-      </div>
+
+        {/*......... accordion promotion code block ..........*/}
+        {!isSideCart && <PromotionCode cart={cart} />}
+      </Container>
     </div>
   )
 }

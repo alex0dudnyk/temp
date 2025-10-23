@@ -79,7 +79,7 @@ const PromotionCode: React.FC<PromotionCodeProps> = ({ cart }) => {
 
             {isOpen && (
               <>
-                <div className="flex w-full gap-x-[20px] align-center">
+                <div className="flex w-full gap-x-[20px] align-center justify-end mt-2">
                   <Input
                     autoComplete={"off"}
                     className="w-full max-w-[338px] font-normal text-[16px]"
