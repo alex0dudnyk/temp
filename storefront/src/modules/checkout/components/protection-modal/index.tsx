@@ -3,22 +3,14 @@
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { useEffect, useState } from "react"
 
-enum STORAGE_KEYS {
-  CHECKOUT_PROTECTION = "hasCheckoutProtection",
-}
-
 export const ProtectionModal = () => {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const hasSeenPopup = localStorage.getItem(STORAGE_KEYS.CHECKOUT_PROTECTION)
-    if (!hasSeenPopup) {
-      setOpen(true)
-    }
+    setOpen(true)
   }, [])
 
   const handleClose = () => {
-    localStorage.setItem(STORAGE_KEYS.CHECKOUT_PROTECTION, "true")
     setOpen(false)
   }
 
