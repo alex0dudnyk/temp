@@ -38,7 +38,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   initialQuantity = 1,
 }) => {
   const { t } = useTranslation()
-  const { theme } = useTheme() || { theme: "fc" as const }
+  const { theme } = useTheme() || { theme: "fifa" as const }
   const router = useRouter()
   const [isClient, setIsClient] = useState(false)
   const [priceHistoryBuckets, setPriceHistoryBuckets] = useState<
@@ -74,7 +74,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       .catch(() => setPriceHistoryBuckets({}))
   }, [product.id])
 
-  const currentTheme = isClient ? theme || "fc" : "fc"
+  const currentTheme = isClient ? theme || "fifa" : "fifa"
 
   if (!product || !product.id) {
     return notFound()
