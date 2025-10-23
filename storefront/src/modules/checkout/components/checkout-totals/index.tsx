@@ -1,10 +1,10 @@
 "use client"
 
 import { convertToLocale } from "@/lib/util/money"
+import { PriceComponent } from "@/modules/common/components"
 import { B2BCart, B2BOrder } from "@/types"
-import {Divider, Text} from "@medusajs/ui"
+import { Divider, Text } from "@medusajs/ui"
 import React from "react"
-import {PriceComponent} from "@/modules/common/components";
 
 const CheckoutTotals: React.FC<{
   cartOrOrder: B2BCart | B2BOrder
@@ -25,14 +25,16 @@ const CheckoutTotals: React.FC<{
     <div>
       <div className="flex flex-col gap-y-2 txt-medium text-ui-fg-subtle ">
         <div className="flex items-center justify-between">
-          <Text className="flex gap-x-1 items-center">
-            Subtotal
-          </Text>
+          <Text className="flex gap-x-1 items-center">Subtotal</Text>
           <Text
             data-testid="cart-item-subtotal"
             data-value={item_subtotal || 0}
           >
-            <PriceComponent amount={ item_subtotal} currency_code={currency_code} textClassname={"!text-[16px]"}/>
+            <PriceComponent
+              amount={item_subtotal}
+              currency_code={currency_code}
+              textClassname={"!text-[16px]"}
+            />
             {/*{convertToLocale({ amount: item_subtotal ?? 0, currency_code })}*/}
           </Text>
         </div>
@@ -45,25 +47,37 @@ const CheckoutTotals: React.FC<{
               data-value={discount_total || 0}
             >
               -{" "}
-              <PriceComponent amount={ discount_total} currency_code={currency_code} textClassname={"!text-[16px]"}/>
-{/*
+              <PriceComponent
+                amount={discount_total}
+                currency_code={currency_code}
+                textClassname={"!text-[16px]"}
+              />
+              {/*
               {convertToLocale({ amount: discount_total ?? 0, currency_code })}
 */}
             </Text>
           </div>
         )}
-        <div className="flex items-center justify-between">
-          <Text>Shipping</Text>
-          <Text data-testid="cart-shipping" data-value={shipping_total || 0}>
-            <PriceComponent amount={ shipping_total} currency_code={currency_code} textClassname={"!text-[16px]"}/>
-            {/*{convertToLocale({ amount: shipping_total ?? 0, currency_code })}*/}
+        <div className="flex justify-between">
+          <Text className="flex gap-x-1 items-center ">Payment Fee</Text>
+          <Text data-testid="cart-taxes" data-value={tax_total || 0}>
+            <PriceComponent
+              amount={tax_total}
+              currency_code={currency_code}
+              textClassname={"!text-[16px]"}
+            />
+            {/*{convertToLocale({ amount: tax_total ?? 0, currency_code })}*/}
           </Text>
         </div>
-        <div className="flex justify-between">
-          <Text className="flex gap-x-1 items-center ">Taxes</Text>
-          <Text data-testid="cart-taxes" data-value={tax_total || 0}>
-            <PriceComponent amount={ tax_total} currency_code={currency_code} textClassname={"!text-[16px]"}/>
-            {/*{convertToLocale({ amount: tax_total ?? 0, currency_code })}*/}
+        <div className="flex items-center justify-between">
+          <Text>Delivery</Text>
+          <Text data-testid="cart-shipping" data-value={shipping_total || 0}>
+            <PriceComponent
+              amount={shipping_total}
+              currency_code={currency_code}
+              textClassname={"!text-[16px]"}
+            />
+            {/*{convertToLocale({ amount: shipping_total ?? 0, currency_code })}*/}
           </Text>
         </div>
         {!!gift_card_total && (
@@ -88,8 +102,8 @@ const CheckoutTotals: React.FC<{
           data-testid="cart-total"
           data-value={total || 0}
         >
-          <PriceComponent amount={ total} currency_code={currency_code}/>
-        {/*  {convertToLocale({ amount: total ?? 0, currency_code })}*/}
+          <PriceComponent amount={total} currency_code={currency_code} />
+          {/*  {convertToLocale({ amount: total ?? 0, currency_code })}*/}
         </Text>
       </div>
     </div>

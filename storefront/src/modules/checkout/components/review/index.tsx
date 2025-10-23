@@ -1,7 +1,5 @@
 "use client"
 
-import { Text } from "@medusajs/ui"
-
 import { useTranslation } from "@/hooks/use-translation"
 import { isPaytabs } from "@/lib/constants"
 import { initiatePaymentSession } from "@/lib/data/cart"
@@ -12,6 +10,7 @@ import Button from "@/modules/common/components/button"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { B2BCart, B2BCustomer } from "@/types"
 import { ExclamationCircle } from "@medusajs/icons"
+import { Checkbox } from "@medusajs/ui"
 import { useState } from "react"
 
 const Review = ({
@@ -28,52 +27,67 @@ const Review = ({
   const paymentSession = cart.payment_collection?.payment_sessions?.[0]
   const isPaytabsSelected = isPaytabs(paymentSession?.provider_id)
 
+  const [isCheckboxChecked, setIsCheckboxChecked] = useState(false)
+
   return (
-    <div className="flex flex-col gap-y-2">
+    <>
+      <div className="flex flex-col gap-y-2">
+        {spendLimitExceeded ? (
+          <>
+            <div className="flex items-center gap-x-2 bg-gray-600/30 p-3 rounded-md shadow-borders-base">
+              <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
+              <p className="text-white text-xs">
+                This order exceeds your spending limit.
+                <br />
+                Please contact your manager for approval.
+              </p>
+            </div>
+            <Button className="w-full h-10 rounded-full shadow-none" disabled>
+              Place Order
+            </Button>
+          </>
+        ) : isPaytabsSelected ? (
+          <PaytabsReviewButton disabled={!isCheckboxChecked} cart={cart} />
+        ) : (
+          <PaymentButton cart={cart} data-testid="submit-order-button" />
+        )}
+      </div>
       <div className="flex items-start gap-x-1 w-full">
-        <Text className="txt-xsmall text-gray-400 mb-1">
+        <Checkbox
+          checked={isCheckboxChecked}
+          onCheckedChange={(checked) => setIsCheckboxChecked(Boolean(checked))}
+          className="w-4 h-4 rounded-md"
+        />
+        <p className="text-gray-400 mb-1">
           By Completing this order, I agree to Gaming coins
           <LocalizedClientLink
             href="/terms-of-sale"
-            className="hover:text-blue-300"
+            className="hover:text-blue-300 font-bold"
             target="_blank"
           >
-            Terms of Sale ↗
+            Terms of Sale
           </LocalizedClientLink>{" "}
           and{" "}
           <LocalizedClientLink
             href="/privacy-policy"
-            className="hover:text-blue-300"
+            className="hover:text-blue-300 font-bold"
             target="_blank"
           >
-            Privacy Policy ↗
+            Privacy Policy
           </LocalizedClientLink>
-        </Text>
+        </p>
       </div>
-      {spendLimitExceeded ? (
-        <>
-          <div className="flex items-center gap-x-2 bg-gray-600/30 p-3 rounded-md shadow-borders-base">
-            <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
-            <p className="text-white text-xs">
-              This order exceeds your spending limit.
-              <br />
-              Please contact your manager for approval.
-            </p>
-          </div>
-          <Button className="w-full h-10 rounded-full shadow-none" disabled>
-            Place Order
-          </Button>
-        </>
-      ) : isPaytabsSelected ? (
-        <PaytabsReviewButton cart={cart} />
-      ) : (
-        <PaymentButton cart={cart} data-testid="submit-order-button" />
-      )}
-    </div>
+    </>
   )
 }
 
-const PaytabsReviewButton = ({ cart }: { cart: B2BCart }) => {
+const PaytabsReviewButton = ({
+  cart,
+  disabled,
+}: {
+  cart: B2BCart
+  disabled: boolean
+}) => {
   const { t } = useTranslation()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -126,18 +140,27 @@ const PaytabsReviewButton = ({ cart }: { cart: B2BCart }) => {
     }
   }
 
-  const notReady = !cart.email || (cart.shipping_methods?.length ?? 0) < 1
+  const accountDetailsNotProvided =
+    !cart.metadata?.account_login ||
+    !cart.metadata?.account_password ||
+    !cart.metadata?.backup_code_1 ||
+    !cart.metadata?.backup_code_2 ||
+    !cart.metadata?.backup_code_3
 
+  const notReady =
+    !cart.email ||
+    (cart.shipping_methods?.length ?? 0) < 1 ||
+    accountDetailsNotProvided
   return (
     <>
       <Button
         className="w-full h-10 rounded-full shadow-none"
-        disabled={notReady}
+        disabled={notReady || disabled}
         isLoading={submitting}
         onClick={handlePaytabs}
         data-testid="submit-order-button"
       >
-        {t("securePayment")}
+        {t("Secure Payment")}
       </Button>
       <ErrorMessage error={error} data-testid="paytabs-review-error" />
     </>
