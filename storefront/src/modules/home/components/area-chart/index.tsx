@@ -188,58 +188,57 @@ function transformHistoryToChartData(
   }
 
   const baseTimes = baseTimesMap[daysToShow]
-
   const selectedDays = priceHistoryDays.slice(-daysToShow)
 
-  const now = new Date()
+  // Обчислюємо денні значення: останній запис дня; якщо немає — null
+  const dayValues: Array<number | null> = selectedDays.map((dayHistory) => {
+    if (!dayHistory || dayHistory.length === 0) return null
+    const sorted = [...dayHistory].sort(
+      (a, b) =>
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+    )
+    return +(sorted[sorted.length - 1].amount ?? 0)
+  })
 
+  // Forward fill: якщо немає значення на день — беремо попередній
+  for (let i = 0; i < dayValues.length; i++) {
+    if (dayValues[i] == null && i > 0 && dayValues[i - 1] != null) {
+      dayValues[i] = dayValues[i - 1]
+    }
+  }
+
+  // Backward fill: якщо на старті все ще null — беремо наступний
+  for (let i = dayValues.length - 1; i >= 0; i--) {
+    if (
+      dayValues[i] == null &&
+      i < dayValues.length - 1 &&
+      dayValues[i + 1] != null
+    ) {
+      dayValues[i] = dayValues[i + 1]
+    }
+  }
+
+  const now = new Date()
   const data: ChartDataPoint[] = []
 
-  selectedDays.forEach((dayHistory, dayIndex) => {
-    const date = new Date()
-    date.setDate(now.getDate() - (selectedDays.length - 1 - dayIndex))
-    const dateLabel = date.toLocaleDateString("uk-UA", {
-      day: "2-digit",
-      month: "2-digit",
-    })
-
-    const parsed = dayHistory.map((h) => ({
-      ...h,
-      date: new Date(h.created_at),
-    }))
-
+  if (daysToShow === 1) {
+    // Для Today показуємо кілька точок за день із тим самим денним значенням
+    const value = dayValues[0] ?? 0
     baseTimes.forEach((time) => {
-      const [hours, minutes] = time.split(":").map(Number)
-      const target = new Date(
-        date.getFullYear(),
-        date.getMonth(),
-        date.getDate(),
-        hours,
-        minutes,
-        0,
-        0
-      )
-
-      let closest = parsed[0]
-      let minDiff = Infinity
-      for (const r of parsed) {
-        const diff = Math.abs(r.date.getTime() - target.getTime())
-        if (diff < minDiff) {
-          closest = r
-          minDiff = diff
-        }
-      }
-
-      let label = ""
-      if (daysToShow === 7 || daysToShow === 3) label = dateLabel
-      else label = time
-
-      data.push({
-        time: label,
-        price: +(closest?.amount ?? 0),
-      })
+      data.push({ time, price: value })
     })
-  })
+  } else {
+    // Для 3d/7d — одна точка на день з датою
+    for (let dayIndex = 0; dayIndex < dayValues.length; dayIndex++) {
+      const date = new Date()
+      date.setDate(now.getDate() - (dayValues.length - 1 - dayIndex))
+      const dateLabel = date.toLocaleDateString("uk-UA", {
+        day: "2-digit",
+        month: "2-digit",
+      })
+      data.push({ time: dateLabel, price: dayValues[dayIndex] ?? 0 })
+    }
+  }
 
   const prices = data.map((d) => d.price)
   const minPrice = Math.min(...prices)
