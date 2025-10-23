@@ -94,7 +94,12 @@ export const ar = {
   rememberMe: 'تذكرني',
   loginCTA: 'سجّل الدخول لإتمام عملية الدفع بسرعة أكبر',
   registerCTA: 'أنشئ حسابك',
-  agreement: 'أوافق على شروط الخدمة وإشعار الخصوصية',
+  // agreement: 'أوافق على شروط الخدمة وإشعار الخصوصية',
+  agreement: 'أنا أقبل ',
+  termsOfService: 'شروط الخدمة',
+  agreementAnd: ' و ',
+  privacyNotice: 'إشعار الخصوصية',
+
   alreadyMember: 'هل أنت عضو بالفعل؟',
 
   // Products

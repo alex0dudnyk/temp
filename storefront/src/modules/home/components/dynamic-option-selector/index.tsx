@@ -27,7 +27,7 @@ export default function DynamicOptionSelector({
 
   return (
     <div className="theme-selector-section">
-      <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
+      <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0 py-16">
 
         <div className="flex flex-col sm:flex-row items-center gap-4 ">
           {options.map((option) => (
