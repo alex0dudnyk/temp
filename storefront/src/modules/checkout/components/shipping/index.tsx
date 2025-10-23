@@ -44,7 +44,7 @@ const Shipping: React.FC<ShippingProps> = ({
   }
 
   useEffect(() => {
-    if (!availableShippingMethods?.length) {
+    if (!selectedShippingMethod) {
       set(availableShippingMethods?.[0]?.id || "")
     }
     const onValidate = () => {
