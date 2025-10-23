@@ -1,16 +1,13 @@
 "use client"
 
-import { Heading } from "@medusajs/ui"
+import { useTheme } from "@/lib/context/theme-context"
 import CheckoutTotals from "@/modules/checkout/components/checkout-totals"
 import Items from "@/modules/order/components/items"
-import OrderDetails from "@/modules/order/components/order-details"
-import PaymentDetails from "@/modules/order/components/payment-details"
-import ShippingDetails from "@/modules/order/components/shipping-details"
 import { B2BOrder } from "@/types"
-import { useTheme } from "@/lib/context/theme-context"
+import { Heading } from "@medusajs/ui"
 
 type OrderCompletedTemplateProps = {
-  order: B2BOrder
+  order: B2BOrder & { cart: { metadata: { account_login: string } } }
 }
 
 export default function OrderCompletedTemplate({
@@ -18,8 +15,9 @@ export default function OrderCompletedTemplate({
 }: OrderCompletedTemplateProps) {
   const { colors } = useTheme()
 
-  const paymentData = order.payment_collections?.[0].payments?.[0]?.provider_id;
-  const paymentMethod = paymentData ? paymentData?.split("_")?.[1] : "";
+  const paymentData = order.payment_collections?.[0].payments?.[0]?.provider_id
+  const paymentMethod = paymentData ? paymentData?.split("_")?.[1] : ""
+  const accountName = order?.cart?.metadata?.["account_login"]
 
   return (
     <>
@@ -115,17 +113,19 @@ export default function OrderCompletedTemplate({
                       </td>
                       <td style={{ color: colors.text }}>{order.email}</td>
                     </tr>
-                    <tr>
-                      <td
-                        className="pr-4 pt-5 opacity-70"
-                        style={{ color: colors.text }}
-                      >
-                        Player Name:
-                      </td>
-                      <td className="pt-5" style={{ color: colors.text }}>
-                        Lorem ipsum
-                      </td>
-                    </tr>
+                    {accountName && (
+                      <tr>
+                        <td
+                          className="pr-4 pt-5 opacity-70"
+                          style={{ color: colors.text }}
+                        >
+                          Player Name:
+                        </td>
+                        <td className="pt-5" style={{ color: colors.text }}>
+                          {accountName}
+                        </td>
+                      </tr>
+                    )}
                     <tr>
                       <td colSpan={2} className="pt-5">
                         <hr
@@ -168,7 +168,14 @@ export default function OrderCompletedTemplate({
                       >
                         Payment methods:
                       </td>
-                      <td style={{ color: colors.text, textTransform: "capitalize" }}>{paymentMethod}</td>
+                      <td
+                        style={{
+                          color: colors.text,
+                          textTransform: "capitalize",
+                        }}
+                      >
+                        {paymentMethod}
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -206,7 +213,7 @@ export default function OrderCompletedTemplate({
                   className="flex flex-col gap-4 max-w-4xl h-full bg-white w-full py-10 order-completed-container"
                   data-testid="order-complete-container"
                 >
-      
+
                   <OrderDetails order={order} />
                   <Heading level="h2" className="flex flex-row text-3xl-regular">
                     Summary
