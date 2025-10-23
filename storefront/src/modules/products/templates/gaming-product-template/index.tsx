@@ -254,7 +254,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
             {/* Table*/}
             <div className="flex text-center delivery-time-table">
               <div className="border-r border-[black] flex-1">
-                <div className="p-1">Amount</div>
+                <div className="p-1 font-bold">Amount</div>
                 {Object.keys(deliveryTime).map((amount, index) => (
                   <div key={index} className="border-t border-[black] p-1">
                     {amount}
@@ -262,7 +262,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
                 ))}
               </div>
               <div className="flex-1">
-                <div className="p-1">Delivery time frame</div>
+                <div className="p-1 font-bold">Delivery time frame</div>
                 {Object.values(deliveryTime).map((amount, index) => (
                   <div key={index} className="border-t border-[black] p-1">
                     {amount}

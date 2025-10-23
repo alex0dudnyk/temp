@@ -94,7 +94,10 @@ export const en = {
   rememberMe: 'Remember me',
   loginCTA: 'Log in for faster checkout',
   registerCTA: 'Create your account',
-  agreement: 'I accept the Terms of Service and Privacy Notice',
+  agreement: 'I accept the ',
+  termsOfService: 'Terms of Service',
+  agreementAnd: ' and ',
+  privacyNotice: 'Privacy Notice',
   alreadyMember: 'Already a member?',
   
   // Products

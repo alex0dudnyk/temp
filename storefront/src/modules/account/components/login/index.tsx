@@ -46,7 +46,7 @@ const Login = ({ setCurrentView }: Props) => {
             autoComplete="current-password"
             required
             data-testid="password-input"
-            className="mb-20 pt-4 px-4"
+            className="mb-[18px] pt-4 px-4"
           />
           <div className="flex items-center gap-2">
             <CustomCheckbox

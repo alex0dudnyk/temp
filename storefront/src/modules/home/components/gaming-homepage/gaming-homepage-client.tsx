@@ -7,6 +7,7 @@ import { getProductsById } from "@/lib/data/products"
 import { VariantPriceHistory } from "@/types/price-history"
 import { HttpTypes } from "@medusajs/types"
 import { useCallback, useEffect, useState } from "react"
+// import CollectionSwitcher from "../collection-switcher"
 import DynamicOptionSelector from "../dynamic-option-selector"
 import ProductCard from "../product-card"
 
@@ -252,11 +253,11 @@ export default function GamingHomepageClient({
 
   return (
     <>
-      {/* <CollectionSwitcher
-        collections={collections}
-        selectedCollectionId={selectedCollectionId}
-        onCollectionChange={handleCollectionChange}
-      /> */}
+      {/*<CollectionSwitcher*/}
+      {/*  collections={collections}*/}
+      {/*  selectedCollectionId={selectedCollectionId}*/}
+      {/*  onCollectionChange={handleCollectionChange}*/}
+      {/*/>*/}
 
       <DynamicOptionSelector
         options={Object.keys(availableOptions)
