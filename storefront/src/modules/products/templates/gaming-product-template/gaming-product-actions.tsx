@@ -4,6 +4,7 @@ import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
 import { HttpTypes } from "@medusajs/types"
 import { useFormContext } from "react-hook-form"
+import ThemeButton from "@/modules/common/components/theme-button"
 
 interface GamingProductActionsProps {
   product: HttpTypes.StoreProduct
@@ -84,13 +85,20 @@ export default function GamingProductActions({
         </p>
       </div>
 
-      <button
+      <ThemeButton
         type={"submit"}
         disabled={isDisabled}
-        className="w-full bg-gradient-to-r from-[#00D05D] to-[#04AD9F] border border-[#00667B] disabled:from-gray-500 disabled:to-gray-600 text-[white] font-medium py-3 rounded-full transition-all duration-200 hover:opacity-75 disabled:scale-100 disabled:cursor-not-allowed"
+        className="w-full h-[57px] text-xl rounded-full"
       >
         {isSubmitting ? t("addingToCart") : t("buyNow")}
-      </button>
+      </ThemeButton>
+
+      {/*<button*/}
+      {/*  type={"submit"}*/}
+      {/*  className="w-full bg-gradient-to-r from-[#00D05D] to-[#04AD9F] border border-[#00667B] disabled:from-gray-500 disabled:to-gray-600 text-[white] font-medium py-3 rounded-full transition-all duration-200 hover:opacity-75 disabled:scale-100 disabled:cursor-not-allowed"*/}
+      {/*>*/}
+      {/*  {isSubmitting ? t("addingToCart") : t("buyNow")}*/}
+      {/*</button>*/}
     </div>
   )
 }
