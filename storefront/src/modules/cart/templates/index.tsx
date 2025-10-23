@@ -8,10 +8,28 @@ import ItemsTemplate from "@/modules/cart/templates/items"
 import Summary from "@/modules/cart/templates/summary"
 import { B2BCustomer } from "@/types/global"
 import { Heading } from "@medusajs/ui"
-import { useMemo } from "react"
+import { useMemo, useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
 
 const CartTemplate = ({ customer }: { customer: B2BCustomer | null }) => {
   const { cart } = useCart()
+  const searchParams = useSearchParams();
+  const [shownPaymentError, setShownPaymentError] = useState(false);
+
+  useEffect(() => {
+    const error = searchParams?.get("error")
+    if (error === "payment_failed" && !shownPaymentError) {
+      // simple pop-up
+      alert(
+        "Payment failed. Your payment could not be processed. Please try again or contact support."
+      )
+      setShownPaymentError(true)
+      // remove query so the popup doesn't show again on reload/navigation
+      if (typeof window !== "undefined") {
+        window.history.replaceState({}, "", window.location.pathname)
+      }
+    }
+  }, [searchParams, shownPaymentError])
 
   const spendLimitExceeded = useMemo(
     () => checkSpendingLimit(cart, customer),
