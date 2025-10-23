@@ -37,7 +37,7 @@ export const PriceChart = memo(
     }
 
     const [selectedDaysCount, setSelectedDaysCount] = useState<1 | 3 | 7>(
-      !isPdp ? 1 : 7
+      !isPdp ? 3 : 7
     )
     const [isOpen, setIsOpen] = useState(false)
 
@@ -183,7 +183,7 @@ function transformHistoryToChartData(
 ): { data: ChartDataPoint[]; domain: [number, number] } {
   const baseTimesMap: Record<number, string[]> = {
     1: ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"],
-    3: ["00:00", "12:00"],
+    3: ["00:00"],
     7: ["00:00"],
   }
 
@@ -231,8 +231,7 @@ function transformHistoryToChartData(
       }
 
       let label = ""
-      if (daysToShow === 7) label = dateLabel
-      else if (daysToShow === 3) label = `${dateLabel} ${time}`
+      if (daysToShow === 7 || daysToShow === 3) label = dateLabel
       else label = time
 
       data.push({
