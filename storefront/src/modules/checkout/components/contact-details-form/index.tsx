@@ -6,10 +6,12 @@ const ContactDetailsForm = ({
   values,
   onChange,
   disabled,
+  invalid,
 }: {
   values: Record<string, string>
   onChange: (name: string, value: string) => void
   disabled?: boolean
+  invalid?: Record<string, boolean>
 }) => {
   const { t } = useTranslation()
 
@@ -32,7 +34,9 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="email-input"
-        className="small:col-span-2 bg-[white] hover:!bg-[white] focus:!bg-[white]"
+        className={`small:col-span-2 bg-[white] hover:!bg-[white] focus:!bg-[white] ${
+          invalid?.email ? "ring-1 ring-red-500 rounded-md" : ""
+        }`}
       />
       <Input
         label="Account login"
@@ -42,7 +46,9 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="account-login-input"
-        className="small:col-span-2 bg-[white] hover:!bg-[white] focus:!bg-[white]"
+        className={`small:col-span-2 bg-[white] hover:!bg-[white] focus:!bg-[white] ${
+          invalid?.account_login ? "ring-1 ring-red-500 rounded-md" : ""
+        }`}
       />
       <Input
         label="Account password"
@@ -52,7 +58,9 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="account-password-input"
-        className="small:col-span-2 bg-[white] hover:!bg-[white] focus:!bg-[white]"
+        className={`small:col-span-2 bg-[white] hover:!bg-[white] focus:!bg-[white] ${
+          invalid?.account_password ? "ring-1 ring-red-500 rounded-md" : ""
+        }`}
       />
       <Input
         label="Backup code 1"
@@ -62,7 +70,9 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="backup-code-1-input"
-        className="bg-[white] hover:!bg-[white] focus:!bg-[white]"
+        className={`bg-[white] hover:!bg-[white] focus:!bg-[white] ${
+          invalid?.backup_code_1 ? "ring-1 ring-red-500 rounded-md" : ""
+        }`}
       />
       <Input
         label="Backup code 2"
@@ -72,7 +82,9 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="backup-code-2-input"
-        className="bg-[white] hover:!bg-[white] focus:!bg-[white]"
+        className={`bg-[white] hover:!bg-[white] focus:!bg-[white] ${
+          invalid?.backup_code_2 ? "ring-1 ring-red-500 rounded-md" : ""
+        }`}
       />
       <Input
         label="Backup code 3"
@@ -82,7 +94,9 @@ const ContactDetailsForm = ({
         required
         disabled={disabled}
         data-testid="backup-code-3-input"
-        className="bg-[white] hover:!bg-[white] focus:!bg-[white]"
+        className={`bg-[white] hover:!bg-[white] focus:!bg-[white] ${
+          invalid?.backup_code_3 ? "ring-1 ring-red-500 rounded-md" : ""
+        }`}
       />
     </div>
   )

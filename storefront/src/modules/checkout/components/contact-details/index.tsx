@@ -4,7 +4,6 @@ import { useTranslation } from "@/hooks/use-translation"
 import { setContactDetails } from "@/lib/data/cart"
 import Button from "@/modules/common/components/button"
 import { B2BCart, B2BCustomer } from "@/types"
-import { CheckCircleSolid, ExclamationCircle } from "@medusajs/icons"
 import { Container, Heading } from "@medusajs/ui"
 import { useRouter } from "next/navigation"
 import {
@@ -45,8 +44,8 @@ const ContactDetails = ({
 
   const [values, setValues] = useState<Record<string, string>>(serverValues)
   const [isPending, startTransition] = useTransition()
+  const [invalid, setInvalid] = useState<Record<string, boolean>>({})
   const wasPending = useRef(false)
-
   useEffect(() => {
     setValues(serverValues)
   }, [serverValues])
@@ -80,8 +79,24 @@ const ContactDetails = ({
     )
   }, [values, serverValues])
 
+  useEffect(() => {
+    const onValidate = () => {
+      const next: Record<string, boolean> = {}
+      next.email = !cart?.email
+      next.account_login = !cart?.metadata?.account_login
+      next.account_password = !cart?.metadata?.account_password
+      next.backup_code_1 = !cart?.metadata?.backup_code_1
+      next.backup_code_2 = !cart?.metadata?.backup_code_2
+      next.backup_code_3 = !cart?.metadata?.backup_code_3
+      setInvalid(next)
+    }
+    window.addEventListener("checkout:validate", onValidate)
+    return () => window.removeEventListener("checkout:validate", onValidate)
+  }, [values])
+
   const handleFieldChange = (name: string, value: string) => {
     setValues((prev) => ({ ...prev, [name]: value }))
+    setInvalid((prev) => ({ ...prev, [name]: false }))
   }
 
   const handleSave = () => {
@@ -101,18 +116,14 @@ const ContactDetails = ({
           level="h2"
           className="flex flex-row text-xl gap-x-2 items-center font-medium mb-[20px] font-bold"
         >
-          Contact Information
-          {isComplete ? (
-            <CheckCircleSolid className="text-green-500" />
-          ) : (
-            <ExclamationCircle className="text-orange-500" />
-          )}
+          Contact Details
         </Heading>
         <Container className="theme-card p-[30px] rounded-[20px]">
           <ContactDetailsForm
             values={values}
             onChange={handleFieldChange}
             disabled={isPending}
+            invalid={invalid}
           />
           {isDirty && (
             <div className="flex justify-end pt-2">

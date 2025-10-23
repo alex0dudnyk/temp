@@ -11,7 +11,7 @@ import CustomCheckbox from "@/modules/common/components/checkbox"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { B2BCart, B2BCustomer } from "@/types"
 import { ExclamationCircle } from "@medusajs/icons"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 const Review = ({
   cart,
@@ -28,6 +28,15 @@ const Review = ({
   const isPaytabsSelected = isPaytabs(paymentSession?.provider_id)
 
   const [isCheckboxChecked, setIsCheckboxChecked] = useState(false)
+  const [checkboxInvalid, setCheckboxInvalid] = useState(false)
+
+  useEffect(() => {
+    const onValidate = () => {
+      setCheckboxInvalid(!isCheckboxChecked)
+    }
+    window.addEventListener("checkout:validate", onValidate)
+    return () => window.removeEventListener("checkout:validate", onValidate)
+  }, [isCheckboxChecked])
 
   return (
     <>
@@ -47,7 +56,7 @@ const Review = ({
             </Button>
           </>
         ) : isPaytabsSelected ? (
-          <PaytabsReviewButton disabled={!isCheckboxChecked} cart={cart} />
+          <PaytabsReviewButton agree={isCheckboxChecked} cart={cart} />
         ) : (
           <PaymentButton cart={cart} data-testid="submit-order-button" />
         )}
@@ -58,7 +67,12 @@ const Review = ({
             name="accept-terms-checkbox"
             dataTestId="accept-terms-checkbox"
             checked={isCheckboxChecked}
-            onChange={() => setIsCheckboxChecked(!isCheckboxChecked)}
+            onChange={() => {
+              const next = !isCheckboxChecked
+              setIsCheckboxChecked(next)
+              if (next) setCheckboxInvalid(false)
+            }}
+            invalid={checkboxInvalid}
           />
         </div>
         <p className="text-gray-400 mb-1">
@@ -86,16 +100,32 @@ const Review = ({
 
 const PaytabsReviewButton = ({
   cart,
-  disabled,
+  agree,
 }: {
   cart: B2BCart
-  disabled: boolean
+  agree: boolean
 }) => {
   const { t } = useTranslation()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const handlePaytabs = async () => {
+    // завжди активна кнопка, але якщо не валідно — тільки підсвічуємо
+    window.dispatchEvent(new Event("checkout:validate"))
+
+    const notReady =
+      !cart.email ||
+      (cart.shipping_methods?.length ?? 0) < 1 ||
+      !cart?.metadata?.account_login ||
+      !cart?.metadata?.account_password ||
+      !cart?.metadata?.backup_code_1 ||
+      !cart?.metadata?.backup_code_2 ||
+      !cart?.metadata?.backup_code_3
+
+    if (!agree || notReady) {
+      return
+    }
+
     setSubmitting(true)
     setError(null)
     try {
@@ -143,22 +173,10 @@ const PaytabsReviewButton = ({
     }
   }
 
-  const accountDetailsNotProvided =
-    !cart.metadata?.account_login ||
-    !cart.metadata?.account_password ||
-    !cart.metadata?.backup_code_1 ||
-    !cart.metadata?.backup_code_2 ||
-    !cart.metadata?.backup_code_3
-
-  const notReady =
-    !cart.email ||
-    (cart.shipping_methods?.length ?? 0) < 1 ||
-    accountDetailsNotProvided
   return (
     <>
       <Button
         className="w-full h-10 rounded-full shadow-none"
-        disabled={notReady || disabled}
         isLoading={submitting}
         onClick={handlePaytabs}
         data-testid="submit-order-button"

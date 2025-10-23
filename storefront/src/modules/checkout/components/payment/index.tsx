@@ -11,7 +11,6 @@ import PaymentContainer from "@/modules/checkout/components/payment-container"
 import { StripeContext } from "@/modules/checkout/components/payment-wrapper"
 import { ApprovalStatusType } from "@/types"
 import { RadioGroup } from "@headlessui/react"
-import { CheckCircleSolid, ExclamationCircle } from "@medusajs/icons"
 import { Container, Heading, Text } from "@medusajs/ui"
 import { PaymentElement } from "@stripe/react-stripe-js"
 import { StripePaymentElementOptions } from "@stripe/stripe-js"
@@ -45,7 +44,6 @@ const Payment = ({
     setSelectedPaymentMethod(value)
     setError(null)
 
-    // Ініціалізація Paytabs одразу при виборі методу
     if (isPaytabs(value)) {
       setIsLoading(true)
       try {
@@ -112,40 +110,22 @@ const Payment = ({
     [searchParams]
   )
 
-  const validateCheckout = (): string | null => {
-    // Перевірка методу доставки
-    if (!cart.shipping_methods || cart.shipping_methods.length === 0) {
-      return "Please select a delivery method"
-    }
+  const performValidation = (): boolean => {
+    window.dispatchEvent(new Event("checkout:validate"))
 
-    // Перевірка контактних даних
-    if (!cart.email) {
-      return "Please provide your email"
-    }
-
-    // if (!cart.shipping_address?.address_1) {
-    //   return "Please provide shipping address"
-    // }
-
-    // if (!cart.billing_address?.address_1) {
-    //   return "Please provide billing address"
-    // }
-
-    // Перевірка методу оплати
-    if (!paidByGiftcard && !selectedPaymentMethod) {
-      return "Please select a payment method"
-    }
-
-    return null
+    if (!cart.email) return false
+    if (!cart.shipping_methods || cart.shipping_methods.length === 0)
+      return false
+    if (!selectedPaymentMethod && !paidByGiftcard) return false
+    return true
   }
 
   const handleSubmit = async () => {
     setIsLoading(true)
     setError(null)
 
-    const validationError = validateCheckout()
-    if (validationError) {
-      setError(validationError)
+    const ok = performValidation()
+    if (!ok) {
       setIsLoading(false)
       return
     }
@@ -200,11 +180,6 @@ const Payment = ({
           className="flex flex-row text-xl gap-x-2 items-center font-bold"
         >
           Payment Method
-          {isComplete ? (
-            <CheckCircleSolid className="text-green-500" />
-          ) : (
-            <ExclamationCircle className="text-orange-500" />
-          )}
         </Heading>
       </div>
       <Container className="theme-card rounded-[20px]">
