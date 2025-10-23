@@ -107,6 +107,15 @@ const ContactDetails = ({
     startTransition(() => {
       formAction(formData)
     })
+
+    setInvalid({
+      email: false,
+      account_login: false,
+      account_password: false,
+      backup_code_1: false,
+      backup_code_2: false,
+      backup_code_3: false,
+    })
   }
 
   return (
