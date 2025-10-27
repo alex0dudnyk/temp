@@ -15,7 +15,6 @@ export default defineMiddlewares({
   routes: [
     ...adminMiddlewares,
     ...storeMiddlewares,
-    // ...customAdminMiddlewares,
     {
       method: ["ALL"],
       matcher: "/customer*",

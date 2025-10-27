@@ -15,7 +15,7 @@ export const GET = async (
   const salesChannelId = req.salesChannelId;
 
   const { fields, pagination } = req.queryConfig;
-  const filterIds = (req.filterableFields as any)?.id;
+  const filterIds = (req.filterableFields as any)?.variant_id;
 
   const vendorService: VendorModuleService = req.scope.resolve(VENDOR_MODULE) as any;
   const [oosVariants, count] = await vendorService.listAndCountVendorOOSVariants(

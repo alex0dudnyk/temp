@@ -15,7 +15,7 @@ export const GET = async (
   const salesChannelId = req.salesChannelId;
 
   const { fields, pagination } = req.queryConfig;
-  const filterIds = (req.filterableFields as any)?.id;
+  const filterIds = (req.filterableFields as any)?.product_id;
 
   const vendorService: VendorModuleService = req.scope.resolve(VENDOR_MODULE) as any;
   const [oosProducts, count] = await vendorService.listAndCountVendorOOSProducts(
@@ -32,4 +32,3 @@ export const GET = async (
     limit: pagination.take ?? 20
   });
 };
-
