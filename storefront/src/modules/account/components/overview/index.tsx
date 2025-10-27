@@ -15,10 +15,10 @@ const Overview = ({ customer }: OverviewProps) => {
   return (
     <div data-testid="overview-page-wrapper">
       <div className="hidden small:flex gap-x-5 px-5">
-        <div className="w-[90px] aspect-square rounded-full bg-[white]"></div>
+        <div className="w-[90px] aspect-square rounded-full" style={{ backgroundColor: colors.cardBg }}></div>
 
         <div>
-          <h1 className="text-xl font-bold mb-[15px]" style={{ color: colors.primary }}>
+          <h1 className="text-2xl font-bold mb-[15px]" style={{ color: colors.primary }}>
             {customer?.first_name} {customer?.last_name}
           </h1>
 

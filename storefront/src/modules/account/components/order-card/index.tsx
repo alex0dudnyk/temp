@@ -1,3 +1,5 @@
+"use client"
+
 import { convertToLocale } from "@/lib/util/money"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import CalendarIcon from "@/modules/common/icons/calendar"
@@ -6,12 +8,15 @@ import { HttpTypes } from "@medusajs/types"
 import { Button, clx, Container } from "@medusajs/ui"
 import Image from "next/image"
 import { useMemo } from "react"
+import { useTheme } from "@/lib/context/theme-context"
 
 type OrderCardProps = {
   order: HttpTypes.StoreOrder
 }
 
 const OrderCard = ({ order }: OrderCardProps) => {
+  const { colors } = useTheme()
+
   const createdAt = new Date(order.created_at)
   const numberOfLines = useMemo(() => {
     return (
@@ -23,51 +28,32 @@ const OrderCard = ({ order }: OrderCardProps) => {
 
   return (
     <>
-      <Container className="bg-white flex small:flex-row flex-col p-4 rounded-md small:justify-between small:items-center gap-y-2 items-start">
-        <div className="flex gap-x-4 items-center pl-3">
-          <div className="flex min-w-10">
-            {order.items?.slice(0, 3).map((i, index) => {
-              const numItems = order.items?.length ?? 0
-
-              return (
-                <div
-                  key={i.id}
-                  className={clx(
-                    "block w-7 h-7 border border-white bg-neutral-100 p-2 bg-cover bg-center rounded-md ml-[-5px]",
-                    {
-                      "-rotate-3": index === 0 && numItems > 1,
-                      "rotate-0": index === 0 && numItems === 1,
-                      "rotate-3":
-                        (index === 1 && numItems === 2) ||
-                        (index === 2 && numItems > 2),
-                    }
-                  )}
-                >
-                  <Image
-                    src={i.thumbnail!}
-                    alt={i.title}
-                    className={clx("h-full w-full object-cover object-center", {
-                      "-rotate-3": index === 0 && numItems > 1,
-                      "rotate-0": index === 0 && numItems === 1,
-                      "rotate-3":
-                        (index === 1 && numItems === 2) ||
-                        (index === 2 && numItems > 2),
-                    })}
-                    draggable={false}
-                    quality={50}
-                    width={20}
-                    height={20}
-                  />
-                </div>
-              )
-            })}
+      <div
+        className="flex small:flex-row flex-col p-[15px] rounded-[20px] small:justify-between small:items-center gap-y-2 items-start border"
+        style={{ backgroundColor: colors.cardBg, borderColor: colors.cardBorder }}
+      >
+        <div className="flex gap-x-10 w-[205px]">
+          <div className="flex rounded-[20px]" style={{ backgroundColor: `hsl(from ${colors.accentDark} h s l / 0.1)` }}>
+            <Image
+              src="/coin.png"
+              alt="Coins"
+              className="h-full w-full object-cover object-center"
+              draggable={false}
+              // quality={0}
+              width={60}
+              height={60}
+            />
           </div>
 
+          <div className="flex items-center">
+            <span data-testid="order-display-id">No. {order.display_id}</span>
+          </div>
+        </div>
+
           <div
-            className="flex pr-2 text-small-regular items-center"
+            className="flex items-center"
             data-testid="order-created-at"
           >
-            <CalendarIcon className="inline-block mr-1" />
             {createdAt.toLocaleDateString("en-GB", {
               year: "numeric",
               month: "numeric",
@@ -75,14 +61,8 @@ const OrderCard = ({ order }: OrderCardProps) => {
             })}
           </div>
 
-          <div className="flex items-center text-small-regular">
-            <DocumentIcon className="inline-block mr-1" />
-            <span data-testid="order-display-id">#{order.display_id}</span>
-          </div>
-        </div>
-
         <div className="flex gap-x-4 small:divide-x divide-gray-200 small:justify-normal justify-between w-full small:w-auto">
-          <div className="flex items-center text-small-regular text-ui-fg-base">
+          <div className="flex items-center text-ui-fg-base">
             <span className="px-2" data-testid="order-amount">
               {convertToLocale({
                 amount: order.total,
@@ -95,7 +75,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
             }`}</span>
           </div>
 
-          <div className="flex items-center gap-x-2 pl-4">
+          {/*<div className="flex items-center gap-x-2 pl-4">*/}
             {/* <Button
               data-testid="card-details-link"
               variant="secondary"
@@ -103,18 +83,18 @@ const OrderCard = ({ order }: OrderCardProps) => {
             >
               Export to PDF
             </Button> */}
-            <LocalizedClientLink href={`/account/orders/details/${order.id}`}>
-              <Button
-                data-testid="card-details-link"
-                variant="secondary"
-                className="rounded-full text-xs"
-              >
-                Details
-              </Button>
-            </LocalizedClientLink>
-          </div>
+            {/*<LocalizedClientLink href={`/account/orders/details/${order.id}`}>*/}
+            {/*  <Button*/}
+            {/*    data-testid="card-details-link"*/}
+            {/*    variant="secondary"*/}
+            {/*    className="rounded-full text-xs"*/}
+            {/*  >*/}
+            {/*    Details*/}
+            {/*  </Button>*/}
+            {/*</LocalizedClientLink>*/}
+          {/*</div>*/}
         </div>
-      </Container>
+      </div>
     </>
   )
 }
