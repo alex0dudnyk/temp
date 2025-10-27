@@ -1,5 +1,8 @@
+"use client"
+
 import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
+import { useTheme } from "@/lib/context/theme-context"
 
 type OverviewProps = {
   customer: B2BCustomer | null
@@ -7,23 +10,32 @@ type OverviewProps = {
 }
 
 const Overview = ({ customer }: OverviewProps) => {
+  const { colors } = useTheme()
+
   return (
     <div data-testid="overview-page-wrapper">
-      <div className="hidden small:block">
-        <div className="text-xl-semi flex justify-between items-center mb-4">
-          <span data-testid="welcome-message" data-value={customer?.first_name}>
-            Hello {customer?.first_name}
-          </span>
-          <span className="text-small-regular text-ui-fg-base">
-            Signed in as:{" "}
-            <span
-              className="font-semibold"
-              data-testid="customer-email"
-              data-value={customer?.email}
-            >
-              {customer?.email}
-            </span>
-          </span>
+      <div className="hidden small:flex gap-x-5 px-5">
+        <div className="w-[90px] aspect-square rounded-full bg-[white]"></div>
+
+        <div>
+          <h1 className="text-xl font-bold mb-[15px]" style={{ color: colors.primary }}>
+            {customer?.first_name} {customer?.last_name}
+          </h1>
+
+          <div className="flex text-sm">
+              {customer?.email &&
+                <div className="flex flex-col gap-y-[5px]">
+                  <span className="text-black/70 text-xs">E-mail</span>
+                  <span
+                    data-testid="customer-email"
+                    data-value={customer?.email}
+                    style={{ color: colors.primary }}
+                  >
+                    {customer?.email}
+                  </span>
+                </div>
+              }
+          </div>
         </div>
       </div>
     </div>
@@ -50,7 +62,7 @@ const getProfileCompletion = (customer: B2BCustomer | null) => {
   }
 
   const billingAddress = customer.addresses?.find(
-    (addr) => addr.is_default_billing
+    (addr) => addr.is_default_billing,
   )
 
   if (billingAddress) {
