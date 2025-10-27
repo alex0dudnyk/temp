@@ -10,16 +10,7 @@ export default async function AccountPageLayout({
   const customer = await retrieveCustomer().catch(() => null)
 
   return (
-    <div className="flex flex-col gap-2 p-2">
-      <Image
-        src="/account-block.jpg"
-        alt="Login banner background"
-        className="object-cover transition-opacity duration-300 w-full h-44"
-        width={2000}
-        height={200}
-        quality={100}
-        priority
-      />
+    <div className="min-h-[calc(100vh-94px)] page-background pt-[160px]">
       <AccountLayout customer={customer}>{children}</AccountLayout>
     </div>
   )

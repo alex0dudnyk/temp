@@ -11,6 +11,7 @@ import { B2BCustomer } from "@/types/global"
 import { ArrowRightOnRectangle, BuildingStorefront } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
 import { useParams, usePathname } from "next/navigation"
+import { useTheme } from "@/lib/context/theme-context"
 
 const AccountNav = ({
   customer,
@@ -20,6 +21,7 @@ const AccountNav = ({
   numPendingApprovals: number
 }) => {
   const route = usePathname()
+  const { colors } = useTheme();
 
   const { countryCode } = useParams() as { countryCode: string }
   const isB2BCustomer = !!customer?.employee
@@ -160,82 +162,30 @@ const AccountNav = ({
       </div>
       <div className="hidden small:block" data-testid="account-nav">
         <div className="text-lg">
-          <ul className="flex mb-0 justify-start items-start flex-col gap-y-4">
-            <li>
+          <div
+            className="flex mb-0 justify-start items-start flex-col gap-y-5 p-[25px] rounded-[20px]"
+            style={{ backgroundColor: colors.header }}
+          >
+            <div>
               <AccountNavLink
                 href="/account"
                 route={route!}
-                data-testid="overview-link"
+                data-testid="orders-link"
               >
-                Overview
+                Recent orders
               </AccountNavLink>
-            </li>
-            <li>
+            </div>
+            <hr className="border-[#d9e1de] w-full"/>
+            <div>
               <AccountNavLink
                 href="/account/profile"
                 route={route!}
                 data-testid="profile-link"
               >
-                Profile
+                Personal Data
               </AccountNavLink>
-            </li>
-            {isB2BCustomer && (
-              <li>
-                <AccountNavLink
-                  href="/account/company"
-                  route={route!}
-                  data-testid="company-link"
-                >
-                  Company
-                </AccountNavLink>
-              </li>
-            )}
-            <li>
-              <AccountNavLink
-                href="/account/addresses"
-                route={route!}
-                data-testid="addresses-link"
-              >
-                Addresses
-              </AccountNavLink>
-            </li>
-            <li>
-              <AccountNavLink
-                href="/account/orders"
-                route={route!}
-                data-testid="orders-link"
-              >
-                Orders
-              </AccountNavLink>
-            </li>
-            {customer?.employee?.is_admin && (
-              <li>
-                <AccountNavLink
-                  href="/account/approvals"
-                  route={route!}
-                  data-testid="approvals-link"
-                >
-                  Approvals{" "}
-                  {numPendingApprovals > 0 && (
-                    <span className="bg-blue-500 text-white text-xs px-1.5 py-px rounded-full">
-                      {numPendingApprovals}
-                    </span>
-                  )}
-                </AccountNavLink>
-              </li>
-            )}
-            {isB2BCustomer && (
-              <li>
-                <AccountNavLink
-                  href="/account/quotes"
-                  route={route!}
-                  data-testid="quotes-link"
-                >
-                  Quotes
-                </AccountNavLink>
-              </li>
-            )}
-            <li className="text-neutral-400 hover:text-neutral-950">
+            </div>
+            <div className="text-neutral-400 hover:text-neutral-950">
               <button
                 type="button"
                 onClick={handleLogout}
@@ -243,8 +193,8 @@ const AccountNav = ({
               >
                 Log out
               </button>
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
       </div>
     </div>
