@@ -10,7 +10,9 @@ const PreviouslyPurchasedProduct = ({
 }: {
   variant: HttpTypes.StoreOrderLineItem
 }) => {
-  const { thumbnail, product_title, product_handle, title } = variant
+  const { product_title, product_handle, title } = variant
+
+  const thumbnail = variant.thumbnail || variant.product?.thumbnail
 
   return (
     <Container className="flex justify-between items-center">

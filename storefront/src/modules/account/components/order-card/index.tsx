@@ -1,5 +1,3 @@
-"use client"
-
 import { convertToLocale } from "@/lib/util/money"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import CalendarIcon from "@/modules/common/icons/calendar"
@@ -48,7 +46,6 @@ const OrderCard = ({ order }: OrderCardProps) => {
           <div className="flex items-center">
             <span data-testid="order-display-id">No. {order.display_id}</span>
           </div>
-        </div>
 
           <div
             className="flex items-center"

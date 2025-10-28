@@ -2,6 +2,7 @@
 
 import { useCart } from "@/lib/context/cart-context"
 import LineItemPrice from "@/modules/common/components/line-item-price"
+import PlaceholderImage from "@/modules/common/icons/placeholder-image"
 import { B2BCart } from "@/types"
 import { Trash } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
@@ -109,14 +110,18 @@ const ItemFull = ({
       <div className="flex gap-x-[20px] justify-between">
         {/*......... cart icon block ..........*/}
         <div className="max-w-[80px] max-h-[80px] w-full h-full bg-green-100 rounded-[20px]">
-          <Image
-            src={"/coin.png"}
-            loading={"lazy"}
-            alt={"product icon"}
-            width={80}
-            height={80}
-            className={"rounded-[20px]"}
-          />
+          {item.thumbnail ? (
+            <Image
+              src={item.thumbnail}
+              loading={"lazy"}
+              alt={"product icon"}
+              width={80}
+              height={80}
+              className={"rounded-[20px]"}
+            />
+          ) : (
+            <PlaceholderImage size={80} />
+          )}
         </div>
 
         {/*......... cart info block ..........*/}

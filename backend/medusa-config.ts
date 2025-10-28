@@ -44,6 +44,22 @@ module.exports = defineConfig({
     }),
   },
   modules: {
+    [Modules.FILE]: {
+      resolve: "@medusajs/file",
+      options: {
+        providers: [
+          {
+            resolve: "@medusajs/file-local",
+            id: "local",
+            options: {
+              backend_url: (process.env.MEDUSA_BACKEND_URL || "http://localhost:9000").replace(/\/$/, "") + "/static",
+              upload_dir: require("path").join(process.cwd(), "static"),
+              private_upload_dir: require("path").join(process.cwd(), "static"),
+            },
+          },
+        ],
+      },
+    },
     [VENDOR_MODULE]: {
       resolve: "./modules/vendor",
     },

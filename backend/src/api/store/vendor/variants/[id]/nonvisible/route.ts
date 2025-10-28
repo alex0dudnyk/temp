@@ -22,11 +22,11 @@ export const POST = async (
   const vendorService = req.scope.resolve(VENDOR_MODULE) as any;
 
   if (value) {
-    await vendorService.createVendorOOSVariants([
+    await vendorService.createVendorVisibilityVariants([
       { sales_channel_id: salesChannelId, variant_id: id },
     ]);
   } else {
-    await vendorService.deleteVendorOOSVariants({
+    await vendorService.deleteVendorVisibilityVariants({
       sales_channel_id: salesChannelId,
       variant_id: id,
     });

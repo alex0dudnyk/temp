@@ -2,6 +2,12 @@ import { sdk } from "@/lib/config"
 import { getAuthHeaders } from "@/lib/data/cookies"
 import { getProductByHandle } from "@/lib/data/products"
 import { getRegion, listRegions } from "@/lib/data/regions"
+import {
+  getNonVisibleProductIdsByIds,
+  getNonVisibleVariantIdsByIds,
+  getOutOfStockProductIdsByIds,
+  getOutOfStockVariantIdsByIds,
+} from "@/lib/data/vendor"
 import GamingProductTemplate from "@/modules/products/templates/gaming-product-template"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
@@ -85,9 +91,56 @@ export default async function ProductPage(props: Props) {
     notFound()
   }
 
+  // Adjust stock/visibility at product and variant level (vendor flags)
+  const productIds = [pricedProduct.id]
+  const variantIds =
+    pricedProduct.variants?.map((v) => v.id!).filter(Boolean) || []
+  let adjustedProduct = pricedProduct
+  try {
+    const [nonVisibleProducts, oosProducts] = await Promise.all([
+      getNonVisibleProductIdsByIds(productIds),
+      getOutOfStockProductIdsByIds(productIds),
+    ])
+
+    const productIsNonVisible = nonVisibleProducts.includes(pricedProduct.id)
+    const productIsOOS = oosProducts.includes(pricedProduct.id)
+
+    if (productIsNonVisible || productIsOOS) {
+      adjustedProduct = {
+        ...pricedProduct,
+        variants: (pricedProduct.variants || []).map((v) => ({
+          ...v,
+          inventory_quantity: 0,
+        })),
+      }
+      console.log("--------------------------------")
+      console.log("1")
+      console.log("--------------------------------")
+    } else if (variantIds.length) {
+      const [nonVisibleVariantIds, oosVariantIds] = await Promise.all([
+        getNonVisibleVariantIdsByIds(variantIds),
+        getOutOfStockVariantIdsByIds(variantIds),
+      ])
+
+      adjustedProduct = {
+        ...pricedProduct,
+        variants: (pricedProduct.variants || []).map((v) =>
+          nonVisibleVariantIds.includes(v.id!) || oosVariantIds.includes(v.id!)
+            ? { ...v, inventory_quantity: 0 }
+            : v
+        ),
+      }
+      console.log("--------------------------------")
+      console.log("2")
+      console.log("--------------------------------")
+    }
+  } catch {
+    adjustedProduct = pricedProduct
+  }
+
   return (
     <GamingProductTemplate
-      product={pricedProduct}
+      product={adjustedProduct}
       region={region}
       countryCode={params.countryCode}
       variantId={params.variantId}

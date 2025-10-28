@@ -14,10 +14,10 @@ export async function getPriceHistoryByVariantIds(variantIds: string[]) {
     VariantPriceHistory[]
   >
 
-  // Build 7-day window keys (oldest first, last element is today)
+  // Build 30-day window keys (oldest first, last element is today)
   const today = new Date()
   const dayKeys: string[] = []
-  for (let i = 6; i >= 0; i--) {
+  for (let i = 29; i >= 0; i--) {
     const d = new Date(today.getTime() - i * 24 * 60 * 60 * 1000)
     dayKeys.push(d.toISOString().slice(0, 10))
   }
@@ -35,7 +35,7 @@ export async function getPriceHistoryByVariantIds(variantIds: string[]) {
       byDay[k].push(r)
     }
 
-    // Produce 7 buckets, empty array when no records on that day
+    // Produce 30 buckets, empty array when no records on that day
     result[vid] = dayKeys.map((k) => byDay[k] ?? [])
   }
 

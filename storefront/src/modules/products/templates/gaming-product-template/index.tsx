@@ -3,6 +3,10 @@
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
 import { getPriceHistoryByVariantIds } from "@/lib/data/price-history"
+import {
+  getNonVisibleVariantIdsByIds,
+  getOutOfStockVariantIdsByIds,
+} from "@/lib/data/vendor"
 import { PriceChart } from "@/modules/home/components/area-chart"
 import ToggleSwitcher from "@/modules/home/components/toggle-switch"
 import { GamingProductForm } from "@/modules/products/templates/gaming-product-template/gaming-product-form"
@@ -81,6 +85,9 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
   }
 
   const variant = product.variants?.find((variant) => variant.id === variantId)
+  const [effectiveVariant, setEffectiveVariant] = useState<
+    HttpTypes.StoreProductVariant | undefined
+  >(variant)
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string>
   >({})
@@ -96,6 +103,37 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       setSelectedOptions(options)
     }
   }, [variant])
+
+  // Adjust max stock to 0 if variant is non-visible or out-of-stock for current vendor channel
+  useEffect(() => {
+    const id = variant?.id
+    if (!id) {
+      setEffectiveVariant(variant)
+      return
+    }
+
+    ;(async () => {
+      try {
+        const [nonVisible, oos] = await Promise.all([
+          getNonVisibleVariantIdsByIds([id]),
+          getOutOfStockVariantIdsByIds([id]),
+        ])
+        console.log("--------------------------------")
+        console.log("nonVisible", nonVisible)
+        console.log("oos", oos)
+        console.log("--------------------------------")
+        if ((nonVisible?.includes(id) || oos?.includes(id)) && variant) {
+          setEffectiveVariant({ ...variant, inventory_quantity: 0 })
+        } else {
+          setEffectiveVariant(variant)
+        }
+      } catch {
+        setEffectiveVariant(variant)
+      }
+    })()
+  }, [variant?.id])
+
+  const activeVariant = effectiveVariant ?? variant
 
   const getAllOptions = () => {
     const optionsMap: Record<string, string[]> = {}
@@ -150,7 +188,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
                 {product.images?.[0]?.url || product.thumbnail ? (
                   <img
                     src={product.images?.[0]?.url || product.thumbnail || ""}
-                    alt={variant?.title || product.title}
+                    alt={activeVariant?.title || product.title}
                     className="w-24 h-24 object-cover rounded-full"
                   />
                 ) : (
@@ -164,7 +202,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
             {/* Right - Product Info */}
             <div className="flex-1">
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">
-                {variant?.title || product.title}
+                {activeVariant?.title || product.title}
               </h1>
               <p className="text-lg max-w-2xl text-gray-600">
                 {product.subtitle ||
@@ -214,11 +252,13 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       <div className="pt-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="w-full h-auto border border-gray-500 rounded-[20px] theme-card place-items-center bg-amber-50">
-            {variant && (
+            {activeVariant && (
               <PriceChart
                 isPdp
-                variant={variant}
-                priceHistoryBuckets={priceHistoryBuckets[variant.id] ?? []}
+                variant={activeVariant}
+                priceHistoryBuckets={
+                  priceHistoryBuckets[activeVariant.id] ?? []
+                }
               />
             )}
           </div>
@@ -229,7 +269,7 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
       <div className="pt-5 pb-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <GamingProductForm
-            variant={variant}
+            variant={activeVariant}
             product={product}
             region={region}
             variantId={variantId}
@@ -247,8 +287,8 @@ const GamingProductTemplate: React.FC<GamingProductTemplateProps> = ({
             </h2>
 
             <p className="pb-4">
-              Your {variant?.title || product.title} are expected to be sent to
-              your account within the following estimated time.
+              Your {activeVariant?.title || product.title} are expected to be
+              sent to your account within the following estimated time.
             </p>
 
             {/* Table*/}

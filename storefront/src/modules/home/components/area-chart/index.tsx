@@ -19,6 +19,7 @@ type ChartDataPoint = {
 }
 
 const daysOptions = [
+  { value: 30, label: "30 Days" },
   { value: 7, label: "7 Days" },
   { value: 3, label: "3 Days" },
   { value: 1, label: "Today" },
@@ -36,7 +37,7 @@ export const PriceChart = memo(
       return null
     }
 
-    const [selectedDaysCount, setSelectedDaysCount] = useState<1 | 3 | 7>(
+    const [selectedDaysCount, setSelectedDaysCount] = useState<1 | 3 | 7 | 30>(
       !isPdp ? 3 : 7
     )
     const [isOpen, setIsOpen] = useState(false)
@@ -71,7 +72,7 @@ export const PriceChart = memo(
             <div className="relative">
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-[85px] text-[#606463] flex items-center gap-[10px] text-sm font-medium px-2 py-1"
+                className="w-[95px] text-[#606463] flex items-center gap-[10px] text-sm font-medium px-2 py-1"
                 aria-label="Select days range"
               >
                 <span>
@@ -94,7 +95,7 @@ export const PriceChart = memo(
                 </svg>
               </button>
               {isOpen && (
-                <div className="absolute w-[85px] right-0 mt-2 w-32 rounded-md shadow-xl bg-white z-50">
+                <div className="absolute w-[95px] right-0 mt-2 w-32 rounded-md shadow-xl bg-white z-50">
                   {daysOptions
                     .filter((option) => option.value !== selectedDaysCount)
                     .map((option) => (
@@ -179,7 +180,7 @@ PriceChart.displayName = "PriceChart"
 // helper functions
 function transformHistoryToChartData(
   priceHistoryDays: VariantPriceHistory[][],
-  daysToShow: 1 | 3 | 7
+  daysToShow: 1 | 3 | 7 | 30
 ): { data: ChartDataPoint[]; domain: [number, number] } {
   const baseTimesMap: Record<number, string[]> = {
     1: ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"],
@@ -190,7 +191,6 @@ function transformHistoryToChartData(
   const baseTimes = baseTimesMap[daysToShow]
   const selectedDays = priceHistoryDays.slice(-daysToShow)
 
-  // Обчислюємо денні значення: останній запис дня; якщо немає — null
   const dayValues: Array<number | null> = selectedDays.map((dayHistory) => {
     if (!dayHistory || dayHistory.length === 0) return null
     const sorted = [...dayHistory].sort(
@@ -200,14 +200,12 @@ function transformHistoryToChartData(
     return +(sorted[sorted.length - 1].amount ?? 0)
   })
 
-  // Forward fill: якщо немає значення на день — беремо попередній
   for (let i = 0; i < dayValues.length; i++) {
     if (dayValues[i] == null && i > 0 && dayValues[i - 1] != null) {
       dayValues[i] = dayValues[i - 1]
     }
   }
 
-  // Backward fill: якщо на старті все ще null — беремо наступний
   for (let i = dayValues.length - 1; i >= 0; i--) {
     if (
       dayValues[i] == null &&
@@ -222,13 +220,21 @@ function transformHistoryToChartData(
   const data: ChartDataPoint[] = []
 
   if (daysToShow === 1) {
-    // Для Today показуємо кілька точок за день із тим самим денним значенням
     const value = dayValues[0] ?? 0
     baseTimes.forEach((time) => {
       data.push({ time, price: value })
     })
+  } else if (daysToShow === 30) {
+    for (let dayIndex = 0; dayIndex < dayValues.length; dayIndex += 2) {
+      const date = new Date()
+      date.setDate(now.getDate() - (dayValues.length - 1 - dayIndex))
+      const dateLabel = date.toLocaleDateString("uk-UA", {
+        day: "2-digit",
+        month: "2-digit",
+      })
+      data.push({ time: dateLabel, price: dayValues[dayIndex] ?? 0 })
+    }
   } else {
-    // Для 3d/7d — одна точка на день з датою
     for (let dayIndex = 0; dayIndex < dayValues.length; dayIndex++) {
       const date = new Date()
       date.setDate(now.getDate() - (dayValues.length - 1 - dayIndex))

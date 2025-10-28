@@ -4,6 +4,12 @@ import { useTheme } from "@/lib/context/theme-context"
 import { listCollections } from "@/lib/data/collections"
 import { getPriceHistoryByVariantIds } from "@/lib/data/price-history"
 import { getProductsById } from "@/lib/data/products"
+import {
+  getNonVisibleProductIdsByIds,
+  getNonVisibleVariantIdsByIds,
+  getOutOfStockProductIdsByIds,
+  getOutOfStockVariantIdsByIds,
+} from "@/lib/data/vendor"
 import { VariantPriceHistory } from "@/types/price-history"
 import { HttpTypes } from "@medusajs/types"
 import { useCallback, useEffect, useState } from "react"
@@ -84,10 +90,40 @@ export default function GamingHomepageClient({
 
         const productIds = selectedCollection.products.map((p) => p.id!)
 
-        const productsData = await getProductsById({
+        let productsData = await getProductsById({
           ids: productIds,
           regionId: region.id,
         })
+
+        // Fetch vendor visibility and out-of-stock flags and apply them
+        try {
+          const [nonVisibleIds, oosIds] = await Promise.all([
+            getNonVisibleProductIdsByIds(productIds),
+            getOutOfStockProductIdsByIds(productIds),
+          ])
+
+          if (Array.isArray(nonVisibleIds) && nonVisibleIds.length) {
+            productsData = (productsData || []).filter(
+              (p) => !nonVisibleIds.includes(p.id!)
+            )
+          }
+
+          if (Array.isArray(oosIds) && oosIds.length) {
+            productsData = (productsData || []).map((p) =>
+              oosIds.includes(p.id!)
+                ? {
+                    ...p,
+                    variants: (p.variants || []).map((v) => ({
+                      ...v,
+                      inventory_quantity: 0,
+                    })),
+                  }
+                : p
+            )
+          }
+        } catch (_) {
+          // Silently ignore vendor flag errors; show products as-is
+        }
 
         const allProductsOptions = getAllProductsOptions(productsData)
         setAvailableOptions(allProductsOptions)
@@ -139,41 +175,65 @@ export default function GamingHomepageClient({
       })
     })
 
-    const productMap = new Map<string, HttpTypes.StoreProduct>()
-
-    filteredVariants.forEach(({ product, variant }) => {
-      if (!productMap.has(product.id)) {
-        productMap.set(product.id, {
-          ...product,
-          variants: [],
-        })
+    ;(async () => {
+      const variantIds = filteredVariants
+        .map((v) => v.variant.id!)
+        .filter(Boolean)
+      if (!variantIds.length) {
+        setFilteredProducts(buildFilteredProducts(filteredVariants))
+        return
       }
-      productMap.get(product.id)!.variants!.push(variant)
-    })
 
-    const filteredProductsArray = Array.from(productMap.values())
-    console.log(
-      "Filtered products:",
-      filteredProductsArray.length,
-      "Selected options:",
-      selectedOptions
-    )
-    setFilteredProducts(filteredProductsArray)
+      try {
+        const [nonVisibleVariantIds, oosVariantIds] = await Promise.all([
+          getNonVisibleVariantIdsByIds(variantIds),
+          getOutOfStockVariantIdsByIds(variantIds),
+        ])
 
-    // Fetch price histories for the variants we will render
-    const variantIdsToFetch = filteredVariants
-      .map((v) => v.variant.id!)
-      .filter(Boolean)
-    if (variantIdsToFetch.length) {
-      getPriceHistoryByVariantIds(variantIdsToFetch)
-        .then((buckets) =>
-          setVariantPriceHistory(
-            buckets as Record<string, VariantPriceHistory[][]>
+        const visibleAndAdjusted = filteredVariants
+          .filter(({ variant }) => !nonVisibleVariantIds.includes(variant.id!))
+          .map(({ product, variant }) => ({
+            product,
+            variant: oosVariantIds.includes(variant.id!)
+              ? { ...variant, inventory_quantity: 0 }
+              : variant,
+          }))
+
+        setFilteredProducts(buildFilteredProducts(visibleAndAdjusted))
+      } catch {
+        setFilteredProducts(buildFilteredProducts(filteredVariants))
+      }
+    })()
+
+    function buildFilteredProducts(
+      entries: {
+        product: HttpTypes.StoreProduct
+        variant: HttpTypes.StoreProductVariant
+      }[]
+    ) {
+      const productMap = new Map<string, HttpTypes.StoreProduct>()
+      entries.forEach(({ product, variant }) => {
+        if (!productMap.has(product.id)) {
+          productMap.set(product.id, { ...product, variants: [] })
+        }
+        productMap.get(product.id)!.variants!.push(variant)
+      })
+
+      const result = Array.from(productMap.values())
+      const ids = entries.map((e) => e.variant.id!).filter(Boolean)
+      if (ids.length) {
+        getPriceHistoryByVariantIds(ids)
+          .then((buckets) =>
+            setVariantPriceHistory(
+              buckets as Record<string, VariantPriceHistory[][]>
+            )
           )
-        )
-        .catch(() => setVariantPriceHistory({}))
-    } else {
-      setVariantPriceHistory({})
+          .catch(() => setVariantPriceHistory({}))
+      } else {
+        setVariantPriceHistory({})
+      }
+
+      return result
     }
   }, [selectedOptions, products])
 

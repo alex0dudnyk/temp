@@ -19,10 +19,10 @@ export const GET = async (
   );
 
   const now = new Date();
-  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
   const records = await priceHistoryService.listVariantPriceHistories(
-    { variant_id: variantIds as any, created_at: { $gte: sevenDaysAgo } as any },
+    { variant_id: variantIds as any, created_at: { $gte: thirtyDaysAgo } as any },
     { order: { created_at: "ASC" } as any }
   );
 
