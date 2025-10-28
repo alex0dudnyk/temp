@@ -15,7 +15,7 @@ export async function POST(
       const response = await placeOrder(cart_id, true)
       if (response.type === "cart") {
         return NextResponse.redirect(
-          new URL(`/cart?error=payment_failed`, getBaseURL())
+          new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
         )
       }
       return NextResponse.redirect(
@@ -25,12 +25,12 @@ export async function POST(
       console.error(error)
 
       return NextResponse.redirect(
-        new URL(`/cart?error=payment_failed`, getBaseURL())
+        new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
       )
     }
   } else {
     return NextResponse.redirect(
-      new URL(`/cart?error=payment_failed`, getBaseURL())
+      new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
     )
   }
 }
