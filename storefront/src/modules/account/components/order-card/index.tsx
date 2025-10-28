@@ -20,6 +20,8 @@ const OrderCard = ({ order }: OrderCardProps) => {
     )
   }, [order])
 
+  console.log("OrderCard", order)
+
   return (
     <>
       <div
@@ -29,7 +31,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
           borderColor: colors.cardBorder,
         }}
       >
-        <div className="flex gap-x-10 w-[205px]">
+        <div className="flex items-center gap-x-10 w-[205px]">
           <div
             className="flex rounded-[20px] w-[60px] h-[60px]"
             style={{
@@ -46,51 +48,56 @@ const OrderCard = ({ order }: OrderCardProps) => {
             />
           </div>
 
-          <div className="flex items-center">
-            <span data-testid="order-display-id">No. {order.display_id}</span>
-          </div>
+          <span
+            data-testid="order-display-id"
+            style={{ color: colors.primary }}
+          >
+            № {order.display_id}
+          </span>
         </div>
 
-        <div className="flex items-center" data-testid="order-created-at">
-          {createdAt.toLocaleDateString("en-GB", {
+        <span className="flex items-center" data-testid="order-created-at">
+          {createdAt.toLocaleDateString("de-DE", {
             year: "numeric",
             month: "numeric",
             day: "numeric",
           })}
-        </div>
+        </span>
 
-        <div className="flex gap-x-4 small:divide-x divide-gray-200 small:justify-normal justify-between w-full small:w-auto">
-          <div className="flex items-center text-ui-fg-base">
+        <span className="font-bold text-black/50">Delivered</span>
+
+        <div
+          className="flex gap-x-4 small:justify-end w-[300px] font-bold"
+          style={{ color: colors.primary }}
+        >
+          <div className="flex items-center">
             <span className="px-2" data-testid="order-amount">
               {convertToLocale({
                 amount: order.total,
                 currency_code: order.currency_code,
               })}
             </span>
-            {"·"}
-            <span className="px-2">{`${numberOfLines} ${
+            <span className="font-normal text-black/20">l</span>
+            <span className="px-2 mr-10">{`${numberOfLines} ${
               numberOfLines > 1 ? "items" : "item"
             }`}</span>
-          </div>
 
-          {/*<div className="flex items-center gap-x-2 pl-4">*/}
-          {/* <Button
-              data-testid="card-details-link"
-              variant="secondary"
-              className="rounded-full text-xs"
-            >
-              Export to PDF
-            </Button> */}
-          {/*<LocalizedClientLink href={`/account/orders/details/${order.id}`}>*/}
-          {/*  <Button*/}
-          {/*    data-testid="card-details-link"*/}
-          {/*    variant="secondary"*/}
-          {/*    className="rounded-full text-xs"*/}
-          {/*  >*/}
-          {/*    Details*/}
-          {/*  </Button>*/}
-          {/*</LocalizedClientLink>*/}
-          {/*</div>*/}
+            <div
+              className="p-5 cursor-pointer hover:opacity-40 transition">
+              <svg
+                width="17"
+                height="10"
+                viewBox="0 0 17 10"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M16.6621 0.350008C17.1127 0.816803 17.1125 1.57373 16.6621 2.04067L9.3161 9.64982C8.86533 10.1167 8.13467 10.1167 7.6839 9.64982L0.337902 2.04067C-0.11252 1.57373 -0.112749 0.816802 0.337902 0.350007C0.788555 -0.116788 1.5193 -0.116552 1.9701 0.350007L8.5 7.11382L15.0299 0.350008C15.4807 -0.116551 16.2114 -0.116787 16.6621 0.350008Z"
+                  fill="#05295E"
+                />
+              </svg>
+            </div>
+          </div>
         </div>
       </div>
     </>
