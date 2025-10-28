@@ -20,7 +20,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
       }, 0) ?? 0
     )
   }, [order])
-
+  console.log("items", order.items)
   return (
     <>
       <Container className="bg-white flex small:flex-row flex-col p-4 rounded-md small:justify-between small:items-center gap-y-2 items-start">
@@ -44,7 +44,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
                   )}
                 >
                   <Image
-                    src={i.thumbnail!}
+                    src={i.thumbnail || i.product?.thumbnail || ""}
                     alt={i.title}
                     className={clx("h-full w-full object-cover object-center", {
                       "-rotate-3": index === 0 && numItems > 1,

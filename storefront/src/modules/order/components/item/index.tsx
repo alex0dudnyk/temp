@@ -2,9 +2,9 @@ import { HttpTypes } from "@medusajs/types"
 import { Text } from "@medusajs/ui"
 
 import LineItemOptions from "@/modules/common/components/line-item-options"
-import ThumbnailClient from "@/modules/products/components/thumbnail/thumbnail-client"
+import PlaceholderImage from "@/modules/common/icons/placeholder-image"
+import Image from "next/image"
 import ItemTotalPrice from "./item-total-price"
-import Image from "next/image";
 
 type ItemProps = {
   item: HttpTypes.StoreOrderLineItem
@@ -12,7 +12,8 @@ type ItemProps = {
 }
 
 const Item = ({ item, order }: ItemProps) => {
-  const requiredQuantity: number  = item.variant?.metadata?.required_quantity as number || 0;
+  const requiredQuantity: number =
+    (item.variant?.metadata?.required_quantity as number) || 0
 
   // Format amount
   function formatAmount(amount: number | null | undefined) {
@@ -29,14 +30,18 @@ const Item = ({ item, order }: ItemProps) => {
       <td className="">
         {/*<ThumbnailClient thumbnail={item.thumbnail} size="square" />*/}
         <div className="bg-green-100 rounded-[20px] ">
-          <Image
-            src={"/coin.png"}
-            loading={"lazy"}
-            alt={"cart item icon"}
-            width={80}
-            height={80}
-            className={"rounded-[20px]"}
-          />
+          {item.thumbnail || item.product?.thumbnail ? (
+            <Image
+              src={item.thumbnail || item.product?.thumbnail || ""}
+              loading={"lazy"}
+              alt={"cart item icon"}
+              width={80}
+              height={80}
+              className={"rounded-[20px]"}
+            />
+          ) : (
+            <PlaceholderImage size={80} />
+          )}
         </div>
       </td>
 

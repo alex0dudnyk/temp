@@ -2,6 +2,7 @@
 
 import { removeCoinsAmountInTitle } from "@/lib/util/remove-coins-amount-in-title"
 import LineItemPrice from "@/modules/common/components/line-item-price"
+import PlaceholderImage from "@/modules/common/icons/placeholder-image"
 import { HttpTypes } from "@medusajs/types"
 import { clx, Container } from "@medusajs/ui"
 import Image from "next/image"
@@ -47,14 +48,18 @@ const ItemPreview = ({ item, showBorders = true, currencyCode }: ItemProps) => {
         {/*</LocalizedClientLink>*/}
 
         <div className="max-w-[80px] max-h-[80px] w-full h-full bg-[#d9f6e8] rounded-[20px]">
-          <Image
-            src={"/coin.png"}
-            loading={"lazy"}
-            alt={"cart item icon"}
-            width={80}
-            height={80}
-            className={"rounded-[20px]"}
-          />
+          {item.thumbnail ? (
+            <Image
+              src={item.thumbnail}
+              loading={"lazy"}
+              alt={"cart item icon"}
+              width={80}
+              height={80}
+              className={"rounded-[20px]"}
+            />
+          ) : (
+            <PlaceholderImage size={80} />
+          )}
         </div>
 
         <div className="flex flex-col gap-y-2 justify-between min-h-full self-stretch">

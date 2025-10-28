@@ -6,7 +6,7 @@ import DocumentIcon from "@/modules/common/icons/document"
 import { ApprovalStatusType } from "@/types/approval"
 import { B2BCart } from "@/types/global"
 import { CheckMini, XMarkMini } from "@medusajs/icons"
-import { clx, Container, Text } from "@medusajs/ui"
+import { Container, Text, clx } from "@medusajs/ui"
 import Image from "next/image"
 
 type ApprovalCardProps = {
@@ -51,7 +51,7 @@ export default async function ApprovalCard({
                 )}
               >
                 <Image
-                  src={i.thumbnail!}
+                  src={i.thumbnail || i.product?.thumbnail || ""}
                   alt={i.title}
                   className={clx("h-full w-full object-cover object-center", {
                     "-rotate-3": index === 0 && numItems > 1,
