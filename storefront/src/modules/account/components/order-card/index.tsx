@@ -1,4 +1,5 @@
 // src/modules/account/components/order-card/index.tsx
+import { removeCoinsAmountInTitle } from "@/lib/util/remove-coins-amount-in-title"
 import { convertToLocale } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import Image from "next/image"
@@ -31,7 +32,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
     )
   }, [order])
 
-  // console.log("OrderCard", order)
+  console.log("OrderCard", order)
 
   return (
     <>
@@ -127,12 +128,12 @@ const OrderCard = ({ order }: OrderCardProps) => {
         {/* Expanded details area */}
         <div
           className={`w-full transition-all duration-200 ${
-            expanded ? "max-h-[600px] opacity-100" : "max-h-0 opacity-0"
+            expanded ? "max-h-[900px] opacity-100" : "max-h-0 opacity-0"
           } overflow-hidden`}
           aria-hidden={!expanded}
         >
           <div className="m-5 pt-[30px] border-t border-black/10">
-            <div className="flex flex-col gap-y-3 mb-5">
+            <div className="flex flex-col gap-y-7 mb-5">
               {order.items?.length ? (
                 order.items.map((item) => (
                   <div
@@ -140,43 +141,41 @@ const OrderCard = ({ order }: OrderCardProps) => {
                     className="flex items-center justify-between gap-x-4"
                   >
                     <div className="flex items-center gap-x-3">
-                      <div className="w-[44px] h-[44px] rounded-md bg-gray-100 overflow-hidden">
-                        {/* if item has an image url, show it; fallback to placeholder */}
-                        {/* adapt field names if your items use different props */}
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={
-                            // @ts-expect-error some items may not have images typed
-                            item.thumbnail || item.image || "/coin.png"
-                          }
+                      <div
+                        className="rounded-[20px] w-[60px] h-[60px]"
+                        style={{ backgroundColor: `hsl(from ${colors.accentDark} h s l / 0.1)`, }}
+                      >
+                        <Image
+                          src={item.thumbnail || "/coin.png"}
                           alt={item.title || "product"}
-                          className="w-full h-full object-cover"
+                          className="h-full w-full object-cover object-center"
+                          draggable={false}
+                          width={60}
+                          height={60}
                         />
                       </div>
                       <div>
-                        <div
-                          className="text-sm font-medium"
-                          style={{ color: colors.primary }}
-                        >
-                          {item.title || item.variant?.title || "Product"}
+                        <div className="text-2xl font-bold mb-1" style={{ color: colors.primary }}>
+                          {removeCoinsAmountInTitle(item.subtitle || item.variant?.title || "Product")}
                         </div>
-                        <div className="text-xs text-black/40">
-                          Qty: {item.quantity}
+                        <div className="text-sm text-black/70">
+                          {item.title}
                         </div>
                       </div>
                     </div>
 
-                    <div
-                      className="text-sm font-semibold"
-                      style={{ color: colors.primary }}
-                    >
-                      {convertToLocale({
-                        amount:
+                    <div className="flex items-center text-xl font-semibold gap-x-[10px]" style={{ color: colors.primary }}>
+                      <span>
+                        {convertToLocale({
+                          amount:
                           // prefer item.unit_price or fall back to order total per item if needed
-                          item.unit_price ||
-                          Math.round((order.total || 0) / (numberOfLines || 1)),
-                        currency_code: order.currency_code,
-                      })}
+                            item.unit_price * item.quantity ||
+                            Math.round((order.total || 0) / (numberOfLines || 1)),
+                          currency_code: order.currency_code,
+                        })}
+                      </span>
+                      <span className="font-normal text-black/20">l</span>
+                      <span>{item.quantity}x</span>
                     </div>
                   </div>
                 ))
@@ -187,35 +186,50 @@ const OrderCard = ({ order }: OrderCardProps) => {
 
             <div className="border-t border-black/10 grid grid-cols-[1fr_auto_1fr] gap-x-[35px] pt-5">
               <div className="">
-                <h4 className="text-2xl font-bold" style={{ color: colors.primary }}>Delivery</h4>
+                <h4
+                  className="text-2xl font-bold mb-5"
+                  style={{ color: colors.primary }}
+                >
+                  Delivery
+                </h4>
 
-                <div className="flex">
-                  <div className="flex flex-col">
+                <div className="flex gap-x-6">
+                  <div className="flex flex-col gap-y-[10px] text-black/50">
                     <span>Delivery method:</span>
                     <span>Delivery speed:</span>
                     <span>Receiver:</span>
                   </div>
 
-                  <div className="flex flex-col font-bold" style={{ color: colors.primary }}>
+                  <div
+                    className="flex flex-col font-bold gap-y-[10px]"
+                    style={{ color: colors.primary }}
+                  >
                     <span>Comfort Trade</span>
                     <span>1h</span>
                     <span>Lorem Ipsum</span>
                   </div>
                 </div>
-
               </div>
-              <div className="h-full border-r border-black/10"/>
+              <div className="h-full border-r border-black/10" />
               <div className="">
-                <h4 className="text-2xl font-bold" style={{ color: colors.primary }}>Payment</h4>
+                <h4
+                  className="text-2xl font-bold mb-5"
+                  style={{ color: colors.primary }}
+                >
+                  Payment
+                </h4>
 
-                <div className="flex">
-                  <div className="flex flex-col">
+                <div className="flex gap-x-6">
+                  <div className="flex flex-col gap-y-[10px] text-black/50">
                     <span>payment method:</span>
                     <span>Amount (1):</span>
                     <span>Delivery:</span>
                   </div>
 
-                  <div className="flex flex-col font-bold" style={{ color: colors.primary }}>
+                  <div
+                    className="flex flex-col font-bold gap-y-[10px]"
+                    style={{ color: colors.primary }}
+                  >
                     <span>PayTabs</span>
                     <span>50 $</span>
                     <span>3 $</span>
