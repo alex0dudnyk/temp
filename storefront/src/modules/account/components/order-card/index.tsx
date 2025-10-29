@@ -32,8 +32,6 @@ const OrderCard = ({ order }: OrderCardProps) => {
     )
   }, [order])
 
-  console.log("OrderCard", order)
-
   return (
     <>
       <div
