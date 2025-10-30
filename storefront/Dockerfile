@@ -1,13 +1,32 @@
-FROM node:20-alpine
+FROM node:20-alpine AS deps
 
 WORKDIR /store
 
-COPY package.json yarn.lock .yarnrc.yml ./
+COPY package.json package-lock.json ./
 
-RUN corepack enable && yarn install
+RUN npm ci
 
+FROM node:20-alpine AS builder
+
+WORKDIR /store
+
+COPY --from=deps /store/node_modules ./node_modules
 COPY . .
+
+RUN npm run build
+
+FROM node:20-alpine AS runner
+
+WORKDIR /store
+
+ENV NODE_ENV=production
+
+COPY --from=builder /store/.next ./.next
+COPY --from=builder /store/public ./public
+COPY --from=builder /store/node_modules ./node_modules
+COPY package.json ./package.json
+COPY package-lock.json ./package-lock.json
 
 EXPOSE 8000
 
-CMD ["yarn", "dev"]
+CMD ["npm", "run", "start"]
