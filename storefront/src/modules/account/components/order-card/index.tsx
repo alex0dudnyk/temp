@@ -183,7 +183,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
             </div>
 
             <div className="border-t border-black/10 grid grid-cols-[1fr_auto_1fr] gap-x-[35px] pt-5">
-              <div className="">
+              <div>
                 <h4
                   className="text-2xl font-bold mb-5"
                   style={{ color: colors.primary }}
