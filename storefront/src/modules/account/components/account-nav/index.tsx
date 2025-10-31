@@ -13,6 +13,10 @@ import { clx } from "@medusajs/ui"
 import { useParams, usePathname } from "next/navigation"
 import { useTheme } from "@/lib/context/theme-context"
 
+import CartIcon from '@/icons/Basket.svg'
+import PersonIcon from '@/icons/Person.svg'
+import LogoutIcon from '@/icons/Logout.svg'
+
 const AccountNav = ({
   customer,
   numPendingApprovals,
@@ -168,16 +172,19 @@ const AccountNav = ({
           >
             <div className="flex flex-col gap-y-5 w-full">
               <AccountNavLink href="/account" route={route!} data-testid="orders-link">
+                <CartIcon width={24} height={24} />
                 Recent orders
               </AccountNavLink>
               <hr className="border-[#d9e1de] w-full"/>
               <AccountNavLink href="/account/profile" route={route!} data-testid="profile-link">
+                <PersonIcon width={24} height={24} />
                 Personal Data
               </AccountNavLink>
             </div>
 
             <div className="text-neutral-400 hover:text-neutral-950">
-              <button type="button" onClick={handleLogout} data-testid="logout-button">
+              <button className="flex items-center gap-x-5" type="button" onClick={handleLogout} data-testid="logout-button">
+                <LogoutIcon width={24} height={24} />
                 Log out
               </button>
             </div>
@@ -202,17 +209,19 @@ const AccountNavLink = ({
   "data-testid": dataTestId,
 }: AccountNavLinkProps) => {
   const { countryCode }: { countryCode: string } = useParams()
+  const { colors } = useTheme();
 
   const active = route.split(countryCode)[1] === href
   return (
     <LocalizedClientLink
       href={href}
-      className={clx(
-        "text-neutral-400 hover:text-neutral-950 flex items-center gap-x-2",
-        {
-          "text-neutral-950": active,
-        }
-      )}
+      className={clx("flex items-center gap-x-5 transition", {
+        "hover:!text-black/100": !active,
+      })}
+      style={{
+        color: active ? colors.primary : "rgba(0,0,0,0.6)" ,
+        fontWeight: active ? "bold" : "normal",
+      }}
       data-testid={dataTestId}
     >
       {children}
