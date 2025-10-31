@@ -31,16 +31,16 @@ export default function Footer() {
 
         <div className="flex flex-col gap-y-[10px] max-w-[272px]">
           <span className="text-base font-bold mb-[6px]">Legal & Compliance Links</span>
-          <span className="underline">•	Terms of Service</span>
-          <span className="underline">•	Refund, Dispute & Buyer Protection Policy</span>
-          <span className="underline">•	Delivery & Fulfilment Policy</span>
-          <span className="underline">•	Return & Warranty Policy</span>
-          <span className="underline">•	Prohibited Items & Restricted Activities Policy</span>
-          <span className="underline">•	AML & CFT Policy (Statement Version)</span>
-          <span className="underline">•	Sanctions & Fraud Compliance Statement</span>
-          <span className="underline whitespace-nowrap">•	Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)</span>
-          <span className="underline">•	User Instructions</span>
-          <span className="underline">•	Public FAQs</span>
+          <a href="#" className="underline">•	Terms of Service</a>
+          <a href="#" className="underline">•	Refund, Dispute & Buyer Protection Policy</a>
+          <a href="#" className="underline">•	Delivery & Fulfilment Policy</a>
+          <a href="#" className="underline">•	Return & Warranty Policy</a>
+          <a href="#" className="underline">•	Prohibited Items & Restricted Activities Policy</a>
+          <a href="#" className="underline">•	AML & CFT Policy (Statement Version)</a>
+          <a href="#" className="underline">•	Sanctions & Fraud Compliance Statement</a>
+          <a href="#" className="underline whitespace-nowrap">•	Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)</a>
+          <a href="#" className="underline">•	User Instructions</a>
+          <a href="#" className="underline">•	Public FAQs</a>
         </div>
 
         <div className="flex flex-col gap-y-4">
@@ -50,7 +50,7 @@ export default function Footer() {
 
         <div className="flex flex-col">
           <span className="text-base font-bold mb-[10px]">Contacts & Compliance Communication</span>
-          <span className="mb-8">Email: support@sellmmo.com</span>
+          <span className="mb-8">Email: <a href="mailto:support@sellmmo.com">support@sellmmo.com</a></span>
           <span className="text-base font-bold mb-[10px]">Payments processed by licensed PSPs</span>
           <div className="flex gap-x-[19px] items-center mb-8">
             <Image src="/visa.png" alt="Visa" width={49} height={16} />
@@ -59,7 +59,7 @@ export default function Footer() {
             <Image src="/applepay.png" alt="Mastercard" width={48} height={20} />
             <Image src="/googlepay.png" alt="Mastercard" width={48} height={20} />
           </div>
-          <span className="underline mb-8">See Prohibited Items & Restricted Activities Policy</span>
+          <a href="" className="underline mb-8">See Prohibited Items & Restricted Activities Policy</a>
           <span>© SellMMO Group FZ LLE. All rights reserved</span>
         </div>
       </div>
