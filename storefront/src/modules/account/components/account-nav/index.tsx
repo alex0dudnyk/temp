@@ -163,34 +163,21 @@ const AccountNav = ({
       <div className="hidden small:block" data-testid="account-nav">
         <div className="text-lg">
           <div
-            className="flex mb-0 justify-start items-start flex-col gap-y-5 p-[25px] rounded-[20px]"
-            style={{ backgroundColor: colors.header }}
+            className="flex mb-0 justify-between items-start flex-col p-[25px] rounded-[20px] border border-black/10 h-[558px]"
+            style={{ backgroundColor: colors.cardBg }}
           >
-            <div>
-              <AccountNavLink
-                href="/account"
-                route={route!}
-                data-testid="orders-link"
-              >
+            <div className="flex flex-col gap-y-5 w-full">
+              <AccountNavLink href="/account" route={route!} data-testid="orders-link">
                 Recent orders
               </AccountNavLink>
-            </div>
-            <hr className="border-[#d9e1de] w-full"/>
-            <div>
-              <AccountNavLink
-                href="/account/profile"
-                route={route!}
-                data-testid="profile-link"
-              >
+              <hr className="border-[#d9e1de] w-full"/>
+              <AccountNavLink href="/account/profile" route={route!} data-testid="profile-link">
                 Personal Data
               </AccountNavLink>
             </div>
+
             <div className="text-neutral-400 hover:text-neutral-950">
-              <button
-                type="button"
-                onClick={handleLogout}
-                data-testid="logout-button"
-              >
+              <button type="button" onClick={handleLogout} data-testid="logout-button">
                 Log out
               </button>
             </div>

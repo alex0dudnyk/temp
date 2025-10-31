@@ -22,19 +22,32 @@ const Overview = ({ customer }: OverviewProps) => {
             {customer?.first_name} {customer?.last_name}
           </h1>
 
-          <div className="flex text-sm">
-              {customer?.email &&
-                <div className="flex flex-col gap-y-[5px]">
-                  <span className="text-black/70 text-xs">E-mail</span>
-                  <span
-                    data-testid="customer-email"
-                    data-value={customer?.email}
-                    style={{ color: colors.primary }}
-                  >
-                    {customer?.email}
-                  </span>
-                </div>
-              }
+          <div className="flex text-sm gap-x-10">
+            {customer?.email &&
+              <div className="flex flex-col gap-y-[5px]">
+                <span className="text-black/70 text-xs">Mobile number</span>
+                <span
+                  data-testid="customer-email"
+                  data-value={customer?.phone}
+                  style={{ color: colors.primary }}
+                >
+                  {customer?.phone}
+                </span>
+              </div>
+            }
+
+            {customer?.email &&
+              <div className="flex flex-col gap-y-[5px]">
+                <span className="text-black/70 text-xs">E-mail</span>
+                <span
+                  data-testid="customer-email"
+                  data-value={customer?.email}
+                  style={{ color: colors.primary }}
+                >
+                  {customer?.email}
+                </span>
+              </div>
+            }
           </div>
         </div>
       </div>
