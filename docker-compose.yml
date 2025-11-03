@@ -49,6 +49,8 @@ services:
       timeout: 5s
       retries: 5
       start_period: 60s
+    volumes:
+      - backend_static:/server/.medusa/server/static
 
   # Next.js Storefront - Development
   storefront:
@@ -141,6 +143,8 @@ volumes:
   storefront_node_modules:
     driver: local
   custom_admin_node_modules:
+    driver: local
+  backend_static:
     driver: local
 
 networks:

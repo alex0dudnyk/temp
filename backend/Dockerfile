@@ -50,7 +50,7 @@ ENV NODE_ENV=production
 COPY --from=builder /server/.medusa/server ./
 
 # Copy static assets expected at runtime (config may refer to process.cwd()/static)
-COPY --from=builder /server/static ./static
+COPY --from=builder /server/static /server/static-seed
 
 # Copy environment file into production env file inside the built directory
 COPY --from=builder /server/.env ./.env.production
