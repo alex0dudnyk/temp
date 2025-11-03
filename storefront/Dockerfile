@@ -15,6 +15,9 @@ WORKDIR /store
 COPY --from=deps /store/node_modules ./node_modules
 COPY . .
 
+# Ensure Next.js has env at build-time (for middleware and client bundles)
+COPY .env ./.env.production
+
 RUN npm install --no-audit --legacy-peer-deps
 
 RUN npm run build
