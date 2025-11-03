@@ -15,6 +15,7 @@ export default function Footer() {
         </Text>
 
         <div className="right flex gap-4">
+          <button type="button" data-cc="show-preferencesModal">View Preferences Modal</button>
           <LocalizedClientLink href="/privacy-policy" className="text-[1.25rem]">
             Privacy Policy
           </LocalizedClientLink>
