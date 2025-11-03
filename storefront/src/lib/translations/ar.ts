@@ -144,7 +144,7 @@ export const ar = {
   // Account
   recentOrders: 'الطلبات الأخيرة',
   noRecentOrders: 'لا توجد طلبات حديثة',
-  personalData: 'الكل',
+  personalData: 'البيانات الشخصية',
   fulfilment: 'التنفيذ',
   started: 'بدأت',
   completed: 'اكتملت',
@@ -163,6 +163,7 @@ export const ar = {
   employeeUpdated: 'تم تحديث الموظف',
   noLimit: 'بدون حد',
   companyUpdated: 'تم تحديث الشركة',
+  nicknames: 'Nicknames',
   
   // Common
   remove: 'إزالة',
@@ -212,6 +213,8 @@ export const ar = {
   noLimit: 'بدون حد',
   country: 'البلد',
   phone: 'الهاتف',
+  mobileNumber: 'رقم الجوال',
+  contacts: 'جهات الاتصال',
   company: 'الشركة',
   address: 'العنوان',
   city: 'المدينة',

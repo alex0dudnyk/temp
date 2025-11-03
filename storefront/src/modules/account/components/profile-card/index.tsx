@@ -100,29 +100,51 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
         className="text-[32px] leading-8 font-bold mt-8 mb-6"
         style={{ color: colors?.primary }}
       >
-        Personal Data
+        {t("personalData")}
       </h2>
 
-      <div className="p-[35px] rounded-[20px] overflow-hidden border border-black/10" style={{ backgroundColor: colors?.cardBg }}>
+      <div
+        className="p-[35px] rounded-[20px] overflow-hidden border border-black/10"
+        style={{ backgroundColor: colors?.cardBg }}
+      >
         <div className={clx("grid grid-cols-[1fr_auto_1fr] gap-x-[35px]")}>
           <div>
             <span className="flex items-center gap-x-5 mb-4">
-              <h3 className="text-2xl font-bold" style={{ color: colors?.primary }}>Personal Data</h3>
+              <h3
+                className="text-2xl font-bold"
+                style={{ color: colors?.primary }}
+              >
+                {t("personalData")}
+              </h3>
 
               {editSection === "personal" ? (
                 <div className="flex items-center gap-x-2">
                   <SaveIcon className="cursor-pointer" onClick={handleSave} />
-                  <CancelIcon className="cursor-pointer" onClick={handleCancel} />
+                  <CancelIcon
+                    className="cursor-pointer"
+                    onClick={handleCancel}
+                  />
                 </div>
               ) : (
-                <EditIcon className="cursor-pointer" onClick={() => setEditSection("personal")} />
+                <EditIcon
+                  className="cursor-pointer"
+                  onClick={() => setEditSection("personal")}
+                />
               )}
             </span>
 
-            <div className="flex gap-x-6 mb-10" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleSave() } }}>
+            <div
+              className="flex gap-x-6 mb-10"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  handleSave()
+                }
+              }}
+            >
               <div className="flex flex-col gap-y-[10px] text-black/50">
-                <span className="min-w-[130px]">First Name:</span>
-                <span className="min-w-[130px]">Last Name:</span>
+                <span className="min-w-[130px]">{t("firstName")}:</span>
+                <span className="min-w-[130px]">{t("lastName")}:</span>
               </div>
 
               <div
@@ -136,7 +158,10 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
                       className="bg-transparent outline-none border-b border-black/20"
                       value={customerData.first_name || ""}
                       onChange={(e) =>
-                        setCustomerData({ ...customerData, first_name: e.target.value, })
+                        setCustomerData({
+                          ...customerData,
+                          first_name: e.target.value,
+                        })
                       }
                     />
                     <input
@@ -144,36 +169,54 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
                       className="bg-transparent outline-none border-b border-black/20 "
                       value={customerData.last_name || ""}
                       onChange={(e) =>
-                        setCustomerData({ ...customerData, last_name: e.target.value, })
+                        setCustomerData({
+                          ...customerData,
+                          last_name: e.target.value,
+                        })
                       }
                     />
                   </>
                 ) : (
                   <>
-                    <span className="border-b border-transparent">{customer.first_name}</span>
-                    <span className="border-b border-transparent">{customer.last_name}</span>
+                    <span className="border-b border-transparent">
+                      {customer.first_name}
+                    </span>
+                    <span className="border-b border-transparent">
+                      {customer.last_name}
+                    </span>
                   </>
                 )}
               </div>
             </div>
 
             <span className="flex items-center gap-x-5 mb-4">
-              <h3 className="text-2xl font-bold" style={{ color: colors?.primary }}>Contacts</h3>
+              <h3
+                className="text-2xl font-bold"
+                style={{ color: colors?.primary }}
+              >
+                {t("contacts")}
+              </h3>
 
               {editSection === "contacts" ? (
                 <div className="flex items-center gap-x-2">
                   <SaveIcon className="cursor-pointer" onClick={handleSave} />
-                  <CancelIcon className="cursor-pointer" onClick={handleCancel} />
+                  <CancelIcon
+                    className="cursor-pointer"
+                    onClick={handleCancel}
+                  />
                 </div>
               ) : (
-                <EditIcon className="cursor-pointer" onClick={() => setEditSection("contacts")} />
+                <EditIcon
+                  className="cursor-pointer"
+                  onClick={() => setEditSection("contacts")}
+                />
               )}
             </span>
 
             <div className="flex gap-x-6">
               <div className="flex flex-col gap-y-[10px] text-black/50">
-                <span className="min-w-[130px]">Email:</span>
-                <span className="min-w-[130px]">Phone:</span>
+                <span className="min-w-[130px]">{t("email")}:</span>
+                <span className="min-w-[130px]">{t("phone")}::</span>
               </div>
 
               <div
@@ -187,7 +230,10 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
                       className="bg-transparent outline-none border-b border-black/20"
                       value={customerData.email || ""}
                       onChange={(e) =>
-                        setCustomerData({ ...customerData, email: e.target.value, })
+                        setCustomerData({
+                          ...customerData,
+                          email: e.target.value,
+                        })
                       }
                     />
                     <input
@@ -195,14 +241,21 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
                       className="bg-transparent outline-none border-b border-black/20"
                       value={customerData.phone || ""}
                       onChange={(e) =>
-                        setCustomerData({ ...customerData, phone: e.target.value })
+                        setCustomerData({
+                          ...customerData,
+                          phone: e.target.value,
+                        })
                       }
                     />
                   </>
                 ) : (
                   <>
-                    <span className="border-b border-transparent">{customer.email}</span>
-                    <span className="border-b border-transparent">{customer.phone}</span>
+                    <span className="border-b border-transparent">
+                      {customer.email}
+                    </span>
+                    <span className="border-b border-transparent">
+                      {customer.phone}
+                    </span>
                   </>
                 )}
               </div>
@@ -213,8 +266,15 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
 
           <div>
             <span className="flex items-center gap-x-5 mb-4">
-              <h3 className="text-2xl font-bold" style={{ color: colors?.primary }}>Nicknames</h3>
-              <EditIcon onClick={() => toast.info(t('notImplemented'))}></EditIcon>
+              <h3
+                className="text-2xl font-bold"
+                style={{ color: colors?.primary }}
+              >
+                Nicknames
+              </h3>
+              <EditIcon
+                onClick={() => toast.info(t("notImplemented"))}
+              ></EditIcon>
             </span>
 
             <div className="flex gap-x-6">
@@ -233,13 +293,20 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
             </div>
 
             <span className="flex items-center gap-x-5 mb-4">
-              <h3 className="text-2xl font-bold" style={{ color: colors?.primary }}>Security</h3>
-              <EditIcon onClick={() => toast.info(t('notImplemented'))}></EditIcon>
+              <h3
+                className="text-2xl font-bold"
+                style={{ color: colors?.primary }}
+              >
+                Security
+              </h3>
+              <EditIcon
+                onClick={() => toast.info(t("notImplemented"))}
+              ></EditIcon>
             </span>
 
             <div className="flex gap-x-6">
               <div className="flex flex-col gap-y-[10px] text-black/50">
-                <span className="min-w-[130px]">Password:</span>
+                <span className="min-w-[130px]">{t('password')}:</span>
               </div>
 
               <div
@@ -250,7 +317,6 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </div>

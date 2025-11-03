@@ -6,6 +6,7 @@ import Image from "next/image"
 import { useMemo, useState } from "react"
 import { useTheme } from "@/lib/context/theme-context"
 import { useTranslation } from "@/hooks/use-translation"
+import { useLanguage } from "@/lib/context/language-context"
 
 type OrderCardProps = {
   order: HttpTypes.StoreOrder
@@ -22,6 +23,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
   const theme = useTheme()
   const colors = theme?.colors ?? defaultColors
   const { t } = useTranslation()
+  const { isRTL } = useLanguage()
 
   const [expanded, setExpanded] = useState(false)
 
@@ -79,8 +81,8 @@ const OrderCard = ({ order }: OrderCardProps) => {
           <span className="font-bold text-black/50">{order.status}</span>
 
           <div
-            className="flex gap-x-4 small:justify-end w-[300px] font-bold"
-            style={{ color: colors.primary }}
+            className="flex gap-x-4 w-[300px] font-bold"
+            style={{ color: colors.primary, justifyContent: isRTL ? "justify-end" : "justify-start" }}
           >
             <div className="flex items-center">
               <span className="px-2" data-testid="order-amount">
@@ -90,7 +92,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
                 })}
               </span>
               <span className="font-normal text-black/20">l</span>
-              <span className="px-2 mr-10">{`${numberOfLines} ${
+              <span className="px-2 me-10">{`${numberOfLines} ${
                 numberOfLines > 1 ? "items" : "item"
               }`}</span>
 

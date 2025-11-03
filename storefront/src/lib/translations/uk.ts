@@ -161,6 +161,7 @@ export const uk = {
   employeeUpdated: 'Співробітника оновлено',
   noLimit: 'Без обмежень',
   companyUpdated: 'Компанію оновлено',
+  nicknames: 'Нікнейми',
   
   // Common
   remove: 'Видалити',
@@ -210,6 +211,8 @@ export const uk = {
   noLimit: 'Без обмежень',
   country: 'Країна',
   phone: 'Телефон',
+  mobileNumber: 'Номер телефону',
+  contacts: 'Контакти',
   company: 'Компанія',
   address: 'Адреса',
   city: 'Місто',

@@ -3,6 +3,7 @@
 import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
 import { useTheme } from "@/lib/context/theme-context"
+import { useTranslation } from "@/hooks/use-translation"
 
 type OverviewProps = {
   customer: B2BCustomer | null
@@ -11,6 +12,7 @@ type OverviewProps = {
 
 const Overview = ({ customer }: OverviewProps) => {
   const { colors } = useTheme()
+  const { t } = useTranslation()
 
   return (
     <div data-testid="overview-page-wrapper">
@@ -25,7 +27,7 @@ const Overview = ({ customer }: OverviewProps) => {
           <div className="flex text-sm gap-x-10">
             {customer?.email &&
               <div className="flex flex-col gap-y-[5px]">
-                <span className="text-black/70 text-xs">Mobile number</span>
+                <span className="text-black/70 text-xs">{t('mobileNumber')}</span>
                 <span
                   data-testid="customer-email"
                   data-value={customer?.phone}
@@ -38,7 +40,7 @@ const Overview = ({ customer }: OverviewProps) => {
 
             {customer?.email &&
               <div className="flex flex-col gap-y-[5px]">
-                <span className="text-black/70 text-xs">E-mail</span>
+                <span className="text-black/70 text-xs">{t('email')}</span>
                 <span
                   data-testid="customer-email"
                   data-value={customer?.email}

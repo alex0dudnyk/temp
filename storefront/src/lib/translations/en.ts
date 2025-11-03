@@ -161,6 +161,7 @@ export const en = {
   employeeUpdated: 'Employee updated',
   noLimit: 'No limit',
   companyUpdated: 'Company updated',
+  nicknames: 'Nicknames',
   
   // Common
   remove: 'Remove',
@@ -211,6 +212,8 @@ export const en = {
   noLimit: 'No limit',
   country: 'Country',
   phone: 'Phone',
+  mobileNumber: 'Mobile number',
+  contacts: 'Contacts',
   company: 'Company',
   address: 'Address',
   city: 'City',
