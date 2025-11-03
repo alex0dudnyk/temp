@@ -1,8 +1,6 @@
 "use client"
 
-import { Text } from "@medusajs/ui"
 import { useTranslation } from "@/hooks/use-translation"
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { useTheme } from "@/lib/context/theme-context"
 import Image from "next/image"
 

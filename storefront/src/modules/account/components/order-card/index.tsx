@@ -5,6 +5,7 @@ import { HttpTypes } from "@medusajs/types"
 import Image from "next/image"
 import { useMemo, useState } from "react"
 import { useTheme } from "@/lib/context/theme-context"
+import { useTranslation } from "@/hooks/use-translation"
 
 type OrderCardProps = {
   order: HttpTypes.StoreOrder
@@ -20,6 +21,7 @@ const defaultColors = {
 const OrderCard = ({ order }: OrderCardProps) => {
   const theme = useTheme()
   const colors = theme?.colors ?? defaultColors
+  const { t } = useTranslation()
 
   const [expanded, setExpanded] = useState(false)
 
@@ -141,7 +143,9 @@ const OrderCard = ({ order }: OrderCardProps) => {
                     <div className="flex items-center gap-x-3">
                       <div
                         className="rounded-[20px] w-[60px] h-[60px]"
-                        style={{ backgroundColor: `hsl(from ${colors.accentDark} h s l / 0.1)`, }}
+                        style={{
+                          backgroundColor: `hsl(from ${colors.accentDark} h s l / 0.1)`,
+                        }}
                       >
                         <Image
                           src={item.thumbnail || "/coin.png"}
@@ -153,8 +157,13 @@ const OrderCard = ({ order }: OrderCardProps) => {
                         />
                       </div>
                       <div>
-                        <div className="text-2xl font-bold mb-1" style={{ color: colors.primary }}>
-                          {removeCoinsAmountInTitle(item.subtitle || item.variant?.title || "Product")}
+                        <div
+                          className="text-2xl font-bold mb-1"
+                          style={{ color: colors.primary }}
+                        >
+                          {removeCoinsAmountInTitle(
+                            item.subtitle || item.variant?.title || "Product"
+                          )}
                         </div>
                         <div className="text-sm text-black/70">
                           {item.title}
@@ -162,13 +171,18 @@ const OrderCard = ({ order }: OrderCardProps) => {
                       </div>
                     </div>
 
-                    <div className="flex items-center text-xl font-semibold gap-x-[10px]" style={{ color: colors.primary }}>
+                    <div
+                      className="flex items-center text-xl font-semibold gap-x-[10px]"
+                      style={{ color: colors.primary }}
+                    >
                       <span>
                         {convertToLocale({
                           amount:
-                          // prefer item.unit_price or fall back to order total per item if needed
+                            // prefer item.unit_price or fall back to order total per item if needed
                             item.unit_price * item.quantity ||
-                            Math.round((order.total || 0) / (numberOfLines || 1)),
+                            Math.round(
+                              (order.total || 0) / (numberOfLines || 1)
+                            ),
                           currency_code: order.currency_code,
                         })}
                       </span>
@@ -188,14 +202,14 @@ const OrderCard = ({ order }: OrderCardProps) => {
                   className="text-2xl font-bold mb-5"
                   style={{ color: colors.primary }}
                 >
-                  Delivery
+                  {t("delivery")}
                 </h4>
 
                 <div className="flex gap-x-6">
                   <div className="flex flex-col gap-y-[10px] text-black/50">
-                    <span>Delivery method:</span>
-                    <span>Delivery speed:</span>
-                    <span>Receiver:</span>
+                    <span>{t("deliveryMethod")}:</span>
+                    <span>{t("deliverySpeed")}:</span>
+                    <span>{t("receiver")}:</span>
                   </div>
 
                   <div
@@ -214,14 +228,14 @@ const OrderCard = ({ order }: OrderCardProps) => {
                   className="text-2xl font-bold mb-5"
                   style={{ color: colors.primary }}
                 >
-                  Payment
+                  {t("payment")}
                 </h4>
 
                 <div className="flex gap-x-6">
                   <div className="flex flex-col gap-y-[10px] text-black/50">
-                    <span>payment method:</span>
-                    <span>Amount (1):</span>
-                    <span>Delivery:</span>
+                    <span>{t("paymentMethod")}:</span>
+                    <span>{t("amount")}</span>
+                    <span>{t("deliveryCost")}:</span>
                   </div>
 
                   <div

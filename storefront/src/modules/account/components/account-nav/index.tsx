@@ -16,6 +16,8 @@ import { useTheme } from "@/lib/context/theme-context"
 import CartIcon from '@/icons/Basket.svg'
 import PersonIcon from '@/icons/Person.svg'
 import LogoutIcon from '@/icons/Logout.svg'
+import { useTranslation } from "@/hooks/use-translation"
+import { useLanguage } from "@/lib/context/language-context"
 
 const AccountNav = ({
   customer,
@@ -26,6 +28,8 @@ const AccountNav = ({
 }) => {
   const route = usePathname()
   const { colors } = useTheme();
+  const { t } = useTranslation();
+  const { isRTL } = useLanguage();
 
   const { countryCode } = useParams() as { countryCode: string }
   const isB2BCustomer = !!customer?.employee
@@ -173,19 +177,19 @@ const AccountNav = ({
             <div className="flex flex-col gap-y-5 w-full">
               <AccountNavLink href="/account" route={route!} data-testid="orders-link">
                 <CartIcon width={24} height={24} />
-                Recent orders
+                {t('recentOrders')}
               </AccountNavLink>
               <hr className="border-[#d9e1de] w-full"/>
               <AccountNavLink href="/account/profile" route={route!} data-testid="profile-link">
                 <PersonIcon width={24} height={24} />
-                Personal Data
+                {t('personalData')}
               </AccountNavLink>
             </div>
 
             <div className="text-neutral-400 hover:text-neutral-950">
               <button className="flex items-center gap-x-5" type="button" onClick={handleLogout} data-testid="logout-button">
-                <LogoutIcon width={24} height={24} />
-                Log out
+                <LogoutIcon width={24} height={24} style={{ transform: isRTL ? 'rotate(180deg)' : '' }} />
+                {t('logout')}
               </button>
             </div>
           </div>
