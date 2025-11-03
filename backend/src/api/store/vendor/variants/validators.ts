@@ -1,6 +1,6 @@
 import {
-    createFindParams,
-    createOperatorMap,
+  createFindParams,
+  createOperatorMap,
 } from "@medusajs/medusa/api/utils/validators";
 import { z } from "zod";
 
@@ -19,4 +19,3 @@ export const VendorProductListParams = createFindParams()
     })
   )
   .strict();
-

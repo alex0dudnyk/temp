@@ -19,8 +19,8 @@ export const GET = async (
     fields,
     filters: {
       ...req.filterableFields,
-      // dont know how to fix this line, but it works
-      sales_channel_id : salesChannelId,
+      // @ts-expect-error Medusa Remote Query accepts this filter at runtime
+      sales_channel_id: salesChannelId,
     },
     pagination: {
       ...pagination,

@@ -4,7 +4,9 @@ WORKDIR /store
 
 COPY package.json package-lock.json ./
 
-RUN npm ci
+RUN npm ci --legacy-peer-deps --no-audit
+
+
 
 FROM node:20-alpine AS builder
 
@@ -12,6 +14,8 @@ WORKDIR /store
 
 COPY --from=deps /store/node_modules ./node_modules
 COPY . .
+
+RUN npm install --no-audit --legacy-peer-deps
 
 RUN npm run build
 

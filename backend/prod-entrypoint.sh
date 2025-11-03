@@ -2,7 +2,7 @@
 set -e
 
 echo "Running database migrations before startup..."
-npm run migrate
+npx medusa db:migrate
 
 echo "Starting Medusa server in production mode..."
 exec npm run start
