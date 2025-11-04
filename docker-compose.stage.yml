@@ -29,3 +29,9 @@ services:
   medusa-redis:
     container_name: stage-medusa-redis
     ports: []
+
+networks:
+  # Redirect base network reference `yourgoldik-net` to a stage-specific external network
+  yourgoldik-net:
+    external: true
+    name: yourgoldik-stage-net

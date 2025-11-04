@@ -1,6 +1,5 @@
-version: "3.9"
-
 services:
+  # Only differences vs base: unique names, different host ports, separate volumes
   medusa-postgres:
     container_name: stage-medusa-postgres
     ports:
@@ -17,6 +16,9 @@ services:
 
 volumes:
   pgdata_stage:
-    driver: local
   redisdata_stage:
-    driver: local
+
+networks:
+  yourgoldik-net:
+    external: true
+    name: yourgoldik-stage-net
