@@ -3,13 +3,15 @@ version: "3.9"
 services:
   medusa-postgres:
     container_name: stage-medusa-postgres
-    ports: []
+    ports:
+      - "15432:5432"
     volumes:
       - pgdata_stage:/var/lib/postgresql/data
 
   medusa-redis:
     container_name: stage-medusa-redis
-    ports: []
+    ports:
+      - "16379:6379"
     volumes:
       - redisdata_stage:/data
 
