@@ -30,9 +30,10 @@ docker compose -p dev logs -f backend-prod
 
 ## 3) Stage (build mode) – separate stack `stage`
 ```bash
-# Uses docker-compose.stage.yml to avoid port/name conflicts
-# Ensure backend/.env.stage, storefront/.env.stage, custom-admin/.env.stage are present
+# 3.1 Self-contained stage infra (Postgres 15432, Redis 16379, own network)
+docker compose -p stage-infra -f docker-compose.infra.stage.yml up -d
 
+# 3.2 Stage app services (use stage envs and stage ports)
 docker compose -p stage \
   -f docker-compose.yml \
   -f docker-compose.stage.yml \
@@ -42,6 +43,13 @@ docker compose -p stage \
 docker compose -p stage logs -f backend-prod
 ```
 - Stage URLs (by override): backend `:9002`, storefront `:8002`, custom-admin `:3002`
+- Stage infra network: `yourgoldik-stage-net` (created automatically by the self-contained stage infra)
+- If the network was created manually and you see warnings — remove it and bring infra up again:
+  - `docker network rm yourgoldik-stage-net`
+  - `docker compose -p stage-infra -f docker-compose.infra.stage.yml up -d`
+- Expected internal addresses for the stage backend (inside the Docker network):
+  - `DATABASE_URL=postgres://medusa_user:medusa_password@stage-medusa-postgres:5432/medusa_db`
+  - `REDIS_URL=redis://:redis_secure_password3333@stage-medusa-redis:6379`
 
 ## Useful
 ```bash

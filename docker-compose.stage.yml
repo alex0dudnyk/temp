@@ -21,14 +21,7 @@ services:
     ports:
       - "3002:3000"
 
-  # Avoid container name/port conflicts with the dev stack
-  medusa-postgres:
-    container_name: stage-medusa-postgres
-    ports: []
-
-  medusa-redis:
-    container_name: stage-medusa-redis
-    ports: []
+  # Infra runs separately via docker-compose.infra.stage.yml; no infra services here
 
 networks:
   # Redirect base network reference `yourgoldik-net` to a stage-specific external network
