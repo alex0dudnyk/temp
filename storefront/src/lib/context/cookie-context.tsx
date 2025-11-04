@@ -9,7 +9,7 @@ import {
   isConsentCookieActive,
   hasUserConsentFor,
 } from "@/lib/cookies/consent"
-
+import getConfig from "@/modules/cookies_consent_popup/componnets/CookieConsentConfig"
 
 
 interface CookieConsentContextType {
@@ -56,12 +56,33 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
       const module = await import("vanilla-cookieconsent")
       setCookieConsentApi(module)
       const stored = getUserCookies()
-      
+
+      // 1. Respect Global Privacy Control / UOOM signals
+      const gpcActive = typeof navigator !== 'undefined' && (navigator as any).globalPrivacyControl === true;
+
+      if (gpcActive) {
+        const cfg: any = getConfig()
+        cfg.autoShow = false
+        if (typeof module.run === 'function') {
+          module.run(cfg)
+        }
+        if (typeof module.acceptCategory === 'function') {
+          module.acceptCategory([])
+        }
+        const gpcConsent = getUserCookies()
+        setConsent(gpcConsent)
+      }
+
+      // 2. Normal flow
       if (stored && isConsentCookieActive()) {
         setConsent(stored)
       } else {
         showCookiesConsentPopup()
         setIsPopupVisible(true)
+      }
+      if (gpcActive) {
+        setIsPopupVisible(false)
+        hidePopup()
       }
     }
   
@@ -90,6 +111,13 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
     if (cookieConsentApi && typeof cookieConsentApi.hidePreferences === 'function') {
       cookieConsentApi.hidePreferences();
     }
+  }
+  const hidePopup = () => {
+    ensureInit()
+    if (cookieConsentApi && typeof cookieConsentApi.hide === 'function') {
+      cookieConsentApi.hide();
+    }
+    setIsPopupVisible(false)
   }
 
   // Accept only necessary cookies (withdraw all others)

@@ -22,10 +22,14 @@ const CookieConsentComponent = () => {
   useEffect(() => {
     const initCookieConsent = async () => {
       if (typeof window === "undefined") return;
-
+      const gpcActive = typeof navigator !== 'undefined' && (navigator as any).globalPrivacyControl === true;
       const CookieConsent = cookieConsentInstance || (cookieConsentInstance = await import("vanilla-cookieconsent"));
+      const config = getConfig(setConsent);
+      if (gpcActive) {
+        (config as any).autoShow = false;
+      }
 
-      CookieConsent.run(getConfig(setConsent));
+      CookieConsent.run(config);
 
       // Show popup if user hasn't made a choice yet
       const shouldShow = !(consent && isConsentCookieActive());
