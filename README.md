@@ -33,11 +33,8 @@ docker compose -p dev logs -f backend-prod
 # 3.1 Self-contained stage infra (Postgres 15432, Redis 16379, own network)
 docker compose -p stage-infra -f docker-compose.infra.stage.yml up -d
 
-# 3.2 Stage app services (use stage envs and stage ports)
-docker compose -p stage \
-  -f docker-compose.yml \
-  -f docker-compose.stage.yml \
-  --profile prod up -d
+# 3.2 Self-contained stage app stack (do NOT merge with base compose)
+docker compose -p stage -f docker-compose.stage.yml --profile prod up -d
 
 # Logs
 docker compose -p stage logs -f backend-prod

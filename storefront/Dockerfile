@@ -16,7 +16,8 @@ COPY --from=deps /store/node_modules ./node_modules
 COPY . .
 
 # Ensure Next.js has env at build-time (for middleware and client bundles)
-COPY .env ./.env.production
+ARG ENV_FILE=.env
+COPY ${ENV_FILE} ./.env.production
 
 RUN npm install --no-audit --legacy-peer-deps
 

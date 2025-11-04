@@ -82,6 +82,8 @@ services:
     build:
       context: ./storefront
       dockerfile: Dockerfile
+      args:
+        ENV_FILE: .env
     restart: unless-stopped
     depends_on:
       backend-prod:
