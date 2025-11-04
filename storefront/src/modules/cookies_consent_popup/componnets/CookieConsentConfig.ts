@@ -1,5 +1,5 @@
 import type { CookieConsentConfig } from 'vanilla-cookieconsent';
-import { saveUserCookieConsent } from '@/lib/cookies/consent';
+import { saveUserCookieConsent, allowOnlyNecessaryCookies, getUserCookies } from '@/lib/cookies/consent';
 
 /**
  * Factory that produces a CookieConsent configuration object. A custom
@@ -61,6 +61,13 @@ const getConfig = (setConsent?: (cookie: any) => void): CookieConsentConfig => {
 
     onModalHide: ({ modalName }) => {
       console.log('hidden:', modalName);
+      const gpcActive = typeof navigator !== 'undefined' && (navigator as any).globalPrivacyControl === true;
+      if (gpcActive) {
+        const userCookies = getUserCookies();
+        if (userCookies && userCookies.categories && userCookies.categories.includes('necessary')) {
+          allowOnlyNecessaryCookies();
+        }
+      }
     },
 
     // https://cookieconsent.orestbida.com/reference/configuration-reference.html#guioptions

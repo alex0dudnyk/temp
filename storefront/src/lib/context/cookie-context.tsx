@@ -1,6 +1,8 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect } from "react"
+import "vanilla-cookieconsent/dist/cookieconsent.css";
+import "@/modules/cookies_consent_popup/componnets/cookiePopupStyles.css";
 
 // helpers that encapsulate interaction with the `vanilla-cookieconsent` library
 import {
@@ -57,23 +59,22 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
       setCookieConsentApi(module)
       const stored = getUserCookies()
 
-      // 1. Respect Global Privacy Control / UOOM signals
       const gpcActive = typeof navigator !== 'undefined' && (navigator as any).globalPrivacyControl === true;
 
+      const cfg: any = getConfig()
       if (gpcActive) {
-        const cfg: any = getConfig()
         cfg.autoShow = false
-        if (typeof module.run === 'function') {
-          module.run(cfg)
-        }
-        if (typeof module.acceptCategory === 'function') {
-          module.acceptCategory([])
-        }
+      }
+      if (typeof module.run === 'function') {
+        module.run(cfg)
+      }
+
+      if (gpcActive && typeof module.acceptCategory === 'function') {
+        module.acceptCategory([])
         const gpcConsent = getUserCookies()
         setConsent(gpcConsent)
       }
 
-      // 2. Normal flow
       if (stored && isConsentCookieActive()) {
         setConsent(stored)
       } else {
@@ -153,6 +154,14 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
   ): boolean => {
     return hasUserConsentFor(categoriesToCheck, servicesToCheck)
   }
+  // const hasUserConsentForCategory = (
+  //   category: string = ""
+  // ): boolean => {
+  //   if (cookieConsentApi && typeof cookieConsentApi.acceptCategory === 'function') {
+  //     return cookieConsentApi.acceptedCategory(category)
+  //   }
+  //   return false
+  // }
 
   return (
     <CookieConsentContext.Provider value={{ consent, setConsent, showPreferencesPopup, hasUserConsentForCategories, withdrawAllCategories }}>

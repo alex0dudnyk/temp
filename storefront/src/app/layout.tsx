@@ -9,7 +9,6 @@ import { Metadata } from "next"
 import { ThemeProvider } from "@/lib/context/theme-context"
 import { LanguageProvider } from "@/lib/context/language-context"
 import "@/styles/globals.css"
-import CookiesConsentPopup from "@/modules/cookies_consent_popup/componnets"
 import { CookieConsentProvider } from "@/lib/context/cookie-context"
 
 export const metadata: Metadata = {
@@ -23,10 +22,9 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <LanguageProvider>
           <ThemeProvider>
             <CookieConsentProvider>
-            <main className="relative">{props.children}</main>
-            <Toaster className="z-[99999]" position="bottom-left" />
-            <Analytics />
-            <CookiesConsentPopup />
+              <main className="relative">{props.children}</main>
+              <Toaster className="z-[99999]" position="bottom-left" />
+              <Analytics />
             </CookieConsentProvider>
           </ThemeProvider>
         </LanguageProvider>

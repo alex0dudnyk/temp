@@ -70,6 +70,11 @@ export const showPreferences = async () => {
 
   cookieConsentInstance.showPreferences();
 };
+export const allowOnlyNecessaryCookies = () => {
+  if (cookieConsentInstance && typeof cookieConsentInstance.acceptCategory === 'function') {
+    cookieConsentInstance.acceptCategory(['necessary'])
+  }
+}
 
 
 export const hasUserConsentFor = (
