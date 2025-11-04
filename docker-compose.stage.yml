@@ -5,6 +5,8 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        ENV_FILE: .env.stage
     restart: unless-stopped
     env_file:
       - ./backend/.env.stage
@@ -49,6 +51,8 @@ services:
     build:
       context: ./custom-admin
       dockerfile: Dockerfile
+      args:
+        ENV_FILE: .env.stage
     restart: unless-stopped
     depends_on:
       backend-prod:

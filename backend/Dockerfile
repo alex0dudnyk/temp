@@ -29,6 +29,10 @@ FROM dependencies AS builder
 
 COPY . .
 
+# Allow selecting which env file to use at build time
+ARG ENV_FILE=.env
+COPY ${ENV_FILE} ./.env
+
 RUN npm run build
 
 FROM node:20-slim AS runner
