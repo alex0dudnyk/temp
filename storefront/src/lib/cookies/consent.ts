@@ -79,19 +79,38 @@ export const hasUserConsentFor = (
   const consent = getUserCookies();
   if (!consent) return false;
 
-  const { categories: acceptedCats, services } = consent as { categories: string[]; services: Record<string, string[]> };
+  const { categories: acceptedCats, services } = consent as {
+    categories: string[];
+    services: Record<string, string[]>;
+  };
 
-  // 1. Categories
-  const categoriesOk = categoriesToCheck.every((cat) => acceptedCats.includes(cat));
-  if (!categoriesOk) return false;
+  let categoriesOk = true;
+  let servicesOk = true;
 
-  // 2. Services
-  const servicesOk = servicesToCheck.every((srv) => {
-    const catWithService = Object.entries(services).find(([, list]) => list.includes(srv));
-    if (!catWithService) return false;
-    const [catName] = catWithService;
-    return acceptedCats.includes(catName);
-  });
+  if (categoriesToCheck.length > 0) {
+    categoriesOk = categoriesToCheck.every((cat) => acceptedCats.includes(cat));
+  }
 
-  return servicesOk;
+  if (servicesToCheck.length > 0) {
+    servicesOk = servicesToCheck.every((srv) => {
+      const catWithService = Object.entries(services).find(([, list]) => list.includes(srv));
+      if (!catWithService) return false;
+      const [catName] = catWithService;
+      return acceptedCats.includes(catName);
+    });
+  }
+
+  if (categoriesToCheck.length > 0 && servicesToCheck.length > 0) {
+    return categoriesOk && servicesOk;
+  }
+
+  if (categoriesToCheck.length > 0) {
+    return categoriesOk;
+  }
+
+  if (servicesToCheck.length > 0) {
+    return servicesOk;
+  }
+
+  return false;
 };

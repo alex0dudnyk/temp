@@ -17,7 +17,7 @@ export default function AccountButton({
 
 // Evaluate consent once per render
 const consentGiven = useMemo(() => {
-  return hasUserConsentForCategories(["necessary"], ["ga"]);
+  return hasUserConsentForCategories(["necessary"], []);
 }, [consent]);
 
 const content = (
