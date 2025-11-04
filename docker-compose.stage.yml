@@ -1,0 +1,31 @@
+services:
+  # Stage backend overrides
+  backend-prod:
+    env_file:
+      - ./backend/.env.stage
+    ports:
+      - "9002:9000"  # backend HTTP
+      - "7002:7001"  # admin/dev server/health
+
+  # Stage storefront overrides
+  storefront-prod:
+    env_file:
+      - ./storefront/.env.stage
+    ports:
+      - "8002:8000"
+
+  # Stage custom admin overrides
+  custom-admin-prod:
+    env_file:
+      - ./custom-admin/.env.stage
+    ports:
+      - "3002:3000"
+
+  # Avoid container name/port conflicts with the dev stack
+  medusa-postgres:
+    container_name: stage-medusa-postgres
+    ports: []
+
+  medusa-redis:
+    container_name: stage-medusa-redis
+    ports: []

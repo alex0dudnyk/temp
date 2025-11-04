@@ -1,26 +1,52 @@
-# Adopted Operations Files
+YourGoldik - Run Book (short)
 
-This directory contains adopted copies of all Docker, deployment, and integration scripts, assets, and templates. These files are frozen snapshots of the original implementation and should be used as a reference for the new implementation.
+## Prerequisites
+- Docker + Docker Compose v2
+- `.env` files exist: `backend/.env`, `storefront/.env`, `custom-admin/.env`
+- For stage: `.env.stage` files exist, TLS set up in Nginx
 
-## Directory Structure
+## 1) Development (npm run dev mode)
+```bash
+# 1. Infra (Postgres + Redis) – creates external network yourgoldik-net
+docker compose -f docker-compose.infra.yml up -d
 
-- `docker/`: Contains Docker-related files (Dockerfile, docker-compose files)
-- `scripts/`: Contains shell scripts for various operations
-- `templates/`: Contains template files (currently empty)
-- `backend/`: Contains backend-specific files (e.g., Dockerfile.dev)
+# 2. App services in dev profile (hot reload, npm run dev inside containers)
+docker compose --profile dev up -d
 
-## Purpose
+# Logs
+docker compose logs -f backend
+```
+- URLs: backend `http://localhost:9000`, storefront `http://localhost:8000`, custom-admin `http://localhost:3000`
 
-This directory serves as a reference for the original implementation while allowing for the creation of a new implementation. The files in this directory should not be modified directly; instead, they should be used as a reference when creating new versions of these files.
+## 2) Production (build mode) – same project (e.g., dev)
+```bash
+# Build + run production services (uses Dockerfile build images)
+docker compose -p dev --profile prod up -d
 
-## Usage
+# Logs
+docker compose -p dev logs -f backend-prod
+```
+- URLs (by default): backend `http://localhost:9000`, storefront `http://localhost:8000`, custom-admin `http://localhost:3000`
 
-To use these files as a reference for a new implementation:
+## 3) Stage (build mode) – separate stack `stage`
+```bash
+# Uses docker-compose.stage.yml to avoid port/name conflicts
+# Ensure backend/.env.stage, storefront/.env.stage, custom-admin/.env.stage are present
 
-1. Copy the relevant files to a new location
-2. Make necessary modifications for the new implementation
-3. Test thoroughly before deploying
+docker compose -p stage \
+  -f docker-compose.yml \
+  -f docker-compose.stage.yml \
+  --profile prod up -d
 
-## Last Updated
+# Logs
+docker compose -p stage logs -f backend-prod
+```
+- Stage URLs (by override): backend `:9002`, storefront `:8002`, custom-admin `:3002`
 
-2025-08-17 - Initial adoption of files
+## Useful
+```bash
+# List services for a project
+docker compose -p <proj> ps
+# Follow logs
+docker compose -p <proj> logs -f <service>
+```
