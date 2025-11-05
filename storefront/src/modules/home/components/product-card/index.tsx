@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslation } from "@/hooks/use-translation"
+import { MIN_THOUSANDS } from "@/lib/constants"
 import { getVariantPrice } from "@/lib/util/get-variant-price"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import ThemeButton from "@/modules/common/components/theme-button"
@@ -17,7 +18,7 @@ interface ProductCardProps {
   priceHistoryBuckets?: VariantPriceHistory[][]
 }
 
-const popularAmounts = [300000, 700000, 900000, 10000000]
+const popularAmounts = [300000, 700000, 900000, 1000000]
 
 const formatQuantity = (quantity: number) => {
   if (quantity >= 1000) {
@@ -41,7 +42,7 @@ export default function ProductCard({
       : 1
 
   // State for quantity and price
-  const [selectedQuantity, setSelectedQuantity] = useState(1)
+  const [selectedQuantity, setSelectedQuantity] = useState(MIN_THOUSANDS)
 
   const calculatePrice = useMemo(
     () => selectedQuantity * (variantPrice?.calculated_price_number || 0),

@@ -1,6 +1,7 @@
 import { useTranslation } from "@/hooks/use-translation"
 import { HttpTypes } from "@medusajs/types"
 import RangeInput from "../range-input"
+import { MAX_THOUSANDS_IN_STOCK, MAX_THOUSANDS, MIN_THOUSANDS } from "@/lib/constants"
 
 const formatQuantity = (quantity: number) => {
   if (quantity >= 1000) {
@@ -20,12 +21,19 @@ const VariantQuantityRangeInput = ({
 }) => {
   const { t } = useTranslation()
 
-  const minQuantity = 1
-  const maxQuantity = variant.inventory_quantity || 0
+  const minQuantity = 1;
+  const maxQuantity = Math.min(variant.inventory_quantity || 0, MAX_THOUSANDS_IN_STOCK)
+
   const requiredQuantity =
     typeof variant.metadata?.required_quantity === "number"
       ? variant.metadata.required_quantity
       : 1
+
+  // Clamp packs when updating from input (50–8000)
+  const handleChange = (value: number) => {
+    const clamped = Math.min(Math.max(value, MIN_THOUSANDS), MAX_THOUSANDS)
+    onChange(clamped)
+  }
 
   return (
     <>
@@ -34,7 +42,7 @@ const VariantQuantityRangeInput = ({
         minQuantity={minQuantity}
         maxQuantity={maxQuantity}
         selectedQuantity={selectedQuantity}
-        onChange={onChange}
+        onChange={handleChange}
       />
 
       <div className="flex justify-between text-sm opacity-70 mb-2">
