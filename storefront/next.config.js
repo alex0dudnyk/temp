@@ -26,6 +26,7 @@ const nextConfig = {
     },
   },
   images: {
+    unoptimized: process.env.NEXT_IMAGE_UNOPTIMIZED === "true",
     remotePatterns: [
       {
         protocol: "http",
