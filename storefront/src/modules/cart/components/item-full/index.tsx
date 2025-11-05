@@ -100,11 +100,6 @@ const ItemFull = ({
     await handleDeleteItem(id)
   }
 
-  console.log("--------------------------------")
-  console.log("item")
-  console.log(item)
-  console.log("--------------------------------")
-
   return (
     <div className={"flex flex-col gap-y-[10px] w-full"}>
       {/*......... cart title block ..........*/}
@@ -115,7 +110,7 @@ const ItemFull = ({
       <div className="flex gap-x-[20px] justify-between">
         {/*......... cart icon block ..........*/}
         <div className="max-w-[80px] max-h-[80px] w-full h-full bg-green-100 rounded-[20px]">
-          {item.thumbnail ? (
+          {item.thumbnail || item.product?.thumbnail ? (
             <Image
               src={item.thumbnail}
               loading={"lazy"}
