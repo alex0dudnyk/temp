@@ -1,5 +1,5 @@
 import type { CookieConsentConfig } from 'vanilla-cookieconsent';
-import { saveUserCookieConsent, allowOnlyNecessaryCookies, getUserCookies } from '@/lib/cookies/consent';
+import { saveUserCookieConsent, allowOnlyNecessaryCookies, getUserCookies, withdrawAllCategories } from '@/lib/cookies/consent';
 
 /**
  * Factory that produces a CookieConsent configuration object. A custom
@@ -11,7 +11,10 @@ import { saveUserCookieConsent, allowOnlyNecessaryCookies, getUserCookies } from
  * render tree should pass the desired callback explicitly.
  */
 
-const getConfig = (setConsent?: (cookie: any) => void): CookieConsentConfig => {
+const getConfig = (
+  setConsent?: (cookie: any) => void,
+  openInfoPopup?: () => void
+): CookieConsentConfig => {
   return ({
     // root: 'body',
     autoShow: true,
@@ -64,9 +67,14 @@ const getConfig = (setConsent?: (cookie: any) => void): CookieConsentConfig => {
       const gpcActive = typeof navigator !== 'undefined' && (navigator as any).globalPrivacyControl === true;
       if (gpcActive) {
         const userCookies = getUserCookies();
-        if (userCookies && userCookies.categories && userCookies.categories.includes('necessary')) {
-          allowOnlyNecessaryCookies();
-        }
+        const categories = userCookies?.categories ?? [];
+      
+        categories.includes('necessary')
+          ? allowOnlyNecessaryCookies()
+          : withdrawAllCategories();
+      
+        const hasExtraCategories = categories.some((cat: string) => cat !== 'necessary');
+        if (hasExtraCategories) openInfoPopup?.();
       }
     },
 

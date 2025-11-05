@@ -26,6 +26,9 @@ interface CookieConsentContextType {
   hasUserConsentForCategories: (categoriesToCheck: string[], servicesToCheck: string[]) => boolean
   /** Withdraw consent for all non-necessary categories */
   withdrawAllCategories: () => void
+  // Custom info popup
+  openInfoPopup: () => void,
+  closeInfoPopup: () => void,
 }
 
 const defaultCookieConsentContext: CookieConsentContextType = {
@@ -34,6 +37,8 @@ const defaultCookieConsentContext: CookieConsentContextType = {
   showPreferencesPopup: () => {},
   hasUserConsentForCategories: () => false,
   withdrawAllCategories: () => {},
+  openInfoPopup: () => {},
+  closeInfoPopup: () => {},
 }
 
 const CookieConsentContext = createContext<CookieConsentContextType>(defaultCookieConsentContext)
@@ -49,6 +54,7 @@ interface CookieConsentProviderProps {
 export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ children }) => {
   const [consent, setConsent] = useState<any | null>(null)
   const [isPopupVisible, setIsPopupVisible] = useState(false)
+  const [showInfoPopup, setShowInfoPopup] = useState(false)
   // Hold reference to the dynamically imported vanilla-cookieconsent module
   const [cookieConsentApi, setCookieConsentApi] = useState<any | null>(null)
 
@@ -61,7 +67,7 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
 
       const gpcActive = typeof navigator !== 'undefined' && (navigator as any).globalPrivacyControl === true;
 
-      const cfg: any = getConfig()
+      const cfg: any = getConfig(setConsent, openInfoPopup)
       if (gpcActive) {
         cfg.autoShow = false
       }
@@ -106,6 +112,9 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
       cookieConsentApi.showPreferences()
     }
   }
+
+  const openInfoPopup = () => setShowInfoPopup(true)
+  const closeInfoPopup = () => setShowInfoPopup(false)
 
   const hidePreferencesPopup = () => {
     ensureInit()
@@ -164,8 +173,16 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
   // }
 
   return (
-    <CookieConsentContext.Provider value={{ consent, setConsent, showPreferencesPopup, hasUserConsentForCategories, withdrawAllCategories }}>
+    <CookieConsentContext.Provider value={{ consent, setConsent, showPreferencesPopup, hasUserConsentForCategories, withdrawAllCategories, openInfoPopup, closeInfoPopup }}>
       {children}
+      {showInfoPopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-8 max-w-lg w-full text-center">
+            <p className="mb-6">We use cookies to improve your experience. You can manage your preferences in the settings.</p>
+            <button className="px-4 py-2 bg-primary text-white rounded" onClick={closeInfoPopup}>Got it</button>
+          </div>
+        </div>
+      )}
     </CookieConsentContext.Provider>
   )
 }
