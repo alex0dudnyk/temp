@@ -9,6 +9,7 @@ loadEnv(process.env.NODE_ENV!, process.cwd());
 
 module.exports = defineConfig({
   projectConfig: {
+    sessionOptions: { resave: true },
     databaseUrl: process.env.DATABASE_URL!,
     redisUrl: process.env.REDIS_URL!,
     // Disable SSL when connecting inside local Docker network
