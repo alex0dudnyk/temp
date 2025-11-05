@@ -62,7 +62,11 @@
 #cc-main .cm__btn {
     font-size: 16px;
     line-height: 24px;
-    border-radius: 9999px;
+    border-radius: 8px;
+}
+
+#cc-main .pm__btn {
+    border-radius: 8px;
 }
 
 #cc-main .cm__title {

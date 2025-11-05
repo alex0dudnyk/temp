@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react"
 import "vanilla-cookieconsent/dist/cookieconsent.css";
 import "@/modules/cookies_consent_popup/componnets/cookiePopupStyles.css";
+import InfoPopup from "@/modules/cookies_consent_popup/componnets/InfoPopup";
 
 // helpers that encapsulate interaction with the `vanilla-cookieconsent` library
 import {
@@ -175,14 +176,7 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
   return (
     <CookieConsentContext.Provider value={{ consent, setConsent, showPreferencesPopup, hasUserConsentForCategories, withdrawAllCategories, openInfoPopup, closeInfoPopup }}>
       {children}
-      {showInfoPopup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-8 max-w-lg w-full text-center">
-            <p className="mb-6">We use cookies to improve your experience. You can manage your preferences in the settings.</p>
-            <button className="px-4 py-2 bg-primary text-white rounded" onClick={closeInfoPopup}>Got it</button>
-          </div>
-        </div>
-      )}
+      {showInfoPopup && <InfoPopup onClose={closeInfoPopup} />}
     </CookieConsentContext.Provider>
   )
 }
