@@ -16,11 +16,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  allowedOrigins: [
-    "secure-global.paytabs.com",
-    "dev-gc.slife.guru",
-    "stg.start-your.shop",
-  ],
   eslint: {
     // Allow production builds to succeed even if there are ESLint errors.
     ignoreDuringBuilds: true,
