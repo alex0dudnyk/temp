@@ -6,7 +6,6 @@ import PlaceholderImage from "@/modules/common/icons/placeholder-image"
 import { B2BCart } from "@/types"
 import { Trash } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
-import Image from "next/image"
 import { startTransition, useEffect, useState } from "react"
 
 type ItemProps = {
@@ -111,13 +110,11 @@ const ItemFull = ({
         {/*......... cart icon block ..........*/}
         <div className="max-w-[80px] max-h-[80px] w-full h-full bg-green-100 rounded-[20px]">
           {item.thumbnail || item.product?.thumbnail ? (
-            <Image
+            <img
               src={item.thumbnail || item.product?.thumbnail}
               loading={"lazy"}
               alt={"product icon"}
-              width={80}
-              height={80}
-              className={"rounded-[20px]"}
+              className={"rounded-[20px] w-[80px] h-[80px] object-cover"}
             />
           ) : (
             <PlaceholderImage size={80} />
