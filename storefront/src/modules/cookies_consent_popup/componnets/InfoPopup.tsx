@@ -12,7 +12,7 @@ const InfoPopup: React.FC<InfoPopupProps> = ({ onClose }) => {
         <p className="mb-6">
             Your browser has Global Privacy Control (GPC) enabled, which means non-essential cookies are disabled by default.
             <br />
-            You can learn more about this setting in our <a href="/privacy-policy" target="_blank">Cookie Policy</a>.
+            You can learn more about this setting in our <a className="text-blue-500 underline" href="/privacy-policy" target="_blank">Cookie Policy</a>.
         </p>
         <button
           type="button"

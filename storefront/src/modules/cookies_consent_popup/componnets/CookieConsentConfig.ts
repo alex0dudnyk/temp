@@ -165,7 +165,7 @@ const getConfig = (
             showPreferencesBtn: 'Manage Individual preferences',
             // closeIconLabel: 'Reject all and close modal',
             footer: `
-                <a href="#path-to-privacy-policy.html" target="_blank">Read Policy</a>
+                <a href="/privacy-policy" target="_blank">Read Policy</a>
             `,
           },
           preferencesModal: {
