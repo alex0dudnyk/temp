@@ -6,7 +6,11 @@ checkEnvVariables()
  * @type {import('next').NextConfig}
  */
 const nextConfig = {
-  allowedDevOrigins: ["secure-global.paytabs.com", "dev-gc.slife.guru"],
+  allowedDevOrigins: [
+    "secure-global.paytabs.com",
+    "dev-gc.slife.guru",
+    "stg.start-your.shop",
+  ],
   reactStrictMode: true,
   devIndicators: false,
   typescript: {
@@ -51,7 +55,11 @@ const nextConfig = {
   },
   experimental: {
     serverActions: {
-      allowedOrigins: ["secure-global.paytabs.com", "dev-gc.slife.guru"],
+      allowedOrigins: [
+        "secure-global.paytabs.com",
+        "dev-gc.slife.guru",
+        "stg.start-your.shop",
+      ],
     },
   },
 }
