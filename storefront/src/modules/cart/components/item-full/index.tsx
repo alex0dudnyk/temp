@@ -100,6 +100,11 @@ const ItemFull = ({
     await handleDeleteItem(id)
   }
 
+  console.log("--------------------------------")
+  console.log("item")
+  console.log(item)
+  console.log("--------------------------------")
+
   return (
     <div className={"flex flex-col gap-y-[10px] w-full"}>
       {/*......... cart title block ..........*/}

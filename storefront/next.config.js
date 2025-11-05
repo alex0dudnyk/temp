@@ -51,6 +51,10 @@ const nextConfig = {
         protocol: "https",
         hostname: "dev-gc.slife.guru",
       },
+      {
+        protocol: "https",
+        hostname: "stg.start-your.shop",
+      },
     ],
   },
   experimental: {
