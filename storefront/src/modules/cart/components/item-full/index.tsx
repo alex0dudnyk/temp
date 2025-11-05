@@ -112,7 +112,7 @@ const ItemFull = ({
         <div className="max-w-[80px] max-h-[80px] w-full h-full bg-green-100 rounded-[20px]">
           {item.thumbnail || item.product?.thumbnail ? (
             <Image
-              src={item.thumbnail}
+              src={item.thumbnail || item.product?.thumbnail}
               loading={"lazy"}
               alt={"product icon"}
               width={80}
