@@ -73,7 +73,7 @@ export default function PaymentRetryPage() {
         <p className="text-sm text-ui-fg-muted">
           Your payment is being processed. This can take up to a couple of
           minutes. When you are ready, click{" "}
-          <span className="font-medium">"Retry now"</span> to check the status
+          <span className="font-medium">&quot;Retry now&quot;</span> to check the status
           and complete your order.
         </p>
       </div>

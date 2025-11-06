@@ -1,4 +1,0 @@
-docker exec medusa-postgres psql -U medusa_user -d postgres -c "DROP DATABASE IF EXISTS \"medusa_db\";"
-docker exec medusa-postgres psql -U medusa_user -d postgres -c "CREATE DATABASE medusa_db"
-docker cp medusa_dump_fixed.sql medusa-postgres:/backup_fixed.sql
-docker exec medusa-postgres psql -U medusa_user -d medusa_db -f /backup_fixed.sql

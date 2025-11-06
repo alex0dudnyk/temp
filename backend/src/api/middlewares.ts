@@ -17,7 +17,7 @@ export default defineMiddlewares({
     ...storeMiddlewares,
     {
       method: ["ALL"],
-      matcher: "/customer*",
+      matcher: "/store/customers*",
       middlewares: [
         (req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) => {
           const configModule: ConfigModule = req.scope.resolve("configModule");

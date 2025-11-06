@@ -1,0 +1,18 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy package definition files first for better caching
+COPY package.json ./
+COPY package-lock.json ./
+
+# Install dependencies during image build
+RUN npm install --legacy-peer-deps --no-audit
+
+# Copy the rest of the source code
+COPY . .
+
+EXPOSE 3000
+
+# On container start, ensure dependencies are installed and run dev server
+CMD ["sh", "-c", "npm install --legacy-peer-deps --no-audit && npm run dev"]

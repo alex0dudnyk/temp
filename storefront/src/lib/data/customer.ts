@@ -19,8 +19,12 @@ import {
   setAuthToken,
 } from "./cookies"
 
-export const retrieveCustomer = async (): Promise<B2BCustomer | null> => {
-  const authHeaders = await getAuthHeaders()
+export const retrieveCustomer = async (
+  token?: string
+): Promise<B2BCustomer | null> => {
+  const authHeaders = token
+    ? { authorization: `Bearer ${token}` }
+    : await getAuthHeaders()
 
   if (!authHeaders) return null
 
@@ -156,7 +160,7 @@ export async function login(_currentState: unknown, formData: FormData) {
 
         revalidateTag(customerCacheTag)
 
-        const customer = await retrieveCustomer()
+        const customer = await retrieveCustomer(token as string)
         const cart = await retrieveCart()
 
         if (customer?.employee?.company_id) {
