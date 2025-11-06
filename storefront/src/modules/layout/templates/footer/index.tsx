@@ -2,6 +2,7 @@
 
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import Image from "next/image"
 
 export default function Footer() {
@@ -15,7 +16,9 @@ export default function Footer() {
         style={{ color: colors.primary }}
       >
         <div className="flex flex-col gap-y-4 max-w-[269px]">
-          <span className="text-base font-bold">Operated by SellMMO Group FZ LLE</span>
+          <span className="text-base font-bold">
+            Operated by SellMMO Group FZ LLE
+          </span>
           <span>
             Fujairah Creative City Free Zone (UAE, License No. 14608/2019)
           </span>
@@ -28,36 +31,94 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-y-[10px] max-w-[272px]">
-          <span className="text-base font-bold mb-[6px]">Legal & Compliance Links</span>
-          <a href="#" className="underline">•	Terms of Service</a>
-          <a href="#" className="underline">•	Refund, Dispute & Buyer Protection Policy</a>
-          <a href="#" className="underline">•	Delivery & Fulfilment Policy</a>
-          <a href="#" className="underline">•	Return & Warranty Policy</a>
-          <a href="#" className="underline">•	Prohibited Items & Restricted Activities Policy</a>
-          <a href="#" className="underline">•	AML & CFT Policy (Statement Version)</a>
-          <a href="#" className="underline">•	Sanctions & Fraud Compliance Statement</a>
-          <a href="#" className="underline whitespace-nowrap">•	Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)</a>
-          <a href="#" className="underline">•	User Instructions</a>
-          <a href="#" className="underline">•	Public FAQs</a>
+          <span className="text-base font-bold mb-[6px]">
+            Legal & Compliance Links
+          </span>
+          <a href="#" className="underline">
+            • Terms of Service
+          </a>
+          <a href="#" className="underline">
+            • Refund, Dispute & Buyer Protection Policy
+          </a>
+          <a href="#" className="underline">
+            • Delivery & Fulfilment Policy
+          </a>
+          <a href="#" className="underline">
+            • Return & Warranty Policy
+          </a>
+          <a href="#" className="underline">
+            • Prohibited Items & Restricted Activities Policy
+          </a>
+          <a href="#" className="underline">
+            • AML & CFT Policy (Statement Version)
+          </a>
+          <a href="#" className="underline">
+            • Sanctions & Fraud Compliance Statement
+          </a>
+          <a href="#" className="underline whitespace-nowrap">
+            • Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)
+          </a>
+          <a href="#" className="underline">
+            • User Instructions
+          </a>
+          <a href="#" className="underline">
+            • Public FAQs
+          </a>
+        </div>
+        <div className="right flex gap-4">
+          <button type="button" data-cc="show-preferencesModal">
+            View Preferences Modal
+          </button>
+          <LocalizedClientLink
+            href="/privacy-policy"
+            className="text-[1.25rem]"
+          >
+            Privacy Policy
+          </LocalizedClientLink>
         </div>
 
         <div className="flex flex-col gap-y-4">
           <span className="text-base font-bold">Cookies & Data Notice</span>
-          <span className="underline">See our [Cookie Notice] for details.</span>
+          <span className="underline">
+            See our [Cookie Notice] for details.
+          </span>
         </div>
 
         <div className="flex flex-col">
-          <span className="text-base font-bold mb-[10px]">Contacts & Compliance Communication</span>
-          <span className="mb-8">Email: <a href="mailto:support@sellmmo.com">support@sellmmo.com</a></span>
-          <span className="text-base font-bold mb-[10px]">Payments processed by licensed PSPs</span>
+          <span className="text-base font-bold mb-[10px]">
+            Contacts & Compliance Communication
+          </span>
+          <span className="mb-8">
+            Email: <a href="mailto:support@sellmmo.com">support@sellmmo.com</a>
+          </span>
+          <span className="text-base font-bold mb-[10px]">
+            Payments processed by licensed PSPs
+          </span>
           <div className="flex gap-x-[19px] items-center mb-8">
             <Image src="/visa.png" alt="Visa" width={49} height={16} />
-            <Image src="/mastercard.png" alt="Mastercard" width={32} height={20} />
+            <Image
+              src="/mastercard.png"
+              alt="Mastercard"
+              width={32}
+              height={20}
+            />
             <Image src="/paytabs.png" alt="Visa" width={80} height={24} />
-            <Image src="/applepay.png" alt="Mastercard" width={48} height={20} />
-            <Image src="/googlepay.png" alt="Mastercard" width={48} height={20} />
+            <Image
+              src="/applepay.png"
+              alt="Mastercard"
+              width={48}
+              height={20}
+            />
+            <Image
+              src="/googlepay.png"
+              alt="Mastercard"
+              width={48}
+              height={20}
+            />
           </div>
-          <a href="" className="underline mb-8">See Prohibited Items & Restricted Activities Policy</a>
+          <a href="" className="underline mb-8">
+            See Prohibited Items & Restricted Activities Policy
+          </a>
           <span>© SellMMO Group FZ LLE. All rights reserved</span>
         </div>
       </div>
