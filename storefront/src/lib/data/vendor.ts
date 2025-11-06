@@ -31,6 +31,21 @@ type OutOfStockVariantsResponse = {
   limit?: number
 }
 
+export type SocialLinks = {
+  id?: string
+  sales_channel_id: string
+  discord: string | null
+  telegram: string | null
+  tiktok: string | null
+  youtube: string | null
+  twitch: string | null
+  instagram: string | null
+}
+
+type SocialLinksResponse = {
+  social_links: SocialLinks
+}
+
 export async function getNonVisibleProductIdsByIds(
   productIds: string[]
 ): Promise<string[]> {
@@ -73,6 +88,29 @@ export async function getOutOfStockVariantIdsByIds(
     responseKey: "oos_variant_ids",
     ids: variantIds,
   })
+}
+
+export async function getSocialLinks(): Promise<SocialLinks | null> {
+  try {
+    const headers = {
+      ...(await getAuthHeaders()),
+    }
+
+    const response = await sdk.client.fetch<SocialLinksResponse>(
+      `/store/social-links`,
+      {
+        credentials: "include",
+        method: "GET",
+        headers,
+        cache: "no-store",
+      }
+    )
+
+    return response?.social_links || null
+  } catch (error) {
+    console.error("Error fetching social links:", error)
+    return null
+  }
 }
 
 type FetchIdListInput<TResponse> = {
