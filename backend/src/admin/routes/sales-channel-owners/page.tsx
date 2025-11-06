@@ -100,22 +100,24 @@ const SalesChannelOwnersPage = () => {
                       </ul>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      placeholder="email"
-                      value={targetChannelId === sc.id ? newOwnerEmail : ""}
-                      onChange={(e) => {
-                        setTargetChannelId(sc.id)
-                        setNewOwnerEmail(e.target.value)
-                      }}
-                    />
-                    <Button
-                      disabled={!newOwnerEmail || targetChannelId !== sc.id || createOwner.isPending}
-                      onClick={() => createOwner.mutate({ email: newOwnerEmail, sales_channel_id: sc.id })}
-                    >
-                      Add owner
-                    </Button>
-                  </div>
+                  {owners.length === 0 && (
+                    <div className="flex items-center gap-2">
+                      <Input
+                        placeholder="email"
+                        value={targetChannelId === sc.id ? newOwnerEmail : ""}
+                        onChange={(e) => {
+                          setTargetChannelId(sc.id)
+                          setNewOwnerEmail(e.target.value)
+                        }}
+                      />
+                      <Button
+                        disabled={!newOwnerEmail || targetChannelId !== sc.id || createOwner.isPending}
+                        onClick={() => createOwner.mutate({ email: newOwnerEmail, sales_channel_id: sc.id })}
+                      >
+                        Add owner
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
