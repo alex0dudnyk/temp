@@ -2,8 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react"
 import "vanilla-cookieconsent/dist/cookieconsent.css";
-import "@/modules/cookies_consent_popup/componnets/cookiePopupStyles.css";
-import InfoPopup from "@/modules/cookies_consent_popup/componnets/InfoPopup";
+import "@/modules/cookiesConsentPopup/componnets/cookiePopupStyles.css";
+import InfoPopup from "@/modules/cookiesConsentPopup/componnets/InfoPopup";
 
 // helpers that encapsulate interaction with the `vanilla-cookieconsent` library
 import {
@@ -12,7 +12,7 @@ import {
   isConsentCookieActive,
   hasUserConsentFor,
 } from "@/lib/cookies/consent"
-import getConfig from "@/modules/cookies_consent_popup/componnets/CookieConsentConfig"
+import getConfig from "@/modules/cookiesConsentPopup/componnets/CookieConsentConfig"
 
 
 interface CookieConsentContextType {
@@ -77,7 +77,7 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
       }
 
       if (gpcActive && typeof module.acceptCategory === 'function') {
-        module.acceptCategory([])
+        module.acceptCategory(['necessary'])
         const gpcConsent = getUserCookies()
         setConsent(gpcConsent)
       }
@@ -135,7 +135,7 @@ export const CookieConsentProvider: React.FC<CookieConsentProviderProps> = ({ ch
   const withdrawAllCategories = () => {
     ensureInit()
     if (cookieConsentApi && typeof cookieConsentApi.acceptCategory === 'function') {
-      cookieConsentApi.acceptCategory([])
+      cookieConsentApi.acceptCategory(['necessary'])
       // refresh local consent state
       const updated = getUserCookies()
       setConsent(updated)

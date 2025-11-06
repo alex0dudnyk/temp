@@ -1,5 +1,5 @@
 import Cookies from 'js-cookie';
-import getConfig from '@/modules/cookies_consent_popup/componnets/CookieConsentConfig';
+import getConfig from '@/modules/cookiesConsentPopup/componnets/CookieConsentConfig';
 
 // Name for our custom simplified cookie (used by app logic)
 export const COOKIE_NAME = 'cookie_consent_state';
@@ -79,7 +79,7 @@ export const allowOnlyNecessaryCookies = () => {
 
 export const withdrawAllCategories = () => {
   if (cookieConsentInstance && typeof cookieConsentInstance.acceptCategory === 'function') {
-    cookieConsentInstance.acceptCategory([])
+    cookieConsentInstance.acceptCategory(['necessary'])
   }
 }
 

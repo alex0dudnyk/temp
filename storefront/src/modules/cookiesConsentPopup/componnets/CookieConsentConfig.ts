@@ -95,8 +95,8 @@ const getConfig = (
 
     categories: {
       necessary: {
-        enabled: false, // this category is enabled by default
-        readOnly: false, // this category cannot be disabled
+        enabled: true, // this category is enabled by default
+        readOnly: true, // this category cannot be disabled
         // services: {
         //   test: {
         //     label: 'Test',
