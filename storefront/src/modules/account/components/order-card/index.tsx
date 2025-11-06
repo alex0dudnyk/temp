@@ -1,12 +1,12 @@
 // src/modules/account/components/order-card/index.tsx
-import { removeCoinsAmountInTitle } from "@/lib/util/remove-coins-amount-in-title"
+import { useTranslation } from "@/hooks/use-translation"
+import { useLanguage } from "@/lib/context/language-context"
+import { useTheme } from "@/lib/context/theme-context"
 import { convertToLocale } from "@/lib/util/money"
+import { removeCoinsAmountInTitle } from "@/lib/util/remove-coins-amount-in-title"
 import { HttpTypes } from "@medusajs/types"
 import Image from "next/image"
 import { useMemo, useState } from "react"
-import { useTheme } from "@/lib/context/theme-context"
-import { useTranslation } from "@/hooks/use-translation"
-import { useLanguage } from "@/lib/context/language-context"
 
 type OrderCardProps = {
   order: HttpTypes.StoreOrder
@@ -35,6 +35,8 @@ const OrderCard = ({ order }: OrderCardProps) => {
       }, 0) ?? 0
     )
   }, [order])
+
+  console.log("order", order)
 
   return (
     <>
@@ -82,7 +84,10 @@ const OrderCard = ({ order }: OrderCardProps) => {
 
           <div
             className="flex gap-x-4 w-[300px] font-bold"
-            style={{ color: colors.primary, justifyContent: isRTL ? "justify-end" : "justify-start" }}
+            style={{
+              color: colors.primary,
+              justifyContent: isRTL ? "justify-end" : "justify-start",
+            }}
           >
             <div className="flex items-center">
               <span className="px-2" data-testid="order-amount">
@@ -91,10 +96,6 @@ const OrderCard = ({ order }: OrderCardProps) => {
                   currency_code: order.currency_code,
                 })}
               </span>
-              <span className="font-normal text-black/20">l</span>
-              <span className="px-2 me-10">{`${numberOfLines} ${
-                numberOfLines > 1 ? "items" : "item"
-              }`}</span>
 
               <div
                 className="p-5 cursor-pointer hover:opacity-40 transition"
@@ -189,7 +190,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
                         })}
                       </span>
                       <span className="font-normal text-black/20">l</span>
-                      <span>{item.quantity}x</span>
+                      <span>{item.quantity}K</span>
                     </div>
                   </div>
                 ))
@@ -245,8 +246,13 @@ const OrderCard = ({ order }: OrderCardProps) => {
                     style={{ color: colors.primary }}
                   >
                     <span>PayTabs</span>
-                    <span>50 $</span>
-                    <span>3 $</span>
+                    <span>
+                      {convertToLocale({
+                        amount: order.total,
+                        currency_code: order.currency_code,
+                      })}
+                    </span>
+                    <span>0 $</span>
                   </div>
                 </div>
               </div>
