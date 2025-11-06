@@ -21,22 +21,7 @@ export default async function Profile() {
 
   return (
     <div className="w-full" data-testid="profile-page-wrapper">
-      <div className="mb-8 flex flex-col gap-y-4">
-        <Heading level="h2" className="text-lg text-neutral-950">
-          Details
-        </Heading>
-        <ProfileCard customer={customer} />
-      </div>
-      <div className="mb-8 flex flex-col gap-y-4">
-        <Heading level="h2" className="text-lg text-neutral-950">
-          Security
-        </Heading>
-        <SecurityCard customer={customer} />
-      </div>
+      <ProfileCard customer={customer} />
     </div>
   )
-}
-
-const Divider = () => {
-  return <div className="w-full h-px bg-gray-200" />
 }

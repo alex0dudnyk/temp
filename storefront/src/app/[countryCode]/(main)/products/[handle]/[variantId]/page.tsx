@@ -11,6 +11,10 @@ import {
 import GamingProductTemplate from "@/modules/products/templates/gaming-product-template"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
+
+export const dynamic = "force-dynamic"
+export const revalidate = 0
 
 export const dynamicParams = true
 
@@ -139,11 +143,13 @@ export default async function ProductPage(props: Props) {
   }
 
   return (
-    <GamingProductTemplate
-      product={adjustedProduct}
-      region={region}
-      countryCode={params.countryCode}
-      variantId={params.variantId}
-    />
+    <Suspense fallback={null}>
+      <GamingProductTemplate
+        product={adjustedProduct}
+        region={region}
+        countryCode={params.countryCode}
+        variantId={params.variantId}
+      />
+    </Suspense>
   )
 }

@@ -4,6 +4,8 @@ import User from "@/modules/common/icons/user"
 import { B2BCustomer } from "@/types/global"
 import ActiveNavLink from "@/modules/layout/components/active-nav-link"
 import { useTranslation } from "@/hooks/use-translation"
+import { useCookieConsent } from "@/lib/context/cookie-context"
+import React, { useMemo } from "react"
 
 export default function AccountButton({
   customer,
@@ -11,18 +13,35 @@ export default function AccountButton({
   customer: B2BCustomer | null
 }) {
   const { t } = useTranslation()
-  
-  return (
-    <ActiveNavLink href="/account">
-      <button
-        className="account-button flex gap-[10px] items-center text-xl"
-        data-testid="account-button"
-      >
-        <User />
-        <span>
-          {customer ? customer.first_name : t('logIn')}
-        </span>
-      </button>
-    </ActiveNavLink>
-  )
+  const { consent, hasUserConsentForCategories, showPreferencesPopup } = useCookieConsent();
+
+// Evaluate consent once per render
+const consentGiven = useMemo(() => {
+  return hasUserConsentForCategories(["necessary"], []);
+}, [consent]);
+
+const content = (
+  <>
+    <User />
+    <span>{customer ? customer.first_name : t("logIn")}</span>
+  </>
+);
+
+return consentGiven ? (
+  <ActiveNavLink
+    href="/account"
+    className="account-button flex gap-[10px] items-center text-xl"
+    data-testid="account-button"
+  >
+    {content}
+  </ActiveNavLink>
+) : (
+  <span
+    onClick={showPreferencesPopup}
+    className="account-button flex gap-[10px] items-center text-xl cursor-pointer"
+    data-testid="account-button"
+  >
+    {content}
+  </span>
+);
 }

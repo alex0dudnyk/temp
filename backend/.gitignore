@@ -1,5 +1,6 @@
 /dist
 .env
+.env.stage
 .DS_Store
 /uploads
 /node_modules

@@ -11,6 +11,13 @@ import { B2BCustomer } from "@/types/global"
 import { ArrowRightOnRectangle, BuildingStorefront } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
 import { useParams, usePathname } from "next/navigation"
+import { useTheme } from "@/lib/context/theme-context"
+
+import CartIcon from '@/icons/Basket.svg'
+import PersonIcon from '@/icons/Person.svg'
+import LogoutIcon from '@/icons/Logout.svg'
+import { useTranslation } from "@/hooks/use-translation"
+import { useLanguage } from "@/lib/context/language-context"
 
 const AccountNav = ({
   customer,
@@ -20,6 +27,9 @@ const AccountNav = ({
   numPendingApprovals: number
 }) => {
   const route = usePathname()
+  const { colors } = useTheme();
+  const { t } = useTranslation();
+  const { isRTL } = useLanguage();
 
   const { countryCode } = useParams() as { countryCode: string }
   const isB2BCustomer = !!customer?.employee
@@ -160,91 +170,29 @@ const AccountNav = ({
       </div>
       <div className="hidden small:block" data-testid="account-nav">
         <div className="text-lg">
-          <ul className="flex mb-0 justify-start items-start flex-col gap-y-4">
-            <li>
-              <AccountNavLink
-                href="/account"
-                route={route!}
-                data-testid="overview-link"
-              >
-                Overview
+          <div
+            className="flex mb-0 justify-between items-start flex-col p-[25px] rounded-[20px] border border-black/10 h-[558px]"
+            style={{ backgroundColor: colors.cardBg }}
+          >
+            <div className="flex flex-col gap-y-5 w-full">
+              <AccountNavLink href="/account" route={route!} data-testid="orders-link">
+                <CartIcon width={24} height={24} />
+                {t('recentOrders')}
               </AccountNavLink>
-            </li>
-            <li>
-              <AccountNavLink
-                href="/account/profile"
-                route={route!}
-                data-testid="profile-link"
-              >
-                Profile
+              <hr className="border-[#d9e1de] w-full"/>
+              <AccountNavLink href="/account/profile" route={route!} data-testid="profile-link">
+                <PersonIcon width={24} height={24} />
+                {t('personalData')}
               </AccountNavLink>
-            </li>
-            {isB2BCustomer && (
-              <li>
-                <AccountNavLink
-                  href="/account/company"
-                  route={route!}
-                  data-testid="company-link"
-                >
-                  Company
-                </AccountNavLink>
-              </li>
-            )}
-            <li>
-              <AccountNavLink
-                href="/account/addresses"
-                route={route!}
-                data-testid="addresses-link"
-              >
-                Addresses
-              </AccountNavLink>
-            </li>
-            <li>
-              <AccountNavLink
-                href="/account/orders"
-                route={route!}
-                data-testid="orders-link"
-              >
-                Orders
-              </AccountNavLink>
-            </li>
-            {customer?.employee?.is_admin && (
-              <li>
-                <AccountNavLink
-                  href="/account/approvals"
-                  route={route!}
-                  data-testid="approvals-link"
-                >
-                  Approvals{" "}
-                  {numPendingApprovals > 0 && (
-                    <span className="bg-blue-500 text-white text-xs px-1.5 py-px rounded-full">
-                      {numPendingApprovals}
-                    </span>
-                  )}
-                </AccountNavLink>
-              </li>
-            )}
-            {isB2BCustomer && (
-              <li>
-                <AccountNavLink
-                  href="/account/quotes"
-                  route={route!}
-                  data-testid="quotes-link"
-                >
-                  Quotes
-                </AccountNavLink>
-              </li>
-            )}
-            <li className="text-neutral-400 hover:text-neutral-950">
-              <button
-                type="button"
-                onClick={handleLogout}
-                data-testid="logout-button"
-              >
-                Log out
+            </div>
+
+            <div className="text-neutral-400 hover:text-neutral-950">
+              <button className="flex items-center gap-x-5" type="button" onClick={handleLogout} data-testid="logout-button">
+                <LogoutIcon width={24} height={24} style={{ transform: isRTL ? 'rotate(180deg)' : '' }} />
+                {t('logout')}
               </button>
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -265,17 +213,19 @@ const AccountNavLink = ({
   "data-testid": dataTestId,
 }: AccountNavLinkProps) => {
   const { countryCode }: { countryCode: string } = useParams()
+  const { colors } = useTheme();
 
   const active = route.split(countryCode)[1] === href
   return (
     <LocalizedClientLink
       href={href}
-      className={clx(
-        "text-neutral-400 hover:text-neutral-950 flex items-center gap-x-2",
-        {
-          "text-neutral-950": active,
-        }
-      )}
+      className={clx("flex items-center gap-x-5 transition", {
+        "hover:!text-black/100": !active,
+      })}
+      style={{
+        color: active ? colors.primary : "rgba(0,0,0,0.6)" ,
+        fontWeight: active ? "bold" : "normal",
+      }}
       data-testid={dataTestId}
     >
       {children}

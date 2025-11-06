@@ -2,8 +2,8 @@ import { Metadata } from "next"
 
 import { retrieveCustomer } from "@/lib/data/customer"
 import { listOrders } from "@/lib/data/orders"
-import Overview from "@/modules/account/components/overview"
 import { notFound } from "next/navigation"
+import RecentOrders from "@/modules/account/components/recent-orders"
 
 export const metadata: Metadata = {
   title: "Account",
@@ -18,5 +18,5 @@ export default async function OverviewTemplate() {
     notFound()
   }
 
-  return <Overview customer={customer} orders={orders} />
+  return <RecentOrders orders={orders} />
 }

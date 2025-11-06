@@ -3,6 +3,7 @@ import AccountNav from "@/modules/account/components/account-nav"
 import { B2BCustomer } from "@/types"
 import { ApprovalStatusType, ApprovalType } from "@/types/approval"
 import React from "react"
+import Overview from "@/modules/account/components/overview"
 
 interface AccountLayoutProps {
   customer: B2BCustomer | null
@@ -25,12 +26,10 @@ const AccountLayout: React.FC<AccountLayoutProps> = async ({
   }
 
   return (
-    <div
-      className="flex-1 small:py-12"
-      data-testid="account-page"
-    >
-      <div className="flex-1 content-container h-full max-w-7xl mx-auto flex flex-col">
-        <div className="grid grid-cols-1  small:grid-cols-[240px_1fr] py-12">
+    <div className="flex-1" data-testid="account-page">
+      <div className="flex-1 h-full max-w-[1300px] mx-auto flex flex-col">
+        {customer && <Overview customer={customer} />}
+        <div className="grid grid-cols-1 small:grid-cols-[240px_1fr] gap-x-5 py-12">
           <div>
             {customer && (
               <AccountNav
