@@ -110,46 +110,9 @@ const getConfig = (
         //   },
         // }
       },
-      analytics: {
-        autoClear: {
-          cookies: [
-            {
-              name: /^_ga/, // regex: match all cookies starting with '_ga'
-            },
-            {
-              name: '_gid', // string: exact cookie name
-            },
-          ],
-        },
-
-        // https://cookieconsent.orestbida.com/reference/configuration-reference.html#category-services
-        // services: {
-        //   ga: {
-        //     label: 'Google Analytics',
-        //     onAccept: () => {},
-        //     onReject: () => {},
-        //   },
-        //   youtube: {
-        //     label: 'Youtube Embed',
-        //     onAccept: () => {},
-        //     onReject: () => {},
-        //   },
-        // },
-      },
-      ads: {
-        // services: {
-        //   test: {
-        //     label: 'Test',
-        //     onAccept: () => {},
-        //     onReject: () => {},
-        //   },
-        //   test2: {
-        //     label: 'Test2',
-        //     onAccept: () => {},
-        //     onReject: () => {},
-        //   },
-        // }
-      },
+      analytics: {},
+      ads: {},
+      functional: {},
     },
 
     language: {
@@ -165,7 +128,7 @@ const getConfig = (
             showPreferencesBtn: 'Manage Individual preferences',
             // closeIconLabel: 'Reject all and close modal',
             footer: `
-                <a href="/privacy-policy" target="_blank">Read Policy</a>
+                <a href="/privacy-policy" target="_blank">Read Privacy & Cookie Policy</a>
             `,
           },
           preferencesModal: {
@@ -178,7 +141,9 @@ const getConfig = (
             sections: [
               {
                 title: 'Your Privacy Choices',
-                description: `In this panel you can express some preferences related to the processing of your personal information. You may review and change expressed choices at any time by resurfacing this panel via the provided link. To deny your consent to the specific processing activities described below, switch the toggles to off or use the “Reject all” button and confirm you want to save your choices.`,
+                description: `We use cookies and similar technologies to improve your experience, enhance security, and ensure compliance with applicable data-protection laws. You can manage your preferences or learn more in our <a href="/privacy-policy" target="_blank">Privacy & Cookie Policy</a>.
+                </br>
+                Your cookie preferences will be securely stored for 12 months and can be changed at any time via the Cookie Settings link in the footer.`,
               },
               {
                 title: 'Strictly Necessary',
@@ -189,33 +154,19 @@ const getConfig = (
                 linkedCategory: 'necessary',
               },
               {
-                title: 'Performance and Analytics',
+                title: 'Functional / Preference',
+                description:
+                  'These cookies collect information about how you use our website. All of the data is anonymized and cannot be used to identify you.',
+                linkedCategory: 'functional',
+              },
+              {
+                title: 'Analytics / Performance',
                 description:
                   'These cookies collect information about how you use our website. All of the data is anonymized and cannot be used to identify you.',
                 linkedCategory: 'analytics',
-                cookieTable: {
-                  caption: 'Cookie table',
-                  headers: {
-                    name: 'Cookie',
-                    domain: 'Domain',
-                    desc: 'Description',
-                  },
-                  body: [
-                    {
-                      name: '_ga',
-                      domain: location.hostname,
-                      desc: 'Description 1',
-                    },
-                    {
-                      name: '_gid',
-                      domain: location.hostname,
-                      desc: 'Description 2',
-                    },
-                  ],
-                },
               },
               {
-                title: 'Targeting and Advertising',
+                title: 'Marketing / Targeting',
                 description:
                   'These cookies are used to make advertising messages more relevant to you and your interests. The intention is to display ads that are relevant and engaging for the individual user and thereby more valuable for publishers and third party advertisers.',
                 linkedCategory: 'ads',
@@ -227,7 +178,7 @@ const getConfig = (
               {
                 title: 'More information',
                 description:
-                  'For any queries in relation to my policy on cookies and your choices, please <a href="#contact-page">contact us</a>',
+                  'For more information see our <a href="/privacy-policy" target="_blank">Privacy & Cookie Policy</a> and submit a request via our <a href="/privacy-policy" target="_blank">Data Subject Request (DSAR) Form</a>.',
               },
             ],
           },

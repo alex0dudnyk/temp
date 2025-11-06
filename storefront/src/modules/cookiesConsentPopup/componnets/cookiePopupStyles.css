@@ -49,6 +49,10 @@
     --cc-footer-color: var(--cc-secondary-color);
     --cc-footer-border-color: #e4eaed;
 }
+#cc-main .pm--box {
+    height: auto;
+    max-height: 100%;
+}
 
 #cc-main .cm__desc {
     font-size: 0.875rem;
@@ -74,4 +78,10 @@
 }
 #cc-main .pm__section--toggle {
     background: #fff;
+}
+
+.cm__btn.cm__btn--secondary {
+    background: var(--cc-btn-primary-bg) !important;
+    border: 1px solid var(--cc-btn-primary-border-color) !important;
+    color: var(--cc-btn-primary-color) !important;
 }
