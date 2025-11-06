@@ -5,7 +5,6 @@ import LineItemPrice from "@/modules/common/components/line-item-price"
 import PlaceholderImage from "@/modules/common/icons/placeholder-image"
 import { HttpTypes } from "@medusajs/types"
 import { clx, Container } from "@medusajs/ui"
-import Image from "next/image"
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
@@ -49,13 +48,11 @@ const ItemPreview = ({ item, showBorders = true, currencyCode }: ItemProps) => {
 
         <div className="max-w-[80px] max-h-[80px] w-full h-full bg-[#d9f6e8] rounded-[20px]">
           {item.thumbnail ? (
-            <Image
+            <img
               src={item.thumbnail}
               loading={"lazy"}
               alt={"cart item icon"}
-              width={80}
-              height={80}
-              className={"rounded-[20px]"}
+              className={"rounded-[20px] w-[80px] h-[80px] object-cover"}
             />
           ) : (
             <PlaceholderImage size={80} />
