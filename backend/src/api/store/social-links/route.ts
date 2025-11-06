@@ -1,18 +1,25 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework";
-import { SOCIAL_LINKS_MODULE } from "../../../../modules/social-links";
+import { SOCIAL_LINKS_MODULE } from "../../../modules/social-links";
 
 export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
-  const { sales_channel_id } = req.params;
+  const salesChannelId = (req as any)?.publishable_key_context?.sales_channel_ids?.[0];
+
+  if (!salesChannelId) {
+    return res.status(400).json({
+      message: "No sales channel found in publishable key context"
+    });
+  }
+
   const socialLinksService = req.scope.resolve(SOCIAL_LINKS_MODULE);
 
   const socialLinks = await socialLinksService.listSalesChannelSocialLinks({
-    sales_channel_id,
+    sales_channel_id: salesChannelId,
   });
 
   if (!socialLinks.length) {
     return res.json({
       social_links: {
-        sales_channel_id,
+        sales_channel_id: salesChannelId,
         discord: null,
         telegram: null,
         tiktok: null,
