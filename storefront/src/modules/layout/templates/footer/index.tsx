@@ -2,7 +2,6 @@
 
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import Image from "next/image"
 
 export default function Footer() {
@@ -65,22 +64,13 @@ export default function Footer() {
             • Public FAQs
           </a>
         </div>
-        <div className="right flex gap-4">
-          <button type="button" data-cc="show-preferencesModal">
-            View Preferences Modal
-          </button>
-          <LocalizedClientLink
-            href="/privacy-policy"
-            className="text-[1.25rem]"
-          >
-            Privacy Policy
-          </LocalizedClientLink>
-        </div>
 
         <div className="flex flex-col gap-y-4">
           <span className="text-base font-bold">Cookies & Data Notice</span>
           <span className="underline">
-            See our [Cookie Notice] for details.
+            <button type="button" data-cc="show-preferencesModal">
+              See our [Cookie Notice] for details.
+            </button>
           </span>
         </div>
 
