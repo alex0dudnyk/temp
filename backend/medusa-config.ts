@@ -9,8 +9,9 @@ loadEnv(process.env.NODE_ENV!, process.cwd());
 
 module.exports = defineConfig({
   projectConfig: {
-    databaseUrl: process.env.DATABASE_URL,
-    redisUrl: process.env.REDIS_URL,
+    sessionOptions: { resave: true },
+    databaseUrl: process.env.DATABASE_URL!,
+    redisUrl: process.env.REDIS_URL!,
     // Disable SSL when connecting inside local Docker network
     databaseDriverOptions: {
       ssl: false,
@@ -61,19 +62,19 @@ module.exports = defineConfig({
       },
     },
     [VENDOR_MODULE]: {
-      resolve: "./modules/vendor",
+      resolve: "./src/modules/vendor",
     },
     [COMPANY_MODULE]: {
-      resolve: "./modules/company",
+      resolve: "./src/modules/company",
     },
     [QUOTE_MODULE]: {
-      resolve: "./modules/quote",
+      resolve: "./src/modules/quote",
     },
     [APPROVAL_MODULE]: {
-      resolve: "./modules/approval",
+      resolve: "./src/modules/approval",
     },
     [PRICE_HISTORY_MODULE]: {
-      resolve: "./modules/price-history",
+      resolve: "./src/modules/price-history",
     },
     [Modules.CACHE]: {
       resolve: "@medusajs/medusa/cache-redis",

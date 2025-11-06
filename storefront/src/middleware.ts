@@ -42,9 +42,9 @@ async function getRegionMap(cacheId: string) {
           id: "dev-region",
           name: "Development Region",
           currency_code: "usd",
-          countries: [{ iso_2: "us", name: "United States" }]
+          countries: [{ iso_2: "us", name: "United States" }],
         } as HttpTypes.StoreRegion
-        
+
         regionMapCache.regionMap.set("us", fallbackRegion)
         regionMapCache.regionMapUpdated = Date.now()
       } else {
@@ -110,6 +110,21 @@ async function setCacheId(request: NextRequest, response: NextResponse) {
  * Middleware to handle region selection and cache id.
  */
 export async function middleware(request: NextRequest) {
+  // Normalize PayTabs POST callback to GET to avoid Server Actions origin checks
+  if (
+    request.method === "POST" &&
+    /^\/[a-zA-Z]{2}\/(?:.*\/)?order\/confirmed\//.test(request.nextUrl.pathname)
+  ) {
+    const originHeader = request.headers.get("origin") || ""
+    const isFromPayTabs = /(^https?:\/\/)?secure-global\.paytabs\.com$/i.test(
+      originHeader.replace(/\/$/, "")
+    )
+
+    if (isFromPayTabs) {
+      return NextResponse.redirect(request.nextUrl, 303)
+    }
+  }
+
   const searchParams = request.nextUrl.searchParams
   const cartId = searchParams.get("cart_id")
   const checkoutStep = searchParams.get("step")

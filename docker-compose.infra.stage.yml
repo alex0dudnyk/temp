@@ -1,0 +1,52 @@
+services:
+  # Self-contained stage infra (separate from dev)
+  medusa-postgres:
+    image: postgres:16-alpine
+    container_name: stage-medusa-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: medusa_db
+      POSTGRES_USER: medusa_user
+      POSTGRES_PASSWORD: medusa_password
+    ports:
+      - "15432:5432"
+    volumes:
+      - pgdata_stage:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - yourgoldik-stage-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medusa_user -d medusa_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  medusa-redis:
+    image: redis:7-alpine
+    container_name: stage-medusa-redis
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: redis_secure_password3333
+    command: redis-server --requirepass redis_secure_password3333
+    ports:
+      - "16379:6379"
+    volumes:
+      - redisdata_stage:/data
+    networks:
+      - yourgoldik-stage-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redis_secure_password3333", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata_stage:
+    driver: local
+  redisdata_stage:
+    driver: local
+
+networks:
+  yourgoldik-stage-net:
+    name: yourgoldik-stage-net
+    driver: bridge

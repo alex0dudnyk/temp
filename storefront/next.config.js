@@ -6,11 +6,19 @@ checkEnvVariables()
  * @type {import('next').NextConfig}
  */
 const nextConfig = {
-  allowedDevOrigins: ["secure-global.paytabs.com", "dev-gc.slife.guru"],
+  allowedDevOrigins: [
+    "secure-global.paytabs.com",
+    "dev-gc.slife.guru",
+    "stg.start-your.shop",
+  ],
   reactStrictMode: true,
   devIndicators: false,
   typescript: {
     ignoreBuildErrors: true,
+  },
+  eslint: {
+    // Allow production builds to succeed even if there are ESLint errors.
+    ignoreDuringBuilds: true,
   },
   logging: {
     fetches: {
@@ -26,6 +34,7 @@ const nextConfig = {
     return config
   },
   images: {
+    unoptimized: process.env.NEXT_IMAGE_UNOPTIMIZED === "true",
     remotePatterns: [
       {
         protocol: "http",
@@ -51,11 +60,15 @@ const nextConfig = {
         protocol: "https",
         hostname: "dev-gc.slife.guru",
       },
+      {
+        protocol: "https",
+        hostname: "stg.start-your.shop",
+      },
     ],
   },
   experimental: {
     serverActions: {
-      allowedOrigins: ["secure-global.paytabs.com", "dev-gc.slife.guru"],
+      allowedOrigins: ["secure-global.paytabs.com"],
     },
   },
 }

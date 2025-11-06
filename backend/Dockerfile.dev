@@ -17,36 +17,25 @@ RUN apt-get update && apt-get install -y \
     dos2unix \
     && rm -rf /var/lib/apt/lists/*
 
-# Enable corepack for yarn
-RUN corepack enable
-
 WORKDIR /server
 
 # Dependencies layer
 FROM base as dependencies
 
-# Copy package files first for better layer caching
-COPY package.json ./
-COPY .yarnrc.yml ./
-
-# Copy yarn.lock if it exists, otherwise yarn will create it
-COPY yarn.loc[k] ./
-
-# Install dependencies
-RUN yarn install --network-timeout 20000
-
 # Development layer
 FROM dependencies as development
+
+# Copy package definition files first for better caching
+COPY package.json ./
+COPY package-lock.json ./
+
+# Install dependencies during image build
+RUN npm install --legacy-peer-deps --no-audit
 
 # Copy source code
 COPY . .
 
-# Create uploads directory
-RUN mkdir -p static/uploads
-
-RUN dos2unix start.sh
-
-RUN chmod +x start.sh
+RUN dos2unix start.sh && chmod +x start.sh
 
 # Expose ports
 EXPOSE 9000 7001
