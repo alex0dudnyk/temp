@@ -25,6 +25,11 @@ const sidebarItems: SidebarItem[] = [
     label: 'Orders',
     path: '/orders',
     icon: '📋'
+  },
+  {
+    label: 'Configuration',
+    path: '/configuration',
+    icon: '⚙️'
   }
 ];
 

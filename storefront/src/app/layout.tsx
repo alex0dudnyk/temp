@@ -1,15 +1,15 @@
+import { CookieConsentProvider } from "@/lib/context/cookie-context"
+import { LanguageProvider } from "@/lib/context/language-context"
+import { ThemeProvider } from "@/lib/context/theme-context"
 import { getBaseURL } from "@/lib/util/env"
-import { Toaster } from "@medusajs/ui"
-import { Analytics } from "@vercel/analytics/next"
+import "@/styles/globals.css"
 import "@fontsource/manrope/400.css"
 import "@fontsource/manrope/500.css"
 import "@fontsource/manrope/600.css"
 import "@fontsource/manrope/700.css"
+import { Toaster } from "@medusajs/ui"
+import { Analytics } from "@vercel/analytics/next"
 import { Metadata } from "next"
-import { ThemeProvider } from "@/lib/context/theme-context"
-import { LanguageProvider } from "@/lib/context/language-context"
-import "@/styles/globals.css"
-import { CookieConsentProvider } from "@/lib/context/cookie-context"
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
