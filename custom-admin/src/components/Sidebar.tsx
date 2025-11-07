@@ -1,6 +1,8 @@
 'use client';
-import { Box, HStack, Text, VStack } from '@chakra-ui/react';
+import { logoutAction } from '@/lib/data/customer';
+import { Box, Button, HStack, Text, VStack } from '@chakra-ui/react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 interface SidebarItem {
   label: string;
@@ -29,10 +31,21 @@ const sidebarItems: SidebarItem[] = [
 export default function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Check if current path matches or starts with item path
   const isActive = (itemPath: string) => {
     return pathname === itemPath || pathname.startsWith(itemPath);
+  };
+
+  const handleLogout = async () => {
+    try {
+      setIsLoggingOut(true);
+      await logoutAction();
+    } catch (error) {
+      console.error('Logout error:', error);
+      setIsLoggingOut(false);
+    }
   };
 
   return (
@@ -80,6 +93,19 @@ export default function Sidebar() {
             </HStack>
           </Box>
         ))}
+
+        {/* Logout Button */}
+        <Box mt="auto" pt={4}>
+          <Button
+            width="100%"
+            colorPalette="red"
+            variant="ghost"
+            onClick={handleLogout}
+            loading={isLoggingOut}
+          >
+            🚪 Logout
+          </Button>
+        </Box>
       </VStack>
     </Box>
   );
