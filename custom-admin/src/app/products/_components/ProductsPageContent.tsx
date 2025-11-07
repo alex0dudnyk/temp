@@ -98,10 +98,7 @@ export default function ProductsPageContent() {
                   Image
                 </Table.ColumnHeader>
                 <Table.ColumnHeader textAlign="left">
-                  Product Info
-                </Table.ColumnHeader>
-                <Table.ColumnHeader width="120px" textAlign="center">
-                  Price
+                  Title
                 </Table.ColumnHeader>
                 <Table.ColumnHeader width="100px" textAlign="center">
                   Variants
@@ -155,24 +152,6 @@ export default function ProductsPageContent() {
                       </VStack>
                     </Table.Cell>
 
-                    {/* Price */}
-                    <Table.Cell textAlign="center">
-                      {price ? (
-                        <VStack gap={0}>
-                          <Text fontWeight="bold" fontSize="lg">
-                            {price.amount}
-                          </Text>
-                          <Text fontSize="xs" color="gray.500">
-                            {price.currency}
-                          </Text>
-                        </VStack>
-                      ) : (
-                        <Text fontSize="sm" color="gray.400">
-                          No price
-                        </Text>
-                      )}
-                    </Table.Cell>
-
                     {/* Variants Count */}
                     <Table.Cell textAlign="center">
                       <Badge colorPalette="blue" variant="outline">
@@ -188,7 +167,7 @@ export default function ProductsPageContent() {
 
         <HStack justify="space-between">
           <Button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>Prev</Button>
-          <Text>Showing {products.length} of {count}</Text>
+          <Text>Page {Math.floor(offset / limit) + 1} of {Math.ceil(count / limit)}</Text>
           <Button disabled={offset + products.length >= count} onClick={() => setOffset(offset + limit)}>Next</Button>
         </HStack>
 

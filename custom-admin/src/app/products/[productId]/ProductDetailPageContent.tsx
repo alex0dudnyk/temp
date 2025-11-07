@@ -54,7 +54,7 @@ export default function ProductDetailPage() {
 
     async function fetchProduct() {
       try {
-        const response: any = await medusaFetch(`/store/vendor/products/${productId}?fields=*variants,*variants.prices,*variants.options,*variants.metadata,*images,*options,*options.values,+metadata`);
+        const response: any = await medusaFetch(`/store/vendor/products/${productId}?fields=title,thumbnail,*variants,*variants.prices,*variants.options,*variants.metadata,*images,*options,*options.values,+metadata`);
         setProduct(sortProductVariants(response.product as AdminProduct));
 
         const variantIds: string[] = Array.isArray(response?.product?.variants)
@@ -98,7 +98,7 @@ export default function ProductDetailPage() {
 
     const price = variant.prices[0];
     return {
-      amount: price.amount / 100,
+      amount: price.amount,
       currency: price.currency_code.toUpperCase()
     };
   };
@@ -234,7 +234,7 @@ export default function ProductDetailPage() {
           bg="white"
           p={6}
         >
-          <Grid templateColumns={{ base: "1fr", md: "300px 1fr" }} gap={6}>
+          <Grid templateColumns={{ base: "1fr", md: "100px 1fr" }} gap={6}>
             {/* Product Image */}
             <GridItem>
               <Box w="100px" h="100px">
@@ -276,15 +276,6 @@ export default function ProductDetailPage() {
                     <Text color="gray.600">{product.description}</Text>
                   </Box>
                 )}
-
-                <VStack align="start" gap={2}>
-                  <Text fontSize="sm" color="gray.500">
-                    Created: {product.created_at ? new Date(product.created_at).toLocaleDateString('uk-UA') : 'N/A'}
-                  </Text>
-                  <Text fontSize="sm" color="gray.500">
-                    Updated: {product.updated_at ? new Date(product.updated_at).toLocaleDateString('uk-UA') : 'N/A'}
-                  </Text>
-                </VStack>
               </VStack>
             </GridItem>
           </Grid>
@@ -298,18 +289,11 @@ export default function ProductDetailPage() {
           bg="white"
           overflow="hidden"
         >
-          <Box p={4} bg="gray.50" borderBottomWidth={1}>
-            <Heading size="md" color="gray.700">
-              Product Variants ({product.variants?.length || 0})
-            </Heading>
-          </Box>
-
           {product.variants && product.variants.length > 0 ? (
             <Box overflowX="auto">
               <Table.Root size="md" variant="outline">
                 <Table.Header>
                   <Table.Row>
-                    <Table.ColumnHeader>Product</Table.ColumnHeader>
                     <Table.ColumnHeader>Variant</Table.ColumnHeader>
                     <Table.ColumnHeader>Price</Table.ColumnHeader>
                     <Table.ColumnHeader>Controls</Table.ColumnHeader>
@@ -321,21 +305,14 @@ export default function ProductDetailPage() {
                     return (
                       <Table.Row key={variant.id}>
                         <Table.Cell>
-                          <Text fontWeight="semibold">{product.title}</Text>
-                        </Table.Cell>
-
-                        <Table.Cell>
                           <Text>{variant.title}</Text>
                         </Table.Cell>
 
                         <Table.Cell>
                           {price ? (
-                            <VStack gap={0} align="start">
+                            <VStack textAlign="end" gap={0} align="start">
                               <Text fontWeight="bold">
-                                {price.amount}
-                              </Text>
-                              <Text fontSize="xs" color="gray.500">
-                                {price.currency}
+                                {price.amount}{' '}{price.currency}
                               </Text>
                             </VStack>
                           ) : (
@@ -352,7 +329,6 @@ export default function ProductDetailPage() {
                               <Switch.Root
                                 checked={isVariantOutOfStock(variant)}
                                 onCheckedChange={(details) => {
-                                  console.log('Switch changed:', details);
                                   updateVariantMetadata(variant.id, 'OutOfStock', details.checked);
                                 }}
                                 disabled={updating}

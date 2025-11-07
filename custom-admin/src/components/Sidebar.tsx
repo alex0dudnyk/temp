@@ -11,11 +11,11 @@ interface SidebarItem {
 }
 
 const sidebarItems: SidebarItem[] = [
-  {
-    label: 'Dashboard',
-    path: '/',
-    icon: '🏠'
-  },
+  // {
+  //   label: 'Dashboard',
+  //   path: '/',
+  //   icon: '🏠'
+  // },
   {
     label: 'Products',
     path: '/products',

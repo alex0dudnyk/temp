@@ -152,19 +152,6 @@ export default function OrderDetailPage() {
           <Button onClick={() => router.push('/orders')} variant="outline">
             ← Back to Orders
           </Button>
-
-          <HStack gap={4}>
-            <Badge
-              colorPalette={getOrderStatusColor(order.status)}
-              variant="solid"
-              textTransform="capitalize"
-              fontSize="sm"
-              px={3}
-              py={1}
-            >
-              {order.status}
-            </Badge>
-          </HStack>
         </HStack>
 
         {/* Order Overview */}

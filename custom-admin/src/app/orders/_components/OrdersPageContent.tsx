@@ -237,7 +237,7 @@ export default function OrdersPageContent() {
 
         <HStack justify="space-between">
           <Button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>Prev</Button>
-          <Text>Showing {orders.length} of {count}</Text>
+          <Text>Page {Math.floor(offset / limit) + 1} of {Math.ceil(count / limit)}</Text>
           <Button disabled={offset + orders.length >= count} onClick={() => setOffset(offset + limit)}>Next</Button>
         </HStack>
 
