@@ -192,11 +192,6 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     },
     /*******************  social-links *******************/
     {
-      method: ["GET"],
-      matcher: "/store/vendor/social-links",
-      middlewares: [...authenticateVendor],
-    },
-    {
       method: ["PUT"],
       matcher: "/store/vendor/social-links",
       middlewares: [
