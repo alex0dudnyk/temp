@@ -1,9 +1,10 @@
 import type { MedusaResponse } from "@medusajs/framework";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { AuthenticatedMedusaRequestWithSalesChannelId } from "@starter/types/vendor/req";
+import { GetVendorOrdersParamsType } from "./validators";
 
 export const GET = async (
-  req: AuthenticatedMedusaRequestWithSalesChannelId ,
+  req: AuthenticatedMedusaRequestWithSalesChannelId<GetVendorOrdersParamsType>,
   res: MedusaResponse
 ) => {
   const query = req.scope.resolve(
@@ -19,12 +20,13 @@ export const GET = async (
     fields,
     filters: {
       ...req.filterableFields,
-      // @ts-expect-error Medusa Remote Query accepts this filter at runtime
+      // @ts-ignore - sales_channel_id is a valid filter at runtime
       sales_channel_id: salesChannelId,
     },
     pagination: {
       ...pagination,
       skip: pagination.skip!,
+      order: { created_at: "DESC" },
     },
   });
 

@@ -13,6 +13,8 @@ import { MiddlewareRoute } from "@medusajs/medusa";
 import { createFindParams } from "@medusajs/medusa/api/utils/validators";
 import { AuthenticatedMedusaRequestWithSalesChannelId } from "@starter/types/vendor/req";
 import cors from "cors";
+import { listOrdersTransformQueryConfig, retrieveOrderTransformQueryConfig } from "./orders/query-config";
+import { GetVendorOrdersParams } from "./orders/validators";
 import { UpdateVendorSocialLinks } from "./social-links/validators";
 import { VendorProductListParams, VendorVariantListParams } from "./variants/validators";
 
@@ -175,8 +177,8 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       matcher: "/store/vendor/orders",
       middlewares: [
         validateAndTransformQuery(
-          createFindParams(),
-          {},
+          GetVendorOrdersParams,
+          listOrdersTransformQueryConfig,
         ),
       ],
     },
@@ -185,8 +187,8 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       matcher: "/store/vendor/orders/:id",
       middlewares: [
         validateAndTransformQuery(
-          createFindParams(),
-          {},
+          GetVendorOrdersParams,
+          retrieveOrderTransformQueryConfig,
         ),
       ],
     },
