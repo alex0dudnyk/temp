@@ -132,11 +132,11 @@ export default function OrdersPageContent() {
           <Table.Root size="md" variant="outline">
             <Table.Header position="sticky" top={0} bg="gray.50" zIndex={1}>
               <Table.Row>
-                <Table.ColumnHeader width="160px" textAlign="center">
-                  Date
-                </Table.ColumnHeader>
                 <Table.ColumnHeader textAlign="left">
                   Customer
+                </Table.ColumnHeader>
+                <Table.ColumnHeader width="160px" textAlign="center">
+                  Date
                 </Table.ColumnHeader>
                 <Table.ColumnHeader width="120px" textAlign="center">
                   Payment
@@ -144,7 +144,7 @@ export default function OrdersPageContent() {
                 <Table.ColumnHeader width="120px" textAlign="center">
                   Fulfillment
                 </Table.ColumnHeader>
-                <Table.ColumnHeader width="140px" textAlign="center">
+                <Table.ColumnHeader width="140px" textAlign="right">
                   Order Total
                 </Table.ColumnHeader>
                 <Table.ColumnHeader width="140px" textAlign="center">
@@ -160,13 +160,6 @@ export default function OrdersPageContent() {
                   cursor="pointer"
                   onClick={() => router.push(`/orders/${order.id}`)}
                 >
-                  {/* Date */}
-                  <Table.Cell textAlign="center">
-                    <Text fontSize="sm">
-                      {formatDate(order.created_at)}
-                    </Text>
-                  </Table.Cell>
-
                   {/* Customer */}
                   <Table.Cell>
                     <VStack align="start" gap={1}>
@@ -179,11 +172,19 @@ export default function OrdersPageContent() {
                     </VStack>
                   </Table.Cell>
 
+                  {/* Date */}
+                  <Table.Cell textAlign="center">
+                    <Text fontSize="sm">
+                      {formatDate(order.created_at)}
+                    </Text>
+                  </Table.Cell>
+
                   {/* Payment Status */}
                   <Table.Cell textAlign="center">
                     <Badge
-                      colorPalette={getPaymentStatusColor(order.payment_collections.length > 0 ? order.payment_collections[0].status : 'No Payments Yet')}
-                      variant="solid"
+                      variant="outline"
+                      borderColor="black"
+                      color="black"
                       textTransform="capitalize"
                     >
                       {order.payment_collections.length > 0 ? order.payment_collections[0].status : 'No Payments Yet'}
@@ -193,7 +194,9 @@ export default function OrdersPageContent() {
                   {/* Fulfillment Status */}
                   <Table.Cell textAlign="center">
                     <Badge
-                      variant="solid"
+                      variant="outline"
+                      borderColor="black"
+                      color="black"
                       textTransform="capitalize"
                     >
                       {order.fulfillments.length > 0 ? order.fulfillments[0].provider_id : 'No Fulfillment Yet'}
@@ -201,8 +204,8 @@ export default function OrdersPageContent() {
                   </Table.Cell>
 
                   {/* Order Total */}
-                  <Table.Cell textAlign="center">
-                    <VStack gap={0}>
+                  <Table.Cell textAlign="right">
+                    <VStack gap={0} align="end">
                       <Text fontWeight="bold" fontSize="lg">
                         {formatAmount(order.total, order.currency_code)}
                       </Text>

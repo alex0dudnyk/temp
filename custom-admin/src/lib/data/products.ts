@@ -17,7 +17,7 @@ export const getProducts = async (params: {
     }
 
     const searchParams = new URLSearchParams()
-    searchParams.set("fields", "*variants,*variants.prices,*images")
+    searchParams.set("fields", "title,thumbnail,*variants,*variants.prices,*images")
     searchParams.set("limit", String(params.limit || 20))
     searchParams.set("offset", String(params.offset || 0))
     if (params.q) searchParams.set("q", params.q)

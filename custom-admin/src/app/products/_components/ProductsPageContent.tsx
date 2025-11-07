@@ -44,15 +44,7 @@ export default function ProductsPageContent() {
     };
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'published': return 'green';
-      case 'draft': return 'yellow';
-      case 'proposed': return 'blue';
-      case 'rejected': return 'red';
-      default: return 'gray';
-    }
-  };
+  console.log('products', products);
 
   if (loading) {
     return (
