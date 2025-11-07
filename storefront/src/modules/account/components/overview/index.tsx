@@ -4,6 +4,7 @@ import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
 import { useTheme } from "@/lib/context/theme-context"
 import { useTranslation } from "@/hooks/use-translation"
+import PersonIcon from "@/icons/Person.svg"
 
 type OverviewProps = {
   customer: B2BCustomer | null
@@ -17,7 +18,12 @@ const Overview = ({ customer }: OverviewProps) => {
   return (
     <div data-testid="overview-page-wrapper">
       <div className="hidden small:flex gap-x-5 px-5">
-        <div className="w-[90px] aspect-square rounded-full" style={{ backgroundColor: colors.cardBg }}></div>
+        <div
+          className="w-[90px] aspect-square rounded-full border-4 border-black/10 grid place-items-center"
+          style={{ backgroundColor: colors.cardBg, color: colors.primary }}
+        >
+          <PersonIcon style={{ zoom: 1.25 }} />
+        </div>
 
         <div>
           <h1 className="text-2xl font-bold mb-[15px]" style={{ color: colors.primary }}>
