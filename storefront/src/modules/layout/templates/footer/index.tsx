@@ -3,6 +3,7 @@
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
 import Image from "next/image"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 
 export default function Footer() {
   const { t } = useTranslation()
@@ -29,16 +30,16 @@ export default function Footer() {
 
         <div className="flex flex-col gap-y-[10px] max-w-[272px]">
           <span className="text-base font-bold mb-[6px]">Legal & Compliance Links</span>
-          <a href="#" className="underline">•	Terms of Service</a>
+          <LocalizedClientLink target="_blank" href="/terms" className="underline">• Terms of Service</LocalizedClientLink>
           <a href="#" className="underline">•	Refund, Dispute & Buyer Protection Policy</a>
           <a href="#" className="underline">•	Delivery & Fulfilment Policy</a>
           <a href="#" className="underline">•	Return & Warranty Policy</a>
           <a href="#" className="underline">•	Prohibited Items & Restricted Activities Policy</a>
           <a href="#" className="underline">•	AML & CFT Policy (Statement Version)</a>
           <a href="#" className="underline">•	Sanctions & Fraud Compliance Statement</a>
-          <a href="#" className="underline whitespace-nowrap">•	Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)</a>
+          <LocalizedClientLink target="_blank" href="/privacy-policy" className="underline">• Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)</LocalizedClientLink>
           <a href="#" className="underline">•	User Instructions</a>
-          <a href="#" className="underline">•	Public FAQs</a>
+          <LocalizedClientLink target="_blank" href="/faq" className="underline">• Public FAQs</LocalizedClientLink>
         </div>
 
         <div className="flex flex-col gap-y-4">
