@@ -12,6 +12,7 @@ import {
   Heading,
   Image,
   Spinner,
+  Switch,
   Table,
   Text,
   VStack
@@ -236,7 +237,7 @@ export default function ProductDetailPage() {
           <Grid templateColumns={{ base: "1fr", md: "300px 1fr" }} gap={6}>
             {/* Product Image */}
             <GridItem>
-              <Box w="100%" h="300px">
+              <Box w="100px" h="100px">
                 {product.thumbnail ? (
                   <Image
                     src={product.thumbnail}
@@ -269,15 +270,6 @@ export default function ProductDetailPage() {
                   {product.title}
                 </Heading>
 
-                <HStack gap={4}>
-                  <Text fontSize="sm" color="gray.600">
-                    <strong>Handle:</strong> {product.handle}
-                  </Text>
-                  <Text fontSize="sm" color="gray.600">
-                    <strong>ID:</strong> {product.id}
-                  </Text>
-                </HStack>
-
                 {product.description && (
                   <Box>
                     <Text fontWeight="semibold" mb={2}>Description:</Text>
@@ -287,48 +279,12 @@ export default function ProductDetailPage() {
 
                 <VStack align="start" gap={2}>
                   <Text fontSize="sm" color="gray.500">
-                    Created: {new Date(product.created_at).toLocaleDateString()}
+                    Created: {product.created_at ? new Date(product.created_at).toLocaleDateString('uk-UA') : 'N/A'}
                   </Text>
                   <Text fontSize="sm" color="gray.500">
-                    Updated: {new Date(product.updated_at).toLocaleDateString()}
+                    Updated: {product.updated_at ? new Date(product.updated_at).toLocaleDateString('uk-UA') : 'N/A'}
                   </Text>
                 </VStack>
-
-                {/* Product Metadata Controls */}
-                <Box w="100%">
-                  <Text fontWeight="semibold" mb={3}>Product Controls</Text>
-                  <VStack align="start" gap={3} bg="gray.50" p={4} borderRadius="md">
-                    <HStack gap={4} w="100%">
-                      <input
-                        type="checkbox"
-                        checked={isProductOutOfStock(product)}
-                        onChange={(e) => updateProductMetadata('OutOfStock', e.target.checked)}
-                        disabled={updating}
-                      />
-                      <VStack align="start" gap={0}>
-                        <Text fontSize="sm" fontWeight="medium">Out of Stock</Text>
-                        <Text fontSize="xs" color="gray.500">
-                          Mark this product as out of stock for current vendor channel
-                        </Text>
-                      </VStack>
-                    </HStack>
-
-                    <HStack gap={4} w="100%">
-                      <input
-                        type="checkbox"
-                        checked={isProductNonVisible(product)}
-                        onChange={(e) => updateProductMetadata('NotVisible', e.target.checked)}
-                        disabled={updating}
-                      />
-                      <VStack align="start" gap={0}>
-                        <Text fontSize="sm" fontWeight="medium">Not Visible</Text>
-                        <Text fontSize="xs" color="gray.500">
-                          Hide this product from current vendor channel
-                        </Text>
-                      </VStack>
-                    </HStack>
-                  </VStack>
-                </Box>
               </VStack>
             </GridItem>
           </Grid>
@@ -353,10 +309,9 @@ export default function ProductDetailPage() {
               <Table.Root size="md" variant="outline">
                 <Table.Header>
                   <Table.Row>
-                    <Table.ColumnHeader>Title</Table.ColumnHeader>
-                    <Table.ColumnHeader>SKU</Table.ColumnHeader>
+                    <Table.ColumnHeader>Product</Table.ColumnHeader>
+                    <Table.ColumnHeader>Variant</Table.ColumnHeader>
                     <Table.ColumnHeader>Price</Table.ColumnHeader>
-                    <Table.ColumnHeader>Options</Table.ColumnHeader>
                     <Table.ColumnHeader>Controls</Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
@@ -366,18 +321,11 @@ export default function ProductDetailPage() {
                     return (
                       <Table.Row key={variant.id}>
                         <Table.Cell>
-                          <VStack align="start" gap={1}>
-                            <Text fontWeight="semibold">{variant.title}</Text>
-                            <Text fontSize="xs" color="gray.500" fontFamily="mono">
-                              {variant.id}
-                            </Text>
-                          </VStack>
+                          <Text fontWeight="semibold">{product.title}</Text>
                         </Table.Cell>
 
                         <Table.Cell>
-                          <Text fontFamily="mono" fontSize="sm">
-                            {variant.sku || 'No SKU'}
-                          </Text>
+                          <Text>{variant.title}</Text>
                         </Table.Cell>
 
                         <Table.Cell>
@@ -398,40 +346,40 @@ export default function ProductDetailPage() {
                         </Table.Cell>
 
                         <Table.Cell>
-                          {variant.options && Object.keys(variant.options).length > 0 ? (
-                            <VStack align="start" gap={1}>
-                              {Object.entries(variant.options).map(([key, value]) => (
-                                <Text key={key} fontSize="sm">
-                                  <strong>{key}:</strong> {typeof value === 'object' && value && 'value' in value ? String((value as any).value) : String(value)}
-                                </Text>
-                              ))}
-                            </VStack>
-                          ) : (
-                            <Text fontSize="sm" color="gray.400">
-                              No options
-                            </Text>
-                          )}
-                        </Table.Cell>
-
-                        <Table.Cell>
                           <VStack align="start" gap={2}>
-                            <HStack gap={2}>
-                              <input
-                                type="checkbox"
+                            <HStack justifyContent={"space-between"} width="130px" align="center">
+                              <Text fontSize="sm" minW="80px">Out of Stock:</Text>
+                              <Switch.Root
                                 checked={isVariantOutOfStock(variant)}
-                                onChange={(e) => updateVariantMetadata(variant.id, 'OutOfStock', e.target.checked)}
+                                onCheckedChange={(details) => {
+                                  console.log('Switch changed:', details);
+                                  updateVariantMetadata(variant.id, 'OutOfStock', details.checked);
+                                }}
                                 disabled={updating}
-                              />
-                              <Text fontSize="xs">Out of Stock</Text>
+                                size="sm"
+                              >
+                                <Switch.HiddenInput />
+                                <Switch.Control>
+                                  <Switch.Thumb />
+                                </Switch.Control>
+                              </Switch.Root>
                             </HStack>
-                            <HStack gap={2}>
-                              <input
-                                type="checkbox"
+                            <HStack justifyContent={"space-between"} width="130px" align="center">
+                              <Text fontSize="sm" minW="80px">Not Visible:</Text>
+                              <Switch.Root
                                 checked={isVariantNonVisible(variant)}
-                                onChange={(e) => updateVariantMetadata(variant.id, 'NotVisible', e.target.checked)}
+                                onCheckedChange={(details) => {
+                                  console.log('Switch changed:', details);
+                                  updateVariantMetadata(variant.id, 'NotVisible', details.checked);
+                                }}
                                 disabled={updating}
-                              />
-                              <Text fontSize="xs">Not Visible</Text>
+                                size="sm"
+                              >
+                                <Switch.HiddenInput />
+                                <Switch.Control>
+                                  <Switch.Thumb />
+                                </Switch.Control>
+                              </Switch.Root>
                             </HStack>
                           </VStack>
                         </Table.Cell>

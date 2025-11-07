@@ -13,7 +13,7 @@ export default function OrdersPageContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const [limit, setLimit] = useState(20);
+  const [limit, setLimit] = useState(10);
   const [offset, setOffset] = useState(0);
   const [count, setCount] = useState(0);
 
@@ -132,9 +132,6 @@ export default function OrdersPageContent() {
           <Table.Root size="md" variant="outline">
             <Table.Header position="sticky" top={0} bg="gray.50" zIndex={1}>
               <Table.Row>
-                <Table.ColumnHeader width="120px" textAlign="center">
-                  Order #
-                </Table.ColumnHeader>
                 <Table.ColumnHeader width="160px" textAlign="center">
                   Date
                 </Table.ColumnHeader>
@@ -163,13 +160,6 @@ export default function OrdersPageContent() {
                   cursor="pointer"
                   onClick={() => router.push(`/orders/${order.id}`)}
                 >
-                  {/* Order Number */}
-                  <Table.Cell textAlign="center">
-                    <Text fontFamily="mono" fontWeight="semibold">
-                      #{order.display_id}
-                    </Text>
-                  </Table.Cell>
-
                   {/* Date */}
                   <Table.Cell textAlign="center">
                     <Text fontSize="sm">

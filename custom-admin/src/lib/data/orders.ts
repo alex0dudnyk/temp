@@ -21,7 +21,7 @@ export const getOrders = async (params: {
       "fields",
       "total,currency_code,display_id,*customer,*payment_collections,*fulfillments,*items,*summary,created_at"
     )
-    searchParams.set("limit", String(params.limit || 20))
+    searchParams.set("limit", String(params.limit || 10))
     searchParams.set("offset", String(params.offset || 0))
     if (params.q) searchParams.set("q", params.q)
 

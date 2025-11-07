@@ -185,9 +185,6 @@ export default function OrderDetailPage() {
 
                 <VStack align="start" gap={2}>
                   <Text fontSize="sm" color="gray.600">
-                    <strong>Order ID:</strong> {order.id}
-                  </Text>
-                  <Text fontSize="sm" color="gray.600">
                     <strong>Created:</strong> {formatDate(order.created_at)}
                   </Text>
                   <Text fontSize="sm" color="gray.600">
@@ -293,9 +290,6 @@ export default function OrderDetailPage() {
                           </Text>
                           <Text fontSize="xs" color="gray.500">
                             {item.variant_title || 'Default Variant'}
-                          </Text>
-                          <Text fontSize="xs" color="gray.500" fontFamily="mono">
-                            SKU: {item.variant_sku || 'N/A'}
                           </Text>
                         </VStack>
                       </Table.Cell>

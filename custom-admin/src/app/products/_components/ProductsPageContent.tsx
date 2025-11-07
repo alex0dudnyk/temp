@@ -114,9 +114,6 @@ export default function ProductsPageContent() {
                 <Table.ColumnHeader width="100px" textAlign="center">
                   Variants
                 </Table.ColumnHeader>
-                <Table.ColumnHeader width="120px" textAlign="center">
-                  Status
-                </Table.ColumnHeader>
               </Table.Row>
             </Table.Header>
             <Table.Body>
@@ -163,12 +160,6 @@ export default function ProductsPageContent() {
                         <Text fontWeight="semibold" fontSize="md">
                           {product.title}
                         </Text>
-                        <Text fontSize="sm" color="gray.600" fontFamily="mono">
-                          {product.handle}
-                        </Text>
-                        <Text fontSize="xs" color="gray.500">
-                          ID: {product.id}
-                        </Text>
                       </VStack>
                     </Table.Cell>
 
@@ -194,17 +185,6 @@ export default function ProductsPageContent() {
                     <Table.Cell textAlign="center">
                       <Badge colorPalette="blue" variant="outline">
                         {product.variants?.length || 0} variants
-                      </Badge>
-                    </Table.Cell>
-
-                    {/* Status */}
-                    <Table.Cell textAlign="center">
-                      <Badge
-                        colorPalette={getStatusColor(product.status)}
-                        variant="solid"
-                        textTransform="capitalize"
-                      >
-                        {product.status}
                       </Badge>
                     </Table.Cell>
                   </Table.Row>
