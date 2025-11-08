@@ -1,9 +1,9 @@
 import { listApprovals } from "@/lib/data/approvals"
 import AccountNav from "@/modules/account/components/account-nav"
+import Overview from "@/modules/account/components/overview"
 import { B2BCustomer } from "@/types"
 import { ApprovalStatusType, ApprovalType } from "@/types/approval"
 import React from "react"
-import Overview from "@/modules/account/components/overview"
 
 interface AccountLayoutProps {
   customer: B2BCustomer | null
@@ -15,7 +15,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = async ({
   children,
 }) => {
   let numPendingApprovals = 0
-  
+
   // Only fetch approvals for B2B admin customers
   if (customer?.employee?.is_admin) {
     const { carts_with_approvals } = await listApprovals({
@@ -27,9 +27,9 @@ const AccountLayout: React.FC<AccountLayoutProps> = async ({
 
   return (
     <div className="flex-1" data-testid="account-page">
-      <div className="flex-1 h-full max-w-[1300px] mx-auto flex flex-col">
+      <div className="flex-1 h-full max-w-fit mx-auto flex flex-col">
         {customer && <Overview customer={customer} />}
-        <div className="grid grid-cols-1 small:grid-cols-[240px_1fr] gap-x-5 py-12">
+        <div className="grid grid-cols-1 small:grid-cols-[240px_790px] gap-x-5 py-12">
           <div>
             {customer && (
               <AccountNav
