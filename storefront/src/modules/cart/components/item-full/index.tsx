@@ -90,7 +90,7 @@ const ItemFull = ({
     }
   }
 
-  const maxQuantity = item.variant?.inventory_quantity ?? 100
+  const maxQuantity = item.variant?.inventory_quantity ?? 8000
   const coinsPerPack =
     (item.variant?.metadata?.required_quantity as number) ?? 1
   const coins = +quantity * coinsPerPack
