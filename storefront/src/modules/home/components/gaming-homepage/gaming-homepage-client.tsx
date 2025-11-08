@@ -16,6 +16,8 @@ import { useCallback, useEffect, useState } from "react"
 // import CollectionSwitcher from "../collection-switcher"
 import DynamicOptionSelector from "../dynamic-option-selector"
 import ProductCard from "../product-card"
+import SkeletonProductCard from "@/modules/skeletons/components/skeleton-product-card"
+import SkeletonDynamicOptionSelector from "@/modules/skeletons/components/skeleton-dynamic-option-selector"
 
 const allowedOptions: string[] = ["Platform"]
 
@@ -36,7 +38,8 @@ export default function GamingHomepageClient({
     string | null
   >(null)
   const [products, setProducts] = useState<HttpTypes.StoreProduct[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [timeoutReached, setTimeoutReached] = useState(false)
   const [variantPriceHistory, setVariantPriceHistory] = useState<
     Record<string, any[][]>
   >({})
@@ -142,6 +145,14 @@ export default function GamingHomepageClient({
 
     loadProducts()
   }, [selectedCollectionId, region.id])
+
+  useEffect(() => {
+    if (loading) {
+      setTimeoutReached(false)
+      const timer = setTimeout(() => setTimeoutReached(true), 2000)
+      return () => clearTimeout(timer)
+    }
+  }, [loading])
 
   useEffect(() => {
     const allVariants = products.flatMap((product) => {
@@ -335,10 +346,15 @@ export default function GamingHomepageClient({
       />
       <div className="pt-5 pb-10 bg-gray-900 theme-product-list">
         <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
-          {loading ? (
-            <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">
-              <div className="text-white text-center">Loading products...</div>
-            </div>
+          {loading && !timeoutReached ? (
+            <>
+              <SkeletonDynamicOptionSelector />
+              <div className="flex flex-col gap-6">
+                {Array.from({ length: 2 }).map((_, idx) => (
+                  <SkeletonProductCard key={idx} />
+                ))}
+              </div>
+            </>
           ) : products.length > 0 && filteredProducts.length > 0 ? (
             <div className="flex flex-col gap-6">
               {filteredProducts.map((product) => {
