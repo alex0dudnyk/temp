@@ -206,7 +206,7 @@ export function CartProvider({
 
         return {
           ...prev,
-          item_subtotal: optimisticTotal || 0,
+          item_subtotal: Number(optimisticTotal?.toFixed(2)) || 0,
           items: optimisticItems,
         }
       })
@@ -264,7 +264,7 @@ export function CartProvider({
 
         return {
           ...prev,
-          item_subtotal: optimisticTotal || 0,
+          item_subtotal: Number(optimisticTotal?.toFixed(2)) || 0,
           items: optimisticItems,
         }
       })
@@ -340,8 +340,6 @@ export function isOptimisticItemId(id: string) {
 }
 
 function calculateCartTotal(cartItems: StoreCartLineItem[]) {
-  return (
-    cartItems.reduce((acc, item) => acc + item.unit_price * item.quantity, 0) ||
-    0
-  )
+  const cartTotal = cartItems.reduce((acc, item) => acc + item.unit_price * item.quantity, 0) || 0;
+  return Number(cartTotal.toFixed(2));
 }
