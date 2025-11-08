@@ -19,10 +19,10 @@ const Overview = ({ customer }: OverviewProps) => {
     <div data-testid="overview-page-wrapper">
       <div className="hidden small:flex gap-x-5 px-5">
         <div
-          className="flex items-center justify-center w-[90px] aspect-square rounded-full"
-          style={{ backgroundColor: colors.cardBg }}
+          className="w-[90px] aspect-square rounded-full border-4 border-black/10 grid place-items-center"
+          style={{ backgroundColor: colors.cardBg, color: colors.primary }}
         >
-          <PersonIcon width={24} height={24} />
+          <PersonIcon style={{ zoom: 1.25 }} />
         </div>
 
         <div>

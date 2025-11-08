@@ -2,6 +2,7 @@
 
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import Image from "next/image"
 
 export default function Footer() {
@@ -33,9 +34,13 @@ export default function Footer() {
           <span className="text-base font-bold mb-[6px]">
             Legal & Compliance Links
           </span>
-          <a href="#" className="underline">
+          <LocalizedClientLink
+            target="_blank"
+            href="/terms"
+            className="underline"
+          >
             • Terms of Service
-          </a>
+          </LocalizedClientLink>
           <a href="#" className="underline">
             • Refund, Dispute & Buyer Protection Policy
           </a>
@@ -54,15 +59,23 @@ export default function Footer() {
           <a href="#" className="underline">
             • Sanctions & Fraud Compliance Statement
           </a>
-          <a href="#" className="underline whitespace-nowrap">
+          <LocalizedClientLink
+            target="_blank"
+            href="/privacy-policy"
+            className="underline"
+          >
             • Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)
-          </a>
+          </LocalizedClientLink>
           <a href="#" className="underline">
             • User Instructions
           </a>
-          <a href="#" className="underline">
+          <LocalizedClientLink
+            target="_blank"
+            href="/faq"
+            className="underline"
+          >
             • Public FAQs
-          </a>
+          </LocalizedClientLink>
         </div>
 
         <div className="flex flex-col gap-y-4">

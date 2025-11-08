@@ -41,37 +41,18 @@ const OrderCard = ({ order }: OrderCardProps) => {
   return (
     <>
       <div
-        className="p-[15px] rounded-[20px] border"
+        className="p-[20px] rounded-[20px] border max-w-[792px]"
         style={{
-          backgroundColor: colors.cardBg,
-          borderColor: colors.cardBorder,
+          backgroundColor: expanded ? colors.header : colors.cardBg,
         }}
       >
-        <div className="flex small:flex-row flex-col small:justify-between small:items-center gap-y-2 items-start">
-          <div className="flex items-center gap-x-10 w-[205px]">
-            <div
-              className="flex rounded-[20px] w-[60px] h-[60px]"
-              style={{
-                backgroundColor: `hsl(from ${colors.accentDark} h s l / 0.1)`,
-              }}
-            >
-              <Image
-                src="/coin.png"
-                alt="Coins"
-                className="h-full w-full object-cover object-center"
-                draggable={false}
-                width={60}
-                height={60}
-              />
-            </div>
-
-            <span
-              data-testid="order-display-id"
-              style={{ color: colors.primary }}
-            >
-              № {order.display_id}
-            </span>
-          </div>
+        <div className="grid grid-cols-[1fr_1fr_1fr_2fr_auto] items-center gap-y-2">
+          <span
+            data-testid="order-display-id"
+            style={{ color: colors.primary }}
+          >
+            № {order.display_id}
+          </span>
 
           <span className="flex items-center" data-testid="order-created-at">
             {createdAt.toLocaleDateString("de-DE", {
@@ -83,59 +64,58 @@ const OrderCard = ({ order }: OrderCardProps) => {
           <span className="font-bold text-black/50">{order.status}</span>
 
           <div
-            className="flex gap-x-4 w-[300px] font-bold"
-            style={{
-              color: colors.primary,
-              justifyContent: isRTL ? "justify-end" : "justify-start",
-            }}
+            className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-4 font-bold"
+            style={{ color: colors.primary }}
           >
-            <div className="flex items-center">
-              <span className="px-2" data-testid="order-amount">
-                {convertToLocale({
-                  amount: order.total,
-                  currency_code: order.currency_code,
-                })}
-              </span>
+            <span className="px-2" data-testid="order-amount">
+              {convertToLocale({
+                amount: order.total,
+                currency_code: order.currency_code,
+              })}
+            </span>
+            <span className="font-normal text-black/20">l</span>
+            <span className="px-2">{`${numberOfLines} ${
+              numberOfLines > 1 ? "items" : "item"
+            }`}</span>
+          </div>
 
-              <div
-                className="p-5 cursor-pointer hover:opacity-40 transition"
-                onClick={() => setExpanded((v) => !v)}
-                role="button"
-                aria-expanded={expanded}
-                aria-label={
-                  expanded ? "Collapse order details" : "Expand order details"
-                }
-                data-testid="order-toggle-details"
-              >
-                <svg
-                  width="17"
-                  height="10"
-                  viewBox="0 0 17 10"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{
-                    transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
-                    transition: "transform 160ms ease",
-                  }}
-                >
-                  <path
-                    d="M16.6621 0.350008C17.1127 0.816803 17.1125 1.57373 16.6621 2.04067L9.3161 9.64982C8.86533 10.1167 8.13467 10.1167 7.6839 9.64982L0.337902 2.04067C-0.11252 1.57373 -0.112749 0.816802 0.337902 0.350007C0.788555 -0.116788 1.5193 -0.116552 1.9701 0.350007L8.5 7.11382L15.0299 0.350008C15.4807 -0.116551 16.2114 -0.116787 16.6621 0.350008Z"
-                    fill="#05295E"
-                  />
-                </svg>
-              </div>
-            </div>
+          <div
+            className="pl-5 cursor-pointer hover:opacity-40 ml-auto"
+            onClick={() => setExpanded((v) => !v)}
+            role="button"
+            aria-expanded={expanded}
+            aria-label={
+              expanded ? "Collapse order details" : "Expand order details"
+            }
+            data-testid="order-toggle-details"
+          >
+            <svg
+              width="17"
+              height="10"
+              viewBox="0 0 17 10"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              style={{
+                transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
+                transition: "transform 160ms ease",
+              }}
+            >
+              <path
+                d="M16.6621 0.350008C17.1127 0.816803 17.1125 1.57373 16.6621 2.04067L9.3161 9.64982C8.86533 10.1167 8.13467 10.1167 7.6839 9.64982L0.337902 2.04067C-0.11252 1.57373 -0.112749 0.816802 0.337902 0.350007C0.788555 -0.116788 1.5193 -0.116552 1.9701 0.350007L8.5 7.11382L15.0299 0.350008C15.4807 -0.116551 16.2114 -0.116787 16.6621 0.350008Z"
+                fill="#05295E"
+              />
+            </svg>
           </div>
         </div>
 
         {/* Expanded details area */}
         <div
-          className={`w-full transition-all duration-200 ${
+          className={`w-full transition-all duration-500 ${
             expanded ? "max-h-[900px] opacity-100" : "max-h-0 opacity-0"
           } overflow-hidden`}
           aria-hidden={!expanded}
         >
-          <div className="m-5 pt-[30px] border-t border-black/10">
+          <div className="mt-5 pt-[30px] border-t border-black/10">
             <div className="flex flex-col gap-y-7 mb-5">
               {order.items?.length ? (
                 order.items.map((item) => (
