@@ -1,7 +1,7 @@
 import { useTranslation } from "@/hooks/use-translation"
+import { MAX_THOUSANDS, MIN_THOUSANDS } from "@/lib/constants"
 import { HttpTypes } from "@medusajs/types"
 import RangeInput from "../range-input"
-import { MAX_THOUSANDS_IN_STOCK, MAX_THOUSANDS, MIN_THOUSANDS } from "@/lib/constants"
 
 const formatQuantity = (quantity: number) => {
   if (quantity >= 1000) {
@@ -21,13 +21,14 @@ const VariantQuantityRangeInput = ({
 }) => {
   const { t } = useTranslation()
 
-  const minQuantity = 1;
-  const maxQuantity = Math.min(variant.inventory_quantity || 0, MAX_THOUSANDS_IN_STOCK)
+  const minQuantity = 1
 
   const requiredQuantity =
     typeof variant.metadata?.required_quantity === "number"
       ? variant.metadata.required_quantity
       : 1
+
+  const maxQuantity = variant.inventory_quantity
 
   // Clamp packs when updating from input (50–8000)
   const handleChange = (value: number) => {
@@ -40,7 +41,7 @@ const VariantQuantityRangeInput = ({
       <RangeInput
         coinsInPack={requiredQuantity}
         minQuantity={minQuantity}
-        maxQuantity={maxQuantity}
+        maxQuantity={MAX_THOUSANDS}
         selectedQuantity={selectedQuantity}
         onChange={handleChange}
       />

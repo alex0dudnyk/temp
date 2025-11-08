@@ -100,6 +100,7 @@ const SalesChannelOwnersPage = () => {
                       </ul>
                     )}
                   </div>
+                  {owners.length === 0 && (
                   <div className="flex items-center gap-2">
                     <Input
                       placeholder="email"
@@ -116,6 +117,7 @@ const SalesChannelOwnersPage = () => {
                       Add owner
                     </Button>
                   </div>
+                  )}
                 </div>
               )}
             </div>

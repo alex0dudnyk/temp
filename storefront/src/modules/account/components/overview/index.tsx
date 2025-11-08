@@ -1,9 +1,10 @@
 "use client"
 
+import { useTranslation } from "@/hooks/use-translation"
+import PersonIcon from "@/icons/Person.svg"
+import { useTheme } from "@/lib/context/theme-context"
 import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
-import { useTheme } from "@/lib/context/theme-context"
-import { useTranslation } from "@/hooks/use-translation"
 
 type OverviewProps = {
   customer: B2BCustomer | null
@@ -17,17 +18,27 @@ const Overview = ({ customer }: OverviewProps) => {
   return (
     <div data-testid="overview-page-wrapper">
       <div className="hidden small:flex gap-x-5 px-5">
-        <div className="w-[90px] aspect-square rounded-full" style={{ backgroundColor: colors.cardBg }}></div>
+        <div
+          className="w-[90px] aspect-square rounded-full border-4 border-black/10 grid place-items-center"
+          style={{ backgroundColor: colors.cardBg, color: colors.primary }}
+        >
+          <PersonIcon style={{ zoom: 1.25 }} />
+        </div>
 
         <div>
-          <h1 className="text-2xl font-bold mb-[15px]" style={{ color: colors.primary }}>
+          <h1
+            className="text-2xl font-bold mb-[15px]"
+            style={{ color: colors.primary }}
+          >
             {customer?.first_name} {customer?.last_name}
           </h1>
 
           <div className="flex text-sm gap-x-10">
-            {customer?.email &&
+            {customer?.email && (
               <div className="flex flex-col gap-y-[5px]">
-                <span className="text-black/70 text-xs">{t('mobileNumber')}</span>
+                <span className="text-black/70 text-xs">
+                  {t("mobileNumber")}
+                </span>
                 <span
                   data-testid="customer-email"
                   data-value={customer?.phone}
@@ -36,11 +47,11 @@ const Overview = ({ customer }: OverviewProps) => {
                   {customer?.phone}
                 </span>
               </div>
-            }
+            )}
 
-            {customer?.email &&
+            {customer?.email && (
               <div className="flex flex-col gap-y-[5px]">
-                <span className="text-black/70 text-xs">{t('email')}</span>
+                <span className="text-black/70 text-xs">{t("email")}</span>
                 <span
                   data-testid="customer-email"
                   data-value={customer?.email}
@@ -49,7 +60,7 @@ const Overview = ({ customer }: OverviewProps) => {
                   {customer?.email}
                 </span>
               </div>
-            }
+            )}
           </div>
         </div>
       </div>
@@ -77,7 +88,7 @@ const getProfileCompletion = (customer: B2BCustomer | null) => {
   }
 
   const billingAddress = customer.addresses?.find(
-    (addr) => addr.is_default_billing,
+    (addr) => addr.is_default_billing
   )
 
   if (billingAddress) {

@@ -21,15 +21,31 @@ function initMedusa(publishableKey?: string) {
     });
 }
 
-export async function bootstrapPublishableKey() {
-    // Отримаємо ключ по customer-сесії і реінціалізуємо SDK з ним
-    // const resp = await medusa.client.fetch("/customer/publishable-key");
-    const resp = { publishable_key: "pk_14306e1710174a46744130794dc640ab43946931dfe08ae7ceb3b11d63d387d9" };
-    if (resp?.publishable_key) {
-        addPublishableKey(resp.publishable_key);
+// Helper для отримання publishable key з cookie на client-side
+function getPublishableKeyFromCookie(): string | null {
+    if (typeof document === 'undefined') return null;
+
+    const cookies = document.cookie.split(';');
+    const publishableKeyCookie = cookies.find(c => c.trim().startsWith('_medusa_publishable_key='));
+
+    if (publishableKeyCookie) {
+        return publishableKeyCookie.split('=')[1];
     }
+
+    return null;
 }
 
 export async function medusaFetch<T = any>(path: string, init?: any): Promise<T> {
-    return await medusa.client.fetch(path, init);
+    // Читаємо publishable key з cookie (він доступний з client-side)
+    const publishableKey = getPublishableKeyFromCookie();
+
+    const headers = {
+        ...(init?.headers || {}),
+        ...(publishableKey ? { "x-publishable-api-key": publishableKey } : {}),
+    };
+
+    return await medusa.client.fetch(path, {
+        ...init,
+        headers,
+    });
 }

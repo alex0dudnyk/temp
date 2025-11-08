@@ -1,19 +1,13 @@
-'use client';
+import { getCustomer } from "@/lib/data/customer";
+import { redirect } from "next/navigation";
+import HomePage from "./_components/HomePage";
 
-import { Container, Heading, VStack } from '@chakra-ui/react';
-import { useRouter } from 'next/navigation';
+export default async function Home() {
+  const customer = await getCustomer();
 
-export default function Home() {
-  const router = useRouter();
+  if (!customer) {
+    redirect("/login");
+  }
 
-
-  return (
-    <Container maxW="4xl" py={8}>
-      <VStack gap={6} align="stretch">
-        <Heading size="lg" textAlign="center" color="gray.700">
-          Admin Dashboard
-        </Heading>
-      </VStack>
-    </Container>
-  );
+  return <HomePage />;
 }
