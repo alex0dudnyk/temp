@@ -40,6 +40,8 @@ export default function GamingHomepageClient({
   const [products, setProducts] = useState<HttpTypes.StoreProduct[]>([])
   const [loading, setLoading] = useState(true)
   const [timeoutReached, setTimeoutReached] = useState(false)
+  // Separate loading flag for product cards (changes on every filter/fetch)
+  const [loadingProducts, setLoadingProducts] = useState(true)
   const [variantPriceHistory, setVariantPriceHistory] = useState<
     Record<string, any[][]>
   >({})
@@ -80,6 +82,7 @@ export default function GamingHomepageClient({
 
       try {
         setLoading(true)
+        setLoadingProducts(true)
 
         const { collections: collectionsData } = await listCollections({
           limit: "100",
@@ -144,6 +147,7 @@ export default function GamingHomepageClient({
         setFilteredProducts([])
       } finally {
         setLoading(false)
+        setLoadingProducts(false)
       }
     }
 
@@ -157,6 +161,15 @@ export default function GamingHomepageClient({
       return () => clearTimeout(timer)
     }
   }, [loading])
+
+  // Handle timeout for product loading separately
+  useEffect(() => {
+    if (loadingProducts) {
+      setTimeoutReached(false)
+      const timer = setTimeout(() => setTimeoutReached(true), 2000)
+      return () => clearTimeout(timer)
+    }
+  }, [loadingProducts])
 
   useEffect(() => {
     const allVariants = products.flatMap((product) => {
@@ -196,6 +209,7 @@ export default function GamingHomepageClient({
         .filter(Boolean)
       if (!variantIds.length) {
         setFilteredProducts(buildFilteredProducts(filteredVariants))
+        setLoadingProducts(false)
         return
       }
 
@@ -215,8 +229,10 @@ export default function GamingHomepageClient({
           }))
 
         setFilteredProducts(buildFilteredProducts(visibleAndAdjusted))
+        setLoadingProducts(false)
       } catch {
         setFilteredProducts(buildFilteredProducts(filteredVariants))
+        setLoadingProducts(false)
       }
     })()
 
@@ -258,6 +274,8 @@ export default function GamingHomepageClient({
 
   const handleOptionChange = (optionTitle: string, value: string) => {
     console.log("Option changed:", optionTitle, value)
+    // Trigger product loading skeleton while filtering updates
+    setLoadingProducts(true)
     setSelectedOptions((prev) => ({
       ...prev,
       [optionTitle]: value || undefined,
@@ -334,31 +352,34 @@ export default function GamingHomepageClient({
       {/*  onCollectionChange={handleCollectionChange}*/}
       {/*/>*/}
 
-      <DynamicOptionSelector
-        options={Object.keys(availableOptions)
-          .filter((optionTitle) => allowedOptions.includes(optionTitle))
-          .map((optionTitle) => {
-            const option = {
-              title: optionTitle,
-              values: availableOptions[optionTitle],
-              selectedValue: selectedOptions[optionTitle],
-              onChange: (value: string) =>
-                handleOptionChange(optionTitle, value),
-            }
-            return option
-          })}
-      />
+      {/* Either show skeleton or selector */}
+      {loading && !timeoutReached ? (
+        <SkeletonDynamicOptionSelector />
+      ) : (
+        <DynamicOptionSelector
+          options={Object.keys(availableOptions)
+            .filter((optionTitle) => allowedOptions.includes(optionTitle))
+            .map((optionTitle) => {
+              const option = {
+                title: optionTitle,
+                values: availableOptions[optionTitle],
+                selectedValue: selectedOptions[optionTitle],
+                onChange: (value: string) =>
+                  handleOptionChange(optionTitle, value),
+              }
+              return option
+            })}
+        />
+      )}
+
       <div className="pt-5 pb-10 bg-gray-900 theme-product-list">
         <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
-          {loading && !timeoutReached ? (
-            <>
-              <SkeletonDynamicOptionSelector />
-              <div className="flex flex-col gap-6">
-                {Array.from({ length: 2 }).map((_, idx) => (
-                  <SkeletonProductCard key={idx} />
-                ))}
-              </div>
-            </>
+          {loadingProducts && !timeoutReached ? (
+            <div className="flex flex-col gap-6">
+              {Array.from({ length: 2 }).map((_, idx) => (
+                <SkeletonProductCard key={idx} />
+              ))}
+            </div>
           ) : products.length > 0 && filteredProducts.length > 0 ? (
             <div className="flex flex-col gap-6">
               {filteredProducts.map((product) => {

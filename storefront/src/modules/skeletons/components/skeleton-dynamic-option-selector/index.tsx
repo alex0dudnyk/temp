@@ -3,7 +3,7 @@
 const SkeletonDynamicOptionSelector = () => {
   return (
     <div className="theme-selector-section">
-      <div className="mx-auto max-w-[550px] px-4 sm:px-6 lg:px-0 ml-0 mb-[64px] mt-[64px] overflow-hidden relative">
+      <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0 py-16">
         <div className="flex flex-col items-start gap-4 w-full">
           {/* Title placeholder */}
           <div className="h-[48px] w-48 bg-gray-500 rounded mb-4 sm:mb-0 animate-shimmer" />
