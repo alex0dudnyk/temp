@@ -31,15 +31,27 @@ export const POST = async (req: AuthenticatedMedusaRequest, res: MedusaResponse)
   }
 
   // Заборонити більше ніж один sales_channel на кастомера
-  const { data: existingLinks } = await query.graph({
+  const { data: existingCustomerLinks } = await query.graph({
     entity: "sales_channel_customer",
     fields: ["sales_channel_id"],
     filters: { customer_id: (customer as any).id },
   });
-  if (existingLinks.length > 0) {
+  if (existingCustomerLinks.length > 0) {
     return res.status(409).json({
       message: "Customer is already assigned to a sales channel",
-      existing_sales_channel_id: existingLinks[0].sales_channel_id,
+      existing_sales_channel_id: existingCustomerLinks[0].sales_channel_id,
+    });
+  }
+
+  const { data: existingSalesChannelLinks } = await query.graph({
+    entity: "sales_channel_customer",
+    fields: ["customer_id"],
+    filters: { sales_channel_id },
+  });
+  if (existingSalesChannelLinks.length > 0) {
+    return res.status(409).json({
+      message: "Sales channel already has a vendor assigned",
+      existing_customer_id: existingSalesChannelLinks[0].customer_id,
     });
   }
 

@@ -65,7 +65,11 @@ export default function GamingHomepageClient({
         setSelectedCollectionId(matchingCollection.id)
       } else {
         // Fallback to first collection if no match
-        setSelectedCollectionId(collections[0].id)
+        // hardcoded fifa collection id
+        const fifaCollection = collections.find((c) =>
+          c.title.toLowerCase().includes("fc")
+        )
+        fifaCollection && setSelectedCollectionId(fifaCollection.id)
       }
     }
   }, [theme, collections, selectedCollectionId, getThemeByCollection])

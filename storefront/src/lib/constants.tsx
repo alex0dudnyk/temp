@@ -105,6 +105,5 @@ export const currencySymbolMap: Record<string, string> = {
   uzs: "лв",
 }
 
-export const MAX_THOUSANDS_IN_STOCK = 24000;
-export const MAX_THOUSANDS = 8000;
-export const MIN_THOUSANDS = 50;
+export const MAX_THOUSANDS = 8000
+export const MIN_THOUSANDS = 50

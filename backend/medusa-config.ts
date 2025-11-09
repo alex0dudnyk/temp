@@ -3,6 +3,7 @@ import { APPROVAL_MODULE } from "./src/modules/approval";
 import { COMPANY_MODULE } from "./src/modules/company";
 import { PRICE_HISTORY_MODULE } from "./src/modules/price-history";
 import { QUOTE_MODULE } from "./src/modules/quote";
+import { SOCIAL_LINKS_MODULE } from "./src/modules/social-links";
 import { VENDOR_MODULE } from "./src/modules/vendor";
 
 loadEnv(process.env.NODE_ENV!, process.cwd());
@@ -75,6 +76,9 @@ module.exports = defineConfig({
     },
     [PRICE_HISTORY_MODULE]: {
       resolve: "./src/modules/price-history",
+    },
+    [SOCIAL_LINKS_MODULE]: {
+      resolve: "./src/modules/social-links",
     },
     [Modules.CACHE]: {
       resolve: "@medusajs/medusa/cache-redis",

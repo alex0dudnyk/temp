@@ -4,13 +4,5 @@ import SalesChannelModule from "@medusajs/medusa/sales-channel";
 
 export default defineLink(SalesChannelModule.linkable.salesChannel, {
   linkable: CustomerModule.linkable.customer,
-  isList: true,
+  isList: false,
 });
-
-
-
-
-
-
-
-
