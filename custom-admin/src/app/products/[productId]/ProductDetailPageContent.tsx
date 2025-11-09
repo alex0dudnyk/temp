@@ -335,9 +335,8 @@ export default function ProductDetailPage() {
                                 size="sm"
                               >
                                 <Switch.HiddenInput />
-                                <Switch.Control>
-                                  <Switch.Thumb />
-                                </Switch.Control>
+                                <Switch.Control />
+                                <Switch.Thumb />
                               </Switch.Root>
                             </HStack>
                             <HStack justifyContent={"space-between"} width="130px" align="center">
@@ -352,9 +351,8 @@ export default function ProductDetailPage() {
                                 size="sm"
                               >
                                 <Switch.HiddenInput />
-                                <Switch.Control>
-                                  <Switch.Thumb />
-                                </Switch.Control>
+                                <Switch.Control />
+                                <Switch.Thumb />
                               </Switch.Root>
                             </HStack>
                           </VStack>
