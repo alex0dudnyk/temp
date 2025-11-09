@@ -1,13 +1,14 @@
 import type { MedusaResponse } from "@medusajs/framework";
 import { AuthenticatedMedusaRequestWithSalesChannelId } from "@starter/types/vendor/req";
 import { SOCIAL_LINKS_MODULE } from "../../../../modules/social-links";
+import SocialLinksModuleService from "../../../../modules/social-links/service";
 
 export const GET = async (
   req: AuthenticatedMedusaRequestWithSalesChannelId,
   res: MedusaResponse
 ) => {
   const salesChannelId = req.salesChannelId;
-  const socialLinksService = req.scope.resolve(SOCIAL_LINKS_MODULE);
+  const socialLinksService = req.scope.resolve(SOCIAL_LINKS_MODULE) as SocialLinksModuleService;
 
   const socialLinks = await socialLinksService.listSalesChannelSocialLinks({
     sales_channel_id: salesChannelId,
@@ -36,7 +37,7 @@ export const PUT = async (
 ) => {
   const salesChannelId = req.salesChannelId;
   const { discord, telegram, tiktok, youtube, twitch, instagram } = req.validatedBody as any;
-  const socialLinksService = req.scope.resolve(SOCIAL_LINKS_MODULE);
+  const socialLinksService = req.scope.resolve(SOCIAL_LINKS_MODULE) as SocialLinksModuleService;
 
   const existingSocialLinks = await socialLinksService.listSalesChannelSocialLinks({
     sales_channel_id: salesChannelId,
