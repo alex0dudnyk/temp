@@ -5,7 +5,8 @@ import { useTheme } from "@/lib/context/theme-context"
 import { HttpTypes } from "@medusajs/types"
 import { useFormContext } from "react-hook-form"
 import ThemeButton from "@/modules/common/components/theme-button"
-
+import { useCart } from "@/lib/context/cart-context"
+import { MAX_THOUSANDS } from "@/lib/constants"
 interface GamingProductActionsProps {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
@@ -22,6 +23,10 @@ export default function GamingProductActions({
   const variant = product.variants?.find((v) => v.id === variantId)
   //const variantPrice = getVariantPrice(variant!)
   const requiredQuantity = variant?.metadata?.required_quantity as number
+
+  const { cart } = useCart()
+  const existingQuantity = cart?.items?.find((i) => i.variant?.id === variantId)?.quantity ?? 0
+
 
   const {
     getValues,
@@ -63,7 +68,11 @@ export default function GamingProductActions({
   // }
 
   const isDisabled =
-    isSubmitting || !!errors.price || !!errors.coins || !!errors.packs
+    isSubmitting ||
+    !!errors.price ||
+    !!errors.coins ||
+    !!errors.packs ||
+    existingQuantity + (getValues("packs") || 0) > MAX_THOUSANDS
 
   return (
     <div className="flex flex-col justify-center items-center rounded-[20px] bg-gray-600/30 theme-card p-8 border transition-colors duration-200 h-full">
@@ -83,6 +92,12 @@ export default function GamingProductActions({
         <p>
           Buy {getValues("coins")} {product.type?.value || "Coins"}
         </p>
+        {existingQuantity + (getValues("packs") || 0) > MAX_THOUSANDS && (
+          <p className="text-sm text-red-500 mt-2">
+            You already have {existingQuantity} packs in cart. Max allowed per
+            purchase is {MAX_THOUSANDS}.
+          </p>
+        )}
       </div>
 
       <ThemeButton

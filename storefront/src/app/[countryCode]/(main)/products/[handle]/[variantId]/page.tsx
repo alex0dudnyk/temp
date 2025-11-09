@@ -12,6 +12,8 @@ import GamingProductTemplate from "@/modules/products/templates/gaming-product-t
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { retrieveCart } from "@/lib/data/cart"
+import { CartProvider } from "@/lib/context/cart-context"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -144,12 +146,15 @@ export default async function ProductPage(props: Props) {
 
   return (
     <Suspense fallback={null}>
-      <GamingProductTemplate
-        product={adjustedProduct}
-        region={region}
-        countryCode={params.countryCode}
-        variantId={params.variantId}
-      />
+      {/* Provide cart context for client components */}
+      <CartProvider cart={await retrieveCart().catch(() => null)}>
+        <GamingProductTemplate
+          product={adjustedProduct}
+          region={region}
+          countryCode={params.countryCode}
+          variantId={params.variantId}
+        />
+      </CartProvider>
     </Suspense>
   )
 }
