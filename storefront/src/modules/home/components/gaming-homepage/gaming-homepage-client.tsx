@@ -14,10 +14,9 @@ import { VariantPriceHistory } from "@/types/price-history"
 import { HttpTypes } from "@medusajs/types"
 import { useCallback, useEffect, useState } from "react"
 // import CollectionSwitcher from "../collection-switcher"
+import SkeletonProductCard from "@/modules/skeletons/components/skeleton-product-card"
 import DynamicOptionSelector from "../dynamic-option-selector"
 import ProductCard from "../product-card"
-import SkeletonProductCard from "@/modules/skeletons/components/skeleton-product-card"
-import SkeletonDynamicOptionSelector from "@/modules/skeletons/components/skeleton-dynamic-option-selector"
 
 const allowedOptions: string[] = ["Platform"]
 
@@ -38,7 +37,6 @@ export default function GamingHomepageClient({
     string | null
   >(null)
   const [products, setProducts] = useState<HttpTypes.StoreProduct[]>([])
-  const [loading, setLoading] = useState(true)
   const [timeoutReached, setTimeoutReached] = useState(false)
   // Separate loading flag for product cards (changes on every filter/fetch)
   const [loadingProducts, setLoadingProducts] = useState(true)
@@ -81,7 +79,6 @@ export default function GamingHomepageClient({
       if (!selectedCollectionId) return
 
       try {
-        setLoading(true)
         setLoadingProducts(true)
 
         const { collections: collectionsData } = await listCollections({
@@ -146,7 +143,6 @@ export default function GamingHomepageClient({
         setProducts([])
         setFilteredProducts([])
       } finally {
-        setLoading(false)
         setLoadingProducts(false)
       }
     }
@@ -154,22 +150,22 @@ export default function GamingHomepageClient({
     loadProducts()
   }, [selectedCollectionId, region.id])
 
-  useEffect(() => {
-    if (loading) {
-      setTimeoutReached(false)
-      const timer = setTimeout(() => setTimeoutReached(true), 2000)
-      return () => clearTimeout(timer)
-    }
-  }, [loading])
+  // useEffect(() => {
+  //   if (loading) {
+  //     setTimeoutReached(false)
+  //     const timer = setTimeout(() => setTimeoutReached(true), 2000)
+  //     return () => clearTimeout(timer)
+  //   }
+  // }, [loading])
 
-  // Handle timeout for product loading separately
-  useEffect(() => {
-    if (loadingProducts) {
-      setTimeoutReached(false)
-      const timer = setTimeout(() => setTimeoutReached(true), 2000)
-      return () => clearTimeout(timer)
-    }
-  }, [loadingProducts])
+  // // Handle timeout for product loading separately
+  // useEffect(() => {
+  //   if (loadingProducts) {
+  //     setTimeoutReached(false)
+  //     const timer = setTimeout(() => setTimeoutReached(true), 2000)
+  //     return () => clearTimeout(timer)
+  //   }
+  // }, [loadingProducts])
 
   useEffect(() => {
     const allVariants = products.flatMap((product) => {
@@ -204,6 +200,8 @@ export default function GamingHomepageClient({
     })
 
     ;(async () => {
+      setLoadingProducts(true)
+
       const variantIds = filteredVariants
         .map((v) => v.variant.id!)
         .filter(Boolean)
@@ -232,6 +230,7 @@ export default function GamingHomepageClient({
         setLoadingProducts(false)
       } catch {
         setFilteredProducts(buildFilteredProducts(filteredVariants))
+      } finally {
         setLoadingProducts(false)
       }
     })()
@@ -346,39 +345,29 @@ export default function GamingHomepageClient({
 
   return (
     <>
-      {/*<CollectionSwitcher*/}
-      {/*  collections={collections}*/}
-      {/*  selectedCollectionId={selectedCollectionId}*/}
-      {/*  onCollectionChange={handleCollectionChange}*/}
-      {/*/>*/}
-
-      {/* Either show skeleton or selector */}
-      {loading && !timeoutReached ? (
-        <SkeletonDynamicOptionSelector />
-      ) : (
-        <DynamicOptionSelector
-          options={Object.keys(availableOptions)
-            .filter((optionTitle) => allowedOptions.includes(optionTitle))
-            .map((optionTitle) => {
-              const option = {
-                title: optionTitle,
-                values: availableOptions[optionTitle],
-                selectedValue: selectedOptions[optionTitle],
-                onChange: (value: string) =>
-                  handleOptionChange(optionTitle, value),
-              }
-              return option
-            })}
-        />
-      )}
+      <DynamicOptionSelector
+        options={Object.keys(availableOptions)
+          .filter((optionTitle) => allowedOptions.includes(optionTitle))
+          .map((optionTitle) => {
+            const option = {
+              title: optionTitle,
+              values: availableOptions[optionTitle],
+              selectedValue: selectedOptions[optionTitle],
+              onChange: (value: string) =>
+                handleOptionChange(optionTitle, value),
+            }
+            return option
+          })}
+      />
 
       <div className="pt-5 pb-10 bg-gray-900 theme-product-list">
         <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
           {loadingProducts && !timeoutReached ? (
             <div className="flex flex-col gap-6">
-              {Array.from({ length: 2 }).map((_, idx) => (
+              {/* {Array.from({ length: 2 }).map((_, idx) => (
                 <SkeletonProductCard key={idx} />
-              ))}
+              ))} */}
+              <SkeletonProductCard />
             </div>
           ) : products.length > 0 && filteredProducts.length > 0 ? (
             <div className="flex flex-col gap-6">

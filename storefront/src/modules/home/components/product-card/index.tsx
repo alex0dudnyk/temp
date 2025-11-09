@@ -59,7 +59,7 @@ export default function ProductCard({
   return (
     <div className="grid grid-rows-1 lg:grid-cols-[383fr_257fr] gap-6">
       {/* Product Card */}
-      <div className="bg-gray-600/30 rounded-[20px] p-[20px] border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card flex-1">
+      <div className="shadow-md bg-gray-600/30 rounded-[20px] p-[20px] border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card flex-1">
         <div className="flex flex-col">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-4 mb-7">
