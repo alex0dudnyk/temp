@@ -1,8 +1,8 @@
 "use client"
 
 import { useTheme } from "@/lib/context/theme-context"
+import { getDocumentUrl, legalDocuments } from "@/lib/data/legal-documents"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import { legalDocuments, getDocumentUrl } from "@/lib/data/legal-documents"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -47,7 +47,11 @@ export default function Footer() {
           <a href="#" className="underline">
             • User Instructions
           </a>
-          <LocalizedClientLink target="_blank" href="/faq" className="underline">
+          <LocalizedClientLink
+            target="_blank"
+            href="/faq"
+            className="underline"
+          >
             • Public FAQs
           </LocalizedClientLink>
         </div>
@@ -73,10 +77,25 @@ export default function Footer() {
           </span>
           <div className="flex gap-x-[19px] items-center mb-8">
             <Image src="/visa.png" alt="Visa" width={49} height={16} />
-            <Image src="/mastercard.png" alt="Mastercard" width={32} height={20} />
+            <Image
+              src="/mastercard.png"
+              alt="Mastercard"
+              width={32}
+              height={20}
+            />
             <Image src="/paytabs.png" alt="Visa" width={80} height={24} />
-            <Image src="/applepay.png" alt="Mastercard" width={48} height={20} />
-            <Image src="/googlepay.png" alt="Mastercard" width={48} height={20} />
+            <Image
+              src="/applepay.png"
+              alt="Mastercard"
+              width={48}
+              height={20}
+            />
+            <Image
+              src="/googlepay.png"
+              alt="Mastercard"
+              width={48}
+              height={20}
+            />
           </div>
           <a href="" className="underline mb-8">
             See Prohibited Items & Restricted Activities Policy
