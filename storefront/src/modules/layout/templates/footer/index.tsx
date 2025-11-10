@@ -2,6 +2,7 @@
 
 import { useTheme } from "@/lib/context/theme-context"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import { legalDocuments, getDocumentUrl } from "@/lib/data/legal-documents"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -33,30 +34,16 @@ export default function Footer() {
           <span className="text-base font-bold mb-[6px]">
             Legal & Compliance Links
           </span>
-          <Link target="_blank" href="/docs/TERMS OF SERVICE.pdf" className="underline">
-            • Terms of Service
-          </Link>
-          <Link target="_blank" href="/docs/REFUND, DISPUTE & BUYER PROTECTION POLICY.pdf" className="underline">
-            • Refund, Dispute & Buyer Protection Policy
-          </Link>
-          <Link target="_blank" href="/docs/DELIVERY & FULFILMENT POLICY.pdf" className="underline">
-            • Delivery & Fulfilment Policy
-          </Link>
-          <Link target="_blank" href="/docs/RETURN & WARRANTY POLICY.pdf" className="underline">
-            • Return & Warranty Policy
-          </Link>
-          <Link target="_blank" href="/docs/PROHIBITED ITEMS & RESTRICTED ACTIVITIES POLICY.pdf" className="underline">
-            • Prohibited Items & Restricted Activities Policy
-          </Link>
-          <Link target="_blank" href="/docs/ANTI-MONEY LAUNDERING AND COUNTER-TERRORIST FINANCING (AML & CFT) STATEMENT.pdf" className="underline">
-            • AML & CFT Policy (Statement Version)
-          </Link>
-          <Link target="_blank" href="/docs/SANCTIONS & FRAUD COMPLIANCE STATEMENT.pdf" className="underline">
-            • Sanctions & Fraud Compliance Statement
-          </Link>
-          <Link target="_blank" href="/docs/PRIVACY & COOKIE POLICY (Including Exhibit 1 – Cookie Notice).pdf" className="underline">
-            • Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)
-          </Link>
+          {legalDocuments.map((doc) => (
+            <Link
+              key={doc.filename}
+              target="_blank"
+              href={getDocumentUrl(doc.filename)}
+              className="underline"
+            >
+              • {doc.label}
+            </Link>
+          ))}
           <a href="#" className="underline">
             • User Instructions
           </a>

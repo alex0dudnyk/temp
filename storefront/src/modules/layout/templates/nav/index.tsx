@@ -3,9 +3,9 @@ import { retrieveCustomer } from "@/lib/data/customer"
 import { getSocialLinks } from "@/lib/data/social-links"
 import AccountButton from "@/modules/account/components/account-button"
 import CartButton from "@/modules/cart/components/cart-button"
+import { NavClient } from "@/modules/layout/components/nav-client"
 import SkeletonAccountButton from "@/modules/skeletons/components/skeleton-account-button"
 import SkeletonCartButton from "@/modules/skeletons/components/skeleton-cart-button"
-import { NavClient } from "@/modules/layout/components/nav-client"
 import { Suspense } from "react"
 
 export async function NavigationHeader() {
