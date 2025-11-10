@@ -64,7 +64,7 @@ const Shipping: React.FC<ShippingProps> = ({
           level="h2"
           className="flex flex-row text-xl gap-x-2 items-center font-bold"
         >
-          Delivery
+          Delivery Method
         </Heading>
       </div>
       <Container
@@ -76,11 +76,11 @@ const Shipping: React.FC<ShippingProps> = ({
           })
         }
       >
-        <div className="ml-[3px] mb-[12px]">
+        {/* <div className="ml-[3px] mb-[12px]">
           <span className="grey-text font-size-[14px]">
             Choose delivery method
           </span>
-        </div>
+        </div> */}
         <div>
           <RadioGroup value={selectedMethodId} onChange={set}>
             {availableShippingMethods?.map((option, index) => (

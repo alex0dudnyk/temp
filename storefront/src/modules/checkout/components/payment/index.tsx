@@ -183,11 +183,11 @@ const Payment = ({
         </Heading>
       </div>
       <Container className="theme-card rounded-[20px]">
-        <div className="ml-[3px] mb-[12px]">
+        {/* <div className="ml-[3px] mb-[12px]">
           <span className="grey-text font-size-[14px]">
             Choose payment method
           </span>
-        </div>
+        </div> */}
         {!paidByGiftcard && availablePaymentMethods?.length && (
           <>
             <RadioGroup
