@@ -1,3 +1,4 @@
+// typescript
 "use client"
 
 import { updateCustomer } from "@/lib/data/customer"
@@ -5,7 +6,7 @@ import Input from "@/modules/common/components/input"
 import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
 import { clx, toast } from "@medusajs/ui"
-import { MouseEventHandler, useState } from "react"
+import { MouseEventHandler, useEffect, useState } from "react"
 import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
 
@@ -38,15 +39,20 @@ const CancelIcon = ({ className, onClick, title = "Cancel" }: IconProps) => (
   </svg>
 )
 
-type EditSection = "personal" | "contacts" | null
+type EditSection = "personal" | "contacts" | "social" | null
 
-// Local draft type used for UI editing (includes email for UI but email is not sent to API)
+// Local draft type used for UI editing (email remains local, social stored in localStorage)
 type LocalCustomerDraft = {
-  first_name?: string | null;
-  last_name?: string | null;
-  email?: string | null;
-  phone?: string | null;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  phone?: string;
+  telegram?: string;
+  discord?: string;
 }
+
+const SOCIAL_TELEGRAM_KEY = "social_telegram"
+const SOCIAL_DISCORD_KEY = "social_discord"
 
 const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
   const { t } = useTranslation()
@@ -57,15 +63,44 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
   const { first_name, last_name, phone, email } = customer
 
   const [customerData, setCustomerData] = useState<LocalCustomerDraft>({
-    first_name, last_name, phone, email,
+    first_name: first_name ?? undefined,
+    last_name: last_name ?? undefined,
+    phone: phone ?? undefined,
+    email: email ?? undefined,
   })
 
   const [editSection, setEditSection] = useState<EditSection>(null)
 
+  // Initialize social fields from localStorage on mount
+  useEffect(() => {
+    const telegram = typeof window !== "undefined" ? localStorage.getItem(SOCIAL_TELEGRAM_KEY) ?? undefined : undefined
+    const discord = typeof window !== "undefined" ? localStorage.getItem(SOCIAL_DISCORD_KEY) ?? undefined : undefined
+    setCustomerData((prev) => ({ ...prev, telegram, discord }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const handleSave = async () => {
     setIsSaving(true)
 
-    // Build payload with only fields accepted by the backend (exclude email)
+    if (editSection === "social") {
+      // Persist social fields to localStorage only
+      try {
+        if (typeof window !== "undefined") {
+          localStorage.setItem(SOCIAL_TELEGRAM_KEY, customerData.telegram ?? "")
+          localStorage.setItem(SOCIAL_DISCORD_KEY, customerData.discord ?? "")
+        }
+        toast.success(t('customerUpdated'))
+      } catch (e) {
+        toast.error("Error saving social data");
+        console.error(e)
+      } finally {
+        setIsSaving(false)
+        setEditSection(null)
+      }
+      return
+    }
+
+    // Build payload with only fields accepted by the backend (exclude email and social)
     const payload: Partial<HttpTypes.StoreUpdateCustomer> = {
       first_name: customerData.first_name,
       last_name: customerData.last_name,
@@ -84,12 +119,17 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
   }
 
   const handleCancel = () => {
-    // reset local draft to original customer values
+    // reset local draft to original customer values and reload social from localStorage
+    const telegram = typeof window !== "undefined" ? localStorage.getItem(SOCIAL_TELEGRAM_KEY) ?? undefined : undefined
+    const discord = typeof window !== "undefined" ? localStorage.getItem(SOCIAL_DISCORD_KEY) ?? undefined : undefined
+
     setCustomerData({
-      first_name: customer.first_name,
-      last_name: customer.last_name,
-      phone: customer.phone,
-      email: customer.email,
+      first_name: customer.first_name ?? undefined,
+      last_name: customer.last_name ?? undefined,
+      phone: customer.phone ?? undefined,
+      email: customer.email ?? undefined,
+      telegram,
+      discord,
     })
     setEditSection(null)
   }
@@ -289,6 +329,79 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
               >
                 <span>Lorem Ipsum</span>
                 <span>Lorem Ipsum</span>
+              </div>
+            </div>
+
+            {/* Social section - Telegram & Discord */}
+            <span className="flex items-center gap-x-5 mb-4 mt-6">
+              <h3
+                className="text-2xl font-bold"
+                style={{ color: colors?.primary }}
+              >
+                Social
+              </h3>
+
+              {editSection === "social" ? (
+                <div className="flex items-center gap-x-2">
+                  <SaveIcon className="cursor-pointer" onClick={handleSave} />
+                  <CancelIcon
+                    className="cursor-pointer"
+                    onClick={handleCancel}
+                  />
+                </div>
+              ) : (
+                <EditIcon
+                  className="cursor-pointer"
+                  onClick={() => setEditSection("social")}
+                />
+              )}
+            </span>
+
+            <div className="flex gap-x-6 mb-6">
+              <div className="flex flex-col gap-y-[10px] mb-10 text-black/50">
+                <span className="min-w-[130px]">Telegram:</span>
+                <span className="min-w-[130px]">Discord:</span>
+              </div>
+
+              <div
+                className="flex flex-col font-bold gap-y-[10px]"
+                style={{ color: colors?.primary }}
+              >
+                {editSection === "social" ? (
+                  <>
+                    <input
+                      name="telegram"
+                      className="bg-transparent outline-none border-b border-black/20"
+                      value={customerData.telegram || ""}
+                      onChange={(e) =>
+                        setCustomerData({
+                          ...customerData,
+                          telegram: e.target.value,
+                        })
+                      }
+                    />
+                    <input
+                      name="discord"
+                      className="bg-transparent outline-none border-b border-black/20"
+                      value={customerData.discord || ""}
+                      onChange={(e) =>
+                        setCustomerData({
+                          ...customerData,
+                          discord: e.target.value,
+                        })
+                      }
+                    />
+                  </>
+                ) : (
+                  <>
+                    <span className="border-b border-transparent">
+                      {customerData.telegram || "-"}
+                    </span>
+                    <span className="border-b border-transparent">
+                      {customerData.discord || "-"}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
