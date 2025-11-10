@@ -1,13 +1,11 @@
 "use client"
 
-import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import Image from "next/image"
 import Link from "next/link"
 
 export default function Footer() {
-  const { t } = useTranslation()
   const { colors } = useTheme()
 
   return (
@@ -50,15 +48,15 @@ export default function Footer() {
           <Link target="_blank" href="/docs/PROHIBITED ITEMS & RESTRICTED ACTIVITIES POLICY.pdf" className="underline">
             • Prohibited Items & Restricted Activities Policy
           </Link>
-          <a href="#" className="underline">
+          <Link target="_blank" href="/docs/ANTI-MONEY LAUNDERING AND COUNTER-TERRORIST FINANCING (AML & CFT) STATEMENT.pdf" className="underline">
             • AML & CFT Policy (Statement Version)
-          </a>
+          </Link>
           <Link target="_blank" href="/docs/SANCTIONS & FRAUD COMPLIANCE STATEMENT.pdf" className="underline">
             • Sanctions & Fraud Compliance Statement
           </Link>
-          <LocalizedClientLink target="_blank" href="/privacy-policy" className="underline">
+          <Link target="_blank" href="/docs/PRIVACY & COOKIE POLICY (Including Exhibit 1 – Cookie Notice).pdf" className="underline">
             • Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)
-          </LocalizedClientLink>
+          </Link>
           <a href="#" className="underline">
             • User Instructions
           </a>
@@ -88,25 +86,10 @@ export default function Footer() {
           </span>
           <div className="flex gap-x-[19px] items-center mb-8">
             <Image src="/visa.png" alt="Visa" width={49} height={16} />
-            <Image
-              src="/mastercard.png"
-              alt="Mastercard"
-              width={32}
-              height={20}
-            />
+            <Image src="/mastercard.png" alt="Mastercard" width={32} height={20} />
             <Image src="/paytabs.png" alt="Visa" width={80} height={24} />
-            <Image
-              src="/applepay.png"
-              alt="Mastercard"
-              width={48}
-              height={20}
-            />
-            <Image
-              src="/googlepay.png"
-              alt="Mastercard"
-              width={48}
-              height={20}
-            />
+            <Image src="/applepay.png" alt="Mastercard" width={48} height={20} />
+            <Image src="/googlepay.png" alt="Mastercard" width={48} height={20} />
           </div>
           <a href="" className="underline mb-8">
             See Prohibited Items & Restricted Activities Policy
@@ -114,22 +97,6 @@ export default function Footer() {
           <span>© SellMMO Group FZ LLE. All rights reserved</span>
         </div>
       </div>
-
-      {/*<div className="flex justify-between max-w-[1300px] py-8 mx-auto">*/}
-      {/*  <Text className="text-[1.25rem]">*/}
-      {/*    © {new Date().getFullYear()} Gaming Coins. {t('allRightsReserved')}*/}
-      {/*  </Text>*/}
-
-      {/*  <div className="right flex gap-4">*/}
-      {/*    <LocalizedClientLink href="/privacy-policy" className="text-[1.25rem]">*/}
-      {/*      Privacy Policy*/}
-      {/*    </LocalizedClientLink>*/}
-
-      {/*    <LocalizedClientLink href="/terms" className="text-[1.25rem]">*/}
-      {/*      Terms of Service*/}
-      {/*    </LocalizedClientLink>*/}
-      {/*  </div>*/}
-      {/*</div>*/}
     </footer>
   )
 }
