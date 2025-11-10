@@ -345,9 +345,13 @@ export default function GamingHomepageClient({
       onChange: (value: string) => handleOptionChange(optionTitle, value),
     }))
 
+  const shouldShowSkeletonSelector =
+    collections.length === 0 ||
+    (loadingProducts && Object.keys(availableOptions).length === 0)
+
   return (
     <>
-      {collections.length === 0 || loadingProducts ? (
+      {shouldShowSkeletonSelector ? (
         <SkeletonDynamicOptionSelector />
       ) : (
         <DynamicOptionSelector options={filteredOptions} />
