@@ -34,13 +34,13 @@ const Overview = ({ customer }: OverviewProps) => {
           </h1>
 
           <div className="flex text-sm gap-x-10">
-            {customer?.email && (
+            {customer?.phone && (
               <div className="flex flex-col gap-y-[5px]">
                 <span className="text-black/70 text-xs">
                   {t("mobileNumber")}
                 </span>
                 <span
-                  data-testid="customer-email"
+                  data-testid="customer-phone"
                   data-value={customer?.phone}
                   style={{ color: colors.primary }}
                 >

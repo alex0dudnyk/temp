@@ -3,8 +3,6 @@
 import Login from "@/modules/account/components/login"
 import Register from "@/modules/account/components/register"
 import { HttpTypes } from "@medusajs/types"
-import { clx } from "@medusajs/ui"
-import Image from "next/image"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
@@ -51,7 +49,7 @@ const LoginTemplate = ({ regions }: { regions: HttpTypes.StoreRegion[] }) => {
   }
 
   return (
-    <div className="flex justify-center items-center p-4 small:p-0 h-[calc(100vh-85px)] page-background">
+    <div className="flex justify-center items-center p-4 small:p-0 h-[calc(100vh)] page-background">
       {currentView === LOGIN_VIEW.LOG_IN ? (
         <Login setCurrentView={updateView} />
       ) : (

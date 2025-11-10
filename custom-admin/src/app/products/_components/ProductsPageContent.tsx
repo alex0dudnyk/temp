@@ -75,6 +75,10 @@ export default function ProductsPageContent() {
     );
   }
 
+  const totalPages = Math.ceil(count / limit);
+  const hasMultiplePages = totalPages > 1;
+  const currentPage = Math.floor(offset / limit) + 1;
+
   return (
     <Container maxW="7xl" py={8}>
       <VStack gap={6} align="stretch">
@@ -165,11 +169,11 @@ export default function ProductsPageContent() {
           </Table.Root>
         </Box>
 
-        <HStack justify="space-between">
-          <Button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>Prev</Button>
-          <Text>Page {Math.floor(offset / limit) + 1} of {Math.ceil(count / limit)}</Text>
-          <Button disabled={offset + products.length >= count} onClick={() => setOffset(offset + limit)}>Next</Button>
-        </HStack>
+          <HStack justify="center" gap={8}>
+            {hasMultiplePages && <Button disabled={currentPage === 1} onClick={() => setOffset((currentPage - 2) * limit)}>Prev</Button>}
+            <Text>Page {currentPage} of {totalPages}</Text>
+            {hasMultiplePages && <Button disabled={currentPage >= totalPages} onClick={() => setOffset(currentPage * limit)}>Next</Button>}
+          </HStack>
 
         {products.length === 0 && (
           <Flex justify="center" align="center" minH="200px">

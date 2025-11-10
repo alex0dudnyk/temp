@@ -1,8 +1,8 @@
 "use client"
 
 import { useTranslation } from "@/hooks/use-translation"
-import { CustomNativeInput } from "@/lib/form"
 import { MAX_THOUSANDS, MIN_THOUSANDS } from "@/lib/constants"
+import { CustomNativeInput } from "@/lib/form"
 import { GamingProductInfo_FormSchema } from "@/lib/schemas"
 import { buildPureDigit, normalizeCoins, normalizePrice } from "@/lib/util"
 import { getVariantPrice } from "@/lib/util/get-variant-price"
@@ -59,7 +59,9 @@ export default function GamingProductInfo({
   const packs = watch("packs")
 
   const handleCoinsChange = (e: any) => {
-    const thousandsRaw = +buildPureDigit(e.target.value || e.currentTarget.value)
+    const thousandsRaw = +buildPureDigit(
+      e.target.value || e.currentTarget.value
+    )
     if (isNaN(thousandsRaw)) return
     const thousands = Math.min(thousandsRaw, MAX_THOUSANDS)
     const nextCoins = thousands * 1000
@@ -69,7 +71,8 @@ export default function GamingProductInfo({
     const raw = e.target.value || e.currentTarget.value
     const numeric = Number(raw)
     if (!isNaN(numeric)) {
-      const maxPriceAllowed = (MAX_THOUSANDS * 1000 / requiredQuantity) * packPrice
+      const maxPriceAllowed =
+        ((MAX_THOUSANDS * 1000) / requiredQuantity) * packPrice
       const clampedPrice = Math.min(numeric, maxPriceAllowed)
       setValue("price", clampedPrice)
     } else if (raw === "") {
@@ -108,8 +111,10 @@ export default function GamingProductInfo({
     if (isNaN(userPrice) || packPrice === 0) return
 
     // Clamp price based on thousands limits
-    const minPriceAllowed = (MIN_THOUSANDS * 1000 / requiredQuantity) * packPrice
-    const maxPriceAllowed = (MAX_THOUSANDS * 1000 / requiredQuantity) * packPrice
+    const minPriceAllowed =
+      ((MIN_THOUSANDS * 1000) / requiredQuantity) * packPrice
+    const maxPriceAllowed =
+      ((MAX_THOUSANDS * 1000) / requiredQuantity) * packPrice
     userPrice = Math.min(Math.max(userPrice, minPriceAllowed), maxPriceAllowed)
 
     const data = {
@@ -170,7 +175,7 @@ export default function GamingProductInfo({
               }}
               className="
       flex items-center justify-center text-center bg-transparent border-none outline-none
-      [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
+      [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield] custom-input
     "
             />
 
@@ -193,7 +198,7 @@ export default function GamingProductInfo({
                   }}
                   className="
           flex items-center justify-center text-center bg-transparent border-none outline-none w-full pr-6
-          [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
+          [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield] custom-input
         "
                 />
               </div>

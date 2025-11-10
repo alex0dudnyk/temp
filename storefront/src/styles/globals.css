@@ -985,9 +985,11 @@ body {
   .fc-theme input,
   .fc-theme select,
   .fc-theme textarea {
-    background: var(--fc-card-bg) !important;
-    color: var(--fc-text) !important;
-    border-color: var(--fc-card-border) !important;
+    &:not(.custom-input) {
+      background: var(--fc-card-bg) !important;
+      color: var(--fc-text) !important;
+      border-color: var(--fc-card-border) !important;
+    }
   }
 
   .wow-theme input,
@@ -1153,7 +1155,7 @@ body {
     --bg-base: var(--fc-bg) !important;
     --bg-subtle: var(--fc-card-bg) !important;
     --bg-component: var(--fc-card-bg) !important;
-    --bg-overlay: var(--fc-card-bg) !important;
+    /* --bg-overlay: var(--fc-card-bg) !important; */
     --bg-field: var(--fc-card-bg) !important;
     --fg-base: var(--fc-text) !important;
     --fg-subtle: var(--fc-text) !important;
@@ -1321,9 +1323,11 @@ body {
   .fc-theme input[type="number"],
   .fc-theme select,
   .fc-theme textarea {
-    background-color: var(--fc-card-bg) !important;
-    color: var(--fc-text) !important;
-    border-color: var(--fc-card-border) !important;
+    &:not(.custom-input) {
+      background-color: var(--fc-card-bg) !important;
+      color: var(--fc-text) !important;
+      border-color: var(--fc-card-border) !important;
+    }
   }
 
   .wow-theme input,
@@ -1334,9 +1338,11 @@ body {
   .wow-theme input[type="number"],
   .wow-theme select,
   .wow-theme textarea {
-    background-color: var(--wow-card-bg) !important;
-    color: var(--wow-text) !important;
-    border-color: var(--wow-card-border) !important;
+    &:not(.custom-input) {
+      background-color: var(--wow-card-bg) !important;
+      color: var(--wow-text) !important;
+      border-color: var(--wow-card-border) !important;
+    }
   }
 
   /* Override any white backgrounds on inputs */
@@ -1355,12 +1361,12 @@ body {
   }
 
   /* Force override for all input elements */
-  .fc-theme * input {
+  .fc-theme * input:not(.custom-input) {
     background-color: var(--fc-card-bg) !important;
     color: var(--fc-text) !important;
   }
 
-  .wow-theme * input {
+  .wow-theme * input:not(.custom-input) {
     background-color: var(--wow-card-bg) !important;
     color: var(--wow-text) !important;
   }
@@ -1376,14 +1382,14 @@ body {
   }
 
   /* Ultra-aggressive overrides for stubborn inputs */
-  .fc-theme input[style],
+  .fc-theme input[style]:not(.custom-input),
   .fc-theme select[style],
   .fc-theme textarea[style] {
     background-color: var(--fc-card-bg) !important;
     color: var(--fc-text) !important;
   }
 
-  .wow-theme input[style],
+  .wow-theme input[style]:not(.custom-input),
   .wow-theme select[style],
   .wow-theme textarea[style] {
     background-color: var(--wow-card-bg) !important;
@@ -1410,22 +1416,24 @@ body {
   }
 
   /* Target specific Medusa UI input classes */
-  .fc-theme [class*="input"],
   .fc-theme [class*="Input"],
   .fc-theme [class*="field"] {
-    background-color: var(--fc-card-bg) !important;
-    color: var(--fc-text) !important;
+    &:not(.custom-input) {
+      background-color: var(--fc-card-bg) !important;
+      color: var(--fc-text) !important;
+    }
   }
 
-  .wow-theme [class*="input"],
   .wow-theme [class*="Input"],
   .wow-theme [class*="field"] {
-    background-color: var(--wow-card-bg) !important;
-    color: var(--wow-text) !important;
+    &:not(.custom-input) {
+      background-color: var(--wow-card-bg) !important;
+      color: var(--wow-text) !important;
+    }
   }
 
   /* Nuclear option - override everything */
-  .fc-theme input,
+  .fc-theme input:not(.custom-input),
   .fc-theme select,
   .fc-theme textarea,
   .fc-theme [role="textbox"],
@@ -1435,7 +1443,7 @@ body {
     border-color: var(--fc-card-border) !important;
   }
 
-  .wow-theme input,
+  .wow-theme input:not(.custom-input),
   .wow-theme select,
   .wow-theme textarea,
   .wow-theme [role="textbox"],
@@ -1709,6 +1717,11 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 100%
+  );
   animation: shimmer 1.5s infinite;
 }

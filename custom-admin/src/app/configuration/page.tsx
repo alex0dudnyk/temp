@@ -1,6 +1,6 @@
 'use client';
 
-import { medusaFetch } from '@/lib/medusa-client';
+import { SocialLinks, getSocialLinks, updateSocialLinks } from '@/lib/data/social-links';
 import {
   Box,
   Button,
@@ -13,15 +13,6 @@ import {
   VStack
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
-
-interface SocialLinks {
-  discord: string | null;
-  telegram: string | null;
-  tiktok: string | null;
-  youtube: string | null;
-  twitch: string | null;
-  instagram: string | null;
-}
 
 export default function ConfigurationPage() {
   const [socialLinks, setSocialLinks] = useState<SocialLinks>({
@@ -41,16 +32,17 @@ export default function ConfigurationPage() {
   useEffect(() => {
     async function fetchSocialLinks() {
       try {
-        const response: any = await medusaFetch('/store/vendor/social-links');
-        const links = response?.social_links || {};
-        setSocialLinks({
-          discord: links.discord || '',
-          telegram: links.telegram || '',
-          tiktok: links.tiktok || '',
-          youtube: links.youtube || '',
-          twitch: links.twitch || '',
-          instagram: links.instagram || ''
-        });
+        const links = await getSocialLinks();
+        if (links) {
+          setSocialLinks({
+            discord: links.discord || '',
+            telegram: links.telegram || '',
+            tiktok: links.tiktok || '',
+            youtube: links.youtube || '',
+            twitch: links.twitch || '',
+            instagram: links.instagram || ''
+          });
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch social links');
       } finally {
@@ -74,20 +66,15 @@ export default function ConfigurationPage() {
     setErrorMessage(null);
 
     try {
-      const dataToSend = Object.fromEntries(
-        Object.entries(socialLinks).map(([key, value]) => [
-          key,
-          value === '' ? null : value
-        ])
-      );
+      const result = await updateSocialLinks(socialLinks);
 
-      await medusaFetch('/store/vendor/social-links', {
-        method: 'PUT',
-        body: dataToSend
-      });
-
-      setSuccessMessage('Social links updated successfully!');
-      setTimeout(() => setSuccessMessage(null), 3000);
+      if (result.success) {
+        setSuccessMessage('Social links updated successfully!');
+        setTimeout(() => setSuccessMessage(null), 3000);
+      } else {
+        setErrorMessage(result.error || 'Failed to update social links');
+        setTimeout(() => setErrorMessage(null), 5000);
+      }
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to update social links');
       setTimeout(() => setErrorMessage(null), 5000);
@@ -124,7 +111,7 @@ export default function ConfigurationPage() {
 
   return (
     <Container maxW="3xl" py={8}>
-      <VStack gap={8} align="stretch">
+      <VStack gap={4} align="stretch">
         <Box textAlign="center">
           <Heading size="lg" color="gray.700" mb={2}>
             Configuration
@@ -178,9 +165,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('discord', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your Discord server invite link
-              </Text>
             </Box>
 
             <Box>
@@ -191,9 +175,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('telegram', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your Telegram channel or group link
-              </Text>
             </Box>
 
             <Box>
@@ -204,9 +185,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('tiktok', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your TikTok profile link
-              </Text>
             </Box>
 
             <Box>
@@ -217,9 +195,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('youtube', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your YouTube channel link
-              </Text>
             </Box>
 
             <Box>
@@ -230,9 +205,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('twitch', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your Twitch channel link
-              </Text>
             </Box>
 
             <Box>
@@ -243,12 +215,9 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('instagram', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your Instagram profile link
-              </Text>
             </Box>
 
-            <Box pt={4}>
+            <Box>
               <Button
                 colorPalette="blue"
                 size="lg"
