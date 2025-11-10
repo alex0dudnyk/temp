@@ -1,6 +1,6 @@
 'use client';
 
-import { medusaFetch } from '@/lib/medusa-client';
+import { getSocialLinks, updateSocialLinks, SocialLinks } from '@/lib/data/social-links';
 import {
   Box,
   Button,
@@ -13,15 +13,6 @@ import {
   VStack
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
-
-interface SocialLinks {
-  discord: string | null;
-  telegram: string | null;
-  tiktok: string | null;
-  youtube: string | null;
-  twitch: string | null;
-  instagram: string | null;
-}
 
 export default function ConfigurationPage() {
   const [socialLinks, setSocialLinks] = useState<SocialLinks>({
@@ -41,16 +32,17 @@ export default function ConfigurationPage() {
   useEffect(() => {
     async function fetchSocialLinks() {
       try {
-        const response: any = await medusaFetch('/store/vendor/social-links');
-        const links = response?.social_links || {};
-        setSocialLinks({
-          discord: links.discord || '',
-          telegram: links.telegram || '',
-          tiktok: links.tiktok || '',
-          youtube: links.youtube || '',
-          twitch: links.twitch || '',
-          instagram: links.instagram || ''
-        });
+        const links = await getSocialLinks();
+        if (links) {
+          setSocialLinks({
+            discord: links.discord || '',
+            telegram: links.telegram || '',
+            tiktok: links.tiktok || '',
+            youtube: links.youtube || '',
+            twitch: links.twitch || '',
+            instagram: links.instagram || ''
+          });
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch social links');
       } finally {
@@ -74,20 +66,15 @@ export default function ConfigurationPage() {
     setErrorMessage(null);
 
     try {
-      const dataToSend = Object.fromEntries(
-        Object.entries(socialLinks).map(([key, value]) => [
-          key,
-          value === '' ? null : value
-        ])
-      );
+      const result = await updateSocialLinks(socialLinks);
 
-      await medusaFetch('/store/vendor/social-links', {
-        method: 'PUT',
-        body: dataToSend
-      });
-
-      setSuccessMessage('Social links updated successfully!');
-      setTimeout(() => setSuccessMessage(null), 3000);
+      if (result.success) {
+        setSuccessMessage('Social links updated successfully!');
+        setTimeout(() => setSuccessMessage(null), 3000);
+      } else {
+        setErrorMessage(result.error || 'Failed to update social links');
+        setTimeout(() => setErrorMessage(null), 5000);
+      }
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to update social links');
       setTimeout(() => setErrorMessage(null), 5000);
