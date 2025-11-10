@@ -19,8 +19,6 @@ COPY . .
 ARG ENV_FILE=.env
 COPY ${ENV_FILE} ./.env.production
 
-RUN npm install --no-audit --legacy-peer-deps
-
 RUN npm run build
 
 FROM node:20-alpine AS runner

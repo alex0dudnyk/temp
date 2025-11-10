@@ -12,8 +12,9 @@ import {
 } from "@/lib/data/vendor"
 import { VariantPriceHistory } from "@/types/price-history"
 import { HttpTypes } from "@medusajs/types"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 // import CollectionSwitcher from "../collection-switcher"
+import SkeletonDynamicOptionSelector from "@/modules/skeletons/components/skeleton-dynamic-option-selector"
 import SkeletonProductCard from "@/modules/skeletons/components/skeleton-product-card"
 import DynamicOptionSelector from "../dynamic-option-selector"
 import ProductCard from "../product-card"
@@ -37,9 +38,8 @@ export default function GamingHomepageClient({
     string | null
   >(null)
   const [products, setProducts] = useState<HttpTypes.StoreProduct[]>([])
-  const [timeoutReached, setTimeoutReached] = useState(false)
-  // Separate loading flag for product cards (changes on every filter/fetch)
   const [loadingProducts, setLoadingProducts] = useState(true)
+  const loadingStartTime = useRef<number | null>(null)
   const [variantPriceHistory, setVariantPriceHistory] = useState<
     Record<string, any[][]>
   >({})
@@ -53,6 +53,17 @@ export default function GamingHomepageClient({
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string | undefined>
   >({})
+
+  const setLoadingProductsWithDelay = (isLoading: boolean) => {
+    if (isLoading) {
+      loadingStartTime.current = Date.now()
+      setLoadingProducts(true)
+    } else {
+      const elapsed = Date.now() - (loadingStartTime.current || 0)
+      const delay = Math.max(0, 1000 - elapsed)
+      setTimeout(() => setLoadingProducts(false), delay)
+    }
+  }
 
   useEffect(() => {
     if (theme !== null && collections.length > 0 && !selectedCollectionId) {
@@ -79,7 +90,7 @@ export default function GamingHomepageClient({
       if (!selectedCollectionId) return
 
       try {
-        setLoadingProducts(true)
+        setLoadingProductsWithDelay(true)
 
         const { collections: collectionsData } = await listCollections({
           limit: "100",
@@ -143,29 +154,12 @@ export default function GamingHomepageClient({
         setProducts([])
         setFilteredProducts([])
       } finally {
-        setLoadingProducts(false)
+        setLoadingProductsWithDelay(false)
       }
     }
 
     loadProducts()
   }, [selectedCollectionId, region.id])
-
-  // useEffect(() => {
-  //   if (loading) {
-  //     setTimeoutReached(false)
-  //     const timer = setTimeout(() => setTimeoutReached(true), 2000)
-  //     return () => clearTimeout(timer)
-  //   }
-  // }, [loading])
-
-  // // Handle timeout for product loading separately
-  // useEffect(() => {
-  //   if (loadingProducts) {
-  //     setTimeoutReached(false)
-  //     const timer = setTimeout(() => setTimeoutReached(true), 2000)
-  //     return () => clearTimeout(timer)
-  //   }
-  // }, [loadingProducts])
 
   useEffect(() => {
     const allVariants = products.flatMap((product) => {
@@ -200,14 +194,14 @@ export default function GamingHomepageClient({
     })
 
     ;(async () => {
-      setLoadingProducts(true)
+      setLoadingProductsWithDelay(true)
 
       const variantIds = filteredVariants
         .map((v) => v.variant.id!)
         .filter(Boolean)
       if (!variantIds.length) {
         setFilteredProducts(buildFilteredProducts(filteredVariants))
-        setLoadingProducts(false)
+        setLoadingProductsWithDelay(false)
         return
       }
 
@@ -227,11 +221,11 @@ export default function GamingHomepageClient({
           }))
 
         setFilteredProducts(buildFilteredProducts(visibleAndAdjusted))
-        setLoadingProducts(false)
+        setLoadingProductsWithDelay(false)
       } catch {
         setFilteredProducts(buildFilteredProducts(filteredVariants))
       } finally {
-        setLoadingProducts(false)
+        setLoadingProductsWithDelay(false)
       }
     })()
 
@@ -273,8 +267,7 @@ export default function GamingHomepageClient({
 
   const handleOptionChange = (optionTitle: string, value: string) => {
     console.log("Option changed:", optionTitle, value)
-    // Trigger product loading skeleton while filtering updates
-    setLoadingProducts(true)
+    setLoadingProductsWithDelay(true)
     setSelectedOptions((prev) => ({
       ...prev,
       [optionTitle]: value || undefined,
@@ -345,24 +338,28 @@ export default function GamingHomepageClient({
 
   return (
     <>
-      <DynamicOptionSelector
-        options={Object.keys(availableOptions)
-          .filter((optionTitle) => allowedOptions.includes(optionTitle))
-          .map((optionTitle) => {
-            const option = {
-              title: optionTitle,
-              values: availableOptions[optionTitle],
-              selectedValue: selectedOptions[optionTitle],
-              onChange: (value: string) =>
-                handleOptionChange(optionTitle, value),
-            }
-            return option
-          })}
-      />
+      {collections.length === 0 ? (
+        <SkeletonDynamicOptionSelector />
+      ) : (
+        <DynamicOptionSelector
+          options={Object.keys(availableOptions)
+            .filter((optionTitle) => allowedOptions.includes(optionTitle))
+            .map((optionTitle) => {
+              const option = {
+                title: optionTitle,
+                values: availableOptions[optionTitle],
+                selectedValue: selectedOptions[optionTitle],
+                onChange: (value: string) =>
+                  handleOptionChange(optionTitle, value),
+              }
+              return option
+            })}
+        />
+      )}
 
       <div className="pt-5 pb-10 bg-gray-900 theme-product-list">
         <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
-          {loadingProducts && !timeoutReached ? (
+          {loadingProducts ? (
             <div className="flex flex-col gap-6">
               {/* {Array.from({ length: 2 }).map((_, idx) => (
                 <SkeletonProductCard key={idx} />
