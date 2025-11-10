@@ -2,6 +2,23 @@ import { placeOrder } from "@/lib/data/cart"
 import { getBaseURL } from "@/lib/util/env"
 import { NextResponse } from "next/server"
 
+function createRedirectHTML(url: string): string {
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Redirecting...</title>
+  <meta http-equiv="refresh" content="0;url=${url}">
+  <script>
+    window.location.href = ${JSON.stringify(url)};
+  </script>
+</head>
+<body>
+  <p>Redirecting to <a href="${url}">${url}</a>...</p>
+</body>
+</html>`
+}
+
 export async function POST(
   request: Request,
   { params }: { params: { cart_id: string } }
@@ -14,23 +31,39 @@ export async function POST(
     try {
       const response = await placeOrder(cart_id, true)
       if (response.type === "cart") {
-        return NextResponse.redirect(
-          new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
-        )
+        const redirectUrl = new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
+        return new NextResponse(createRedirectHTML(redirectUrl.toString()), {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html",
+          },
+        })
       }
-      return NextResponse.redirect(
-        new URL(`/order/confirmed/${response.order.id}`, getBaseURL())
-      )
+      const redirectUrl = new URL(`/order/confirmed/${response.order.id}`, getBaseURL())
+      return new NextResponse(createRedirectHTML(redirectUrl.toString()), {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html",
+        },
+      })
     } catch (error) {
       console.error(error)
 
-      return NextResponse.redirect(
-        new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
-      )
+      const redirectUrl = new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
+      return new NextResponse(createRedirectHTML(redirectUrl.toString()), {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html",
+        },
+      })
     }
   } else {
-    return NextResponse.redirect(
-      new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
-    )
+    const redirectUrl = new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
+    return new NextResponse(createRedirectHTML(redirectUrl.toString()), {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html",
+      },
+    })
   }
 }
