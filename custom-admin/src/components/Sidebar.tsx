@@ -64,8 +64,10 @@ export default function Sidebar() {
       left={0}
       top={0}
       p={4}
+      display="flex"
+      flexDirection="column"
     >
-      <VStack align="stretch" gap={1}>
+      <VStack align="stretch" gap={1} flex="1">
         {/* Logo/Header */}
         <Box mb={6}>
           <Text fontSize="xl" fontWeight="bold" color="gray.700" textAlign="center">
@@ -98,20 +100,19 @@ export default function Sidebar() {
             </HStack>
           </Box>
         ))}
-
-        {/* Logout Button */}
-        <Box mt="auto" pt={4}>
-          <Button
-            width="100%"
-            colorPalette="red"
-            variant="ghost"
-            onClick={handleLogout}
-            loading={isLoggingOut}
-          >
-            🚪 Logout
-          </Button>
-        </Box>
       </VStack>
+
+      {/* Logout Button */}
+      <Box pt={4}>
+        <Button
+          width="100%"
+          variant="ghost"
+          onClick={handleLogout}
+          loading={isLoggingOut}
+        >
+          Logout
+        </Button>
+      </Box>
     </Box>
   );
 }
