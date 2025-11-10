@@ -31,7 +31,10 @@ export async function POST(
     try {
       const response = await placeOrder(cart_id, true)
       if (response.type === "cart") {
-        const redirectUrl = new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
+        const redirectUrl = new URL(
+          `/payment/retry?cart_id=${cart_id}`,
+          getBaseURL()
+        )
         return new NextResponse(createRedirectHTML(redirectUrl.toString()), {
           status: 200,
           headers: {
@@ -39,7 +42,10 @@ export async function POST(
           },
         })
       }
-      const redirectUrl = new URL(`/order/confirmed/${response.order.id}`, getBaseURL())
+      const redirectUrl = new URL(
+        `/order/confirmed/${response.order.id}`,
+        getBaseURL()
+      )
       return new NextResponse(createRedirectHTML(redirectUrl.toString()), {
         status: 200,
         headers: {
@@ -49,7 +55,10 @@ export async function POST(
     } catch (error) {
       console.error(error)
 
-      const redirectUrl = new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
+      const redirectUrl = new URL(
+        `/payment/retry?cart_id=${cart_id}`,
+        getBaseURL()
+      )
       return new NextResponse(createRedirectHTML(redirectUrl.toString()), {
         status: 200,
         headers: {
@@ -58,7 +67,10 @@ export async function POST(
       })
     }
   } else {
-    const redirectUrl = new URL(`/payment/retry?cart_id=${cart_id}`, getBaseURL())
+    const redirectUrl = new URL(
+      `/payment/retry?cart_id=${cart_id}`,
+      getBaseURL()
+    )
     return new NextResponse(createRedirectHTML(redirectUrl.toString()), {
       status: 200,
       headers: {
