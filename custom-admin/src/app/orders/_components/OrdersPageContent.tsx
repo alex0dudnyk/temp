@@ -128,7 +128,7 @@ export default function OrdersPageContent() {
                 <Table.ColumnHeader width="120px" textAlign="center">
                   Fulfillment
                 </Table.ColumnHeader>
-                <Table.ColumnHeader width="140px" textAlign="right">
+                <Table.ColumnHeader width="160px" textAlign="right">
                   Order Total
                 </Table.ColumnHeader>
                 <Table.ColumnHeader width="140px" textAlign="center">
