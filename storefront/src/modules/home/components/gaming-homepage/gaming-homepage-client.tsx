@@ -336,28 +336,24 @@ export default function GamingHomepageClient({
     [selectedOptions]
   )
 
+  const filteredOptions = Object.keys(availableOptions)
+    .filter((optionTitle) => allowedOptions.includes(optionTitle))
+    .map((optionTitle) => ({
+      title: optionTitle,
+      values: availableOptions[optionTitle],
+      selectedValue: selectedOptions[optionTitle],
+      onChange: (value: string) => handleOptionChange(optionTitle, value),
+    }))
+
   return (
     <>
-      {collections.length === 0 ? (
+      {collections.length === 0 || loadingProducts ? (
         <SkeletonDynamicOptionSelector />
       ) : (
-        <DynamicOptionSelector
-          options={Object.keys(availableOptions)
-            .filter((optionTitle) => allowedOptions.includes(optionTitle))
-            .map((optionTitle) => {
-              const option = {
-                title: optionTitle,
-                values: availableOptions[optionTitle],
-                selectedValue: selectedOptions[optionTitle],
-                onChange: (value: string) =>
-                  handleOptionChange(optionTitle, value),
-              }
-              return option
-            })}
-        />
+        <DynamicOptionSelector options={filteredOptions} />
       )}
 
-      <div className="pt-5 pb-10 bg-gray-900 theme-product-list">
+      <div className="pt-5 pb-10 theme-product-list">
         <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
           {loadingProducts ? (
             <div className="flex flex-col gap-6">
