@@ -480,7 +480,7 @@ export async function setContactDetails(
   try {
     const cartId = getCartId()
     if (!cartId) {
-      throw new Error("No existing cart found when setting contact details")
+      throw new Error("No existing cart found when setting delivery details")
     }
     const data = {
       email: formData.get("email") as string,

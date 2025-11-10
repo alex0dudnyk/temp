@@ -118,6 +118,8 @@ const ContactDetails = ({
     })
   }
 
+  // TODO: we are using the same form for contact details and delivery details, in future we should split them into two different forms as we will save messenger details in the future
+
   return (
     <div>
       <div className="flex flex-col">
@@ -125,7 +127,7 @@ const ContactDetails = ({
           level="h2"
           className="flex flex-row text-xl gap-x-2 items-center font-medium mb-[20px] font-bold"
         >
-          Contact Details
+          Delivery Details
         </Heading>
         <Container className="theme-card p-[30px] rounded-[20px]">
           <ContactDetailsForm
