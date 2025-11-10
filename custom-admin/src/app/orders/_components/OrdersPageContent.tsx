@@ -63,26 +63,10 @@ export default function OrdersPageContent() {
     return Math.round(orderTotal * commissionPercentage) / 100;
   };
 
-  const getPaymentStatusColor = (status: string) => {
-    switch (status) {
-      case 'captured': return 'green';
-      case 'pending': return 'yellow';
-      case 'canceled': return 'red';
-      case 'requires_action': return 'blue';
-      default: return 'gray';
-    }
-  };
 
-  const getFulfillmentStatusColor = (status: string) => {
-    switch (status) {
-      case 'shipped': return 'green';
-      case 'fulfilled': return 'blue';
-      case 'partially_fulfilled': return 'yellow';
-      case 'not_fulfilled': return 'gray';
-      case 'canceled': return 'red';
-      default: return 'gray';
-    }
-  };
+  const totalPages = Math.ceil(count / limit);
+  const hasMultiplePages = totalPages > 1;
+  const currentPage = Math.floor(offset / limit) + 1;
 
   if (loading) {
     return (
@@ -235,11 +219,12 @@ export default function OrdersPageContent() {
           </Table.Root>
         </Box>
 
-        <HStack justify="space-between">
-          <Button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>Prev</Button>
-          <Text>Page {Math.floor(offset / limit) + 1} of {Math.ceil(count / limit)}</Text>
-          <Button disabled={offset + orders.length >= count} onClick={() => setOffset(offset + limit)}>Next</Button>
-        </HStack>
+
+          <HStack justify="center" gap={8}>
+            {hasMultiplePages && <Button disabled={currentPage === 1} onClick={() => setOffset((currentPage - 2) * limit)}>Prev</Button>}
+            <Text>Page {currentPage} of {totalPages}</Text>
+            {hasMultiplePages && <Button disabled={currentPage >= totalPages} onClick={() => setOffset(currentPage * limit)}>Next</Button>}
+          </HStack>
 
         {orders.length === 0 && (
           <Flex justify="center" align="center" minH="200px">

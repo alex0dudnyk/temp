@@ -1,6 +1,6 @@
 'use client';
 
-import { getSocialLinks, updateSocialLinks, SocialLinks } from '@/lib/data/social-links';
+import { SocialLinks, getSocialLinks, updateSocialLinks } from '@/lib/data/social-links';
 import {
   Box,
   Button,
@@ -111,7 +111,7 @@ export default function ConfigurationPage() {
 
   return (
     <Container maxW="3xl" py={8}>
-      <VStack gap={8} align="stretch">
+      <VStack gap={4} align="stretch">
         <Box textAlign="center">
           <Heading size="lg" color="gray.700" mb={2}>
             Configuration
@@ -165,9 +165,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('discord', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your Discord server invite link
-              </Text>
             </Box>
 
             <Box>
@@ -178,9 +175,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('telegram', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your Telegram channel or group link
-              </Text>
             </Box>
 
             <Box>
@@ -191,9 +185,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('tiktok', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your TikTok profile link
-              </Text>
             </Box>
 
             <Box>
@@ -204,9 +195,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('youtube', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your YouTube channel link
-              </Text>
             </Box>
 
             <Box>
@@ -217,9 +205,6 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('twitch', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your Twitch channel link
-              </Text>
             </Box>
 
             <Box>
@@ -230,12 +215,9 @@ export default function ConfigurationPage() {
                 onChange={(e) => handleInputChange('instagram', e.target.value)}
                 size="lg"
               />
-              <Text fontSize="sm" color="gray.500" mt={1}>
-                Your Instagram profile link
-              </Text>
             </Box>
 
-            <Box pt={4}>
+            <Box>
               <Button
                 colorPalette="blue"
                 size="lg"

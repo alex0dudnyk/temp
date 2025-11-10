@@ -64,6 +64,8 @@ export default function OrderDetailPage() {
     });
   };
 
+  console.log('order', order);
+
   const formatAmount = (amount: number, currencyCode: string) => {
     return `${amount} ${currencyCode.toUpperCase()}`;
   };
@@ -73,37 +75,6 @@ export default function OrderDetailPage() {
     const firstName = order.customer.first_name || '';
     const lastName = order.customer.last_name || '';
     return `${firstName} ${lastName}`.trim() || order.customer.email || 'Guest';
-  };
-
-  const getPaymentStatusColor = (status: string) => {
-    switch (status) {
-      case 'captured': return 'green';
-      case 'pending': return 'yellow';
-      case 'canceled': return 'red';
-      case 'requires_action': return 'blue';
-      default: return 'gray';
-    }
-  };
-
-  const getFulfillmentStatusColor = (status: string) => {
-    switch (status) {
-      case 'shipped': return 'green';
-      case 'fulfilled': return 'blue';
-      case 'partially_fulfilled': return 'yellow';
-      case 'not_fulfilled': return 'gray';
-      case 'canceled': return 'red';
-      default: return 'gray';
-    }
-  };
-
-  const getOrderStatusColor = (status: string) => {
-    switch (status) {
-      case 'completed': return 'green';
-      case 'pending': return 'yellow';
-      case 'canceled': return 'red';
-      case 'requires_action': return 'blue';
-      default: return 'gray';
-    }
   };
 
   if (loading) {
@@ -216,7 +187,7 @@ export default function OrderDetailPage() {
                     <strong>Name:</strong> {getCustomerName(order)}
                   </Text>
                   <Text fontSize="sm">
-                    <strong>Email:</strong> {order.email || 'No email'}
+                    <strong>Email:</strong> {order.customer?.email || 'No email'}
                   </Text>
                   {order.customer?.phone && (
                     <Text fontSize="sm">
