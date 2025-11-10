@@ -2,17 +2,28 @@
 
 import { SocialLinks, getSocialLinks, updateSocialLinks } from '@/lib/data/social-links';
 import {
-  Box,
-  Button,
-  Container,
-  Flex,
-  Heading,
-  Input,
-  Spinner,
-  Text,
-  VStack
+    Box,
+    Button,
+    Container,
+    Flex,
+    Heading,
+    Input,
+    Spinner,
+    Text,
+    VStack
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
+
+const isValidUrl = (url: string | null | undefined): boolean => {
+  if (!url || url.trim() === '') return true;
+
+  try {
+    const parsedUrl = new URL(url);
+    return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
 
 export default function ConfigurationPage() {
   const [socialLinks, setSocialLinks] = useState<SocialLinks>({
@@ -28,6 +39,7 @@ export default function ConfigurationPage() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [validationErrors, setValidationErrors] = useState<Partial<Record<keyof SocialLinks, string>>>({});
 
   useEffect(() => {
     async function fetchSocialLinks() {
@@ -58,12 +70,39 @@ export default function ConfigurationPage() {
       ...prev,
       [field]: value
     }));
+
+    if (validationErrors[field]) {
+      setValidationErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
   };
 
   const handleSave = async () => {
-    setSaving(true);
     setSuccessMessage(null);
     setErrorMessage(null);
+
+    const errors: Partial<Record<keyof SocialLinks, string>> = {};
+
+    Object.keys(socialLinks).forEach((key) => {
+      const field = key as keyof SocialLinks;
+      const value = socialLinks[field];
+      if (value && !isValidUrl(value)) {
+        errors[field] = 'Please enter a valid URL (must start with http:// or https://)';
+      }
+    });
+
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
+      setErrorMessage('Please fix validation errors before saving');
+      setTimeout(() => setErrorMessage(null), 5000);
+      return;
+    }
+
+    setValidationErrors({});
+    setSaving(true);
 
     try {
       const result = await updateSocialLinks(socialLinks);
@@ -164,7 +203,13 @@ export default function ConfigurationPage() {
                 value={socialLinks.discord || ''}
                 onChange={(e) => handleInputChange('discord', e.target.value)}
                 size="lg"
+                borderColor={validationErrors.discord ? 'red.300' : undefined}
               />
+              {validationErrors.discord && (
+                <Text color="red.500" fontSize="sm" mt={1}>
+                  {validationErrors.discord}
+                </Text>
+              )}
             </Box>
 
             <Box>
@@ -174,7 +219,13 @@ export default function ConfigurationPage() {
                 value={socialLinks.telegram || ''}
                 onChange={(e) => handleInputChange('telegram', e.target.value)}
                 size="lg"
+                borderColor={validationErrors.telegram ? 'red.300' : undefined}
               />
+              {validationErrors.telegram && (
+                <Text color="red.500" fontSize="sm" mt={1}>
+                  {validationErrors.telegram}
+                </Text>
+              )}
             </Box>
 
             <Box>
@@ -184,7 +235,13 @@ export default function ConfigurationPage() {
                 value={socialLinks.tiktok || ''}
                 onChange={(e) => handleInputChange('tiktok', e.target.value)}
                 size="lg"
+                borderColor={validationErrors.tiktok ? 'red.300' : undefined}
               />
+              {validationErrors.tiktok && (
+                <Text color="red.500" fontSize="sm" mt={1}>
+                  {validationErrors.tiktok}
+                </Text>
+              )}
             </Box>
 
             <Box>
@@ -194,7 +251,13 @@ export default function ConfigurationPage() {
                 value={socialLinks.youtube || ''}
                 onChange={(e) => handleInputChange('youtube', e.target.value)}
                 size="lg"
+                borderColor={validationErrors.youtube ? 'red.300' : undefined}
               />
+              {validationErrors.youtube && (
+                <Text color="red.500" fontSize="sm" mt={1}>
+                  {validationErrors.youtube}
+                </Text>
+              )}
             </Box>
 
             <Box>
@@ -204,7 +267,13 @@ export default function ConfigurationPage() {
                 value={socialLinks.twitch || ''}
                 onChange={(e) => handleInputChange('twitch', e.target.value)}
                 size="lg"
+                borderColor={validationErrors.twitch ? 'red.300' : undefined}
               />
+              {validationErrors.twitch && (
+                <Text color="red.500" fontSize="sm" mt={1}>
+                  {validationErrors.twitch}
+                </Text>
+              )}
             </Box>
 
             <Box>
@@ -214,7 +283,13 @@ export default function ConfigurationPage() {
                 value={socialLinks.instagram || ''}
                 onChange={(e) => handleInputChange('instagram', e.target.value)}
                 size="lg"
+                borderColor={validationErrors.instagram ? 'red.300' : undefined}
               />
+              {validationErrors.instagram && (
+                <Text color="red.500" fontSize="sm" mt={1}>
+                  {validationErrors.instagram}
+                </Text>
+              )}
             </Box>
 
             <Box>

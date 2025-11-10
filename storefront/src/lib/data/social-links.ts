@@ -21,7 +21,7 @@ export const getSocialLinks = async (): Promise<SocialLinks | null> => {
   const next = {
     ...(await getCacheOptions("social-links")),
   }
-
+  // TODO: we should use the cache tag to invalidate the cache when the social links are updated
   try {
     const response = await sdk.client.fetch<{ social_links: SocialLinks }>(
       `/store/social-links`,
@@ -30,7 +30,7 @@ export const getSocialLinks = async (): Promise<SocialLinks | null> => {
         method: "GET",
         headers,
         next,
-        cache: "force-cache",
+        cache: "no-store",
       }
     )
 

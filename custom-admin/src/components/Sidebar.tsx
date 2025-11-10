@@ -27,9 +27,9 @@ const sidebarItems: SidebarItem[] = [
     icon: '📋'
   },
   {
-    label: 'Configuration',
-    path: '/configuration',
-    icon: '⚙️'
+    label: 'Social Media Links',
+    path: '/social-media-links',
+    icon: '💬'
   }
 ];
 
