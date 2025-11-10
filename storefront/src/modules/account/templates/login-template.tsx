@@ -3,8 +3,6 @@
 import Login from "@/modules/account/components/login"
 import Register from "@/modules/account/components/register"
 import { HttpTypes } from "@medusajs/types"
-import { clx } from "@medusajs/ui"
-import Image from "next/image"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 

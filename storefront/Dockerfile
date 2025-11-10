@@ -4,7 +4,7 @@ WORKDIR /store
 
 COPY package.json package-lock.json ./
 
-RUN npm ci --legacy-peer-deps --no-audit
+RUN npm i --legacy-peer-deps --no-audit
 
 
 
@@ -18,8 +18,6 @@ COPY . .
 # Ensure Next.js has env at build-time (for middleware and client bundles)
 ARG ENV_FILE=.env
 COPY ${ENV_FILE} ./.env.production
-
-RUN npm install --no-audit --legacy-peer-deps
 
 RUN npm run build
 

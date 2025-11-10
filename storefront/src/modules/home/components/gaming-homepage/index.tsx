@@ -1,15 +1,15 @@
-import { getProductsById } from "@/lib/data/products"
-import { getRegion } from "@/lib/data/regions"
 import { listCollections } from "@/lib/data/collections"
-import { HttpTypes } from "@medusajs/types"
-import GamingHomepageClient from "./gaming-homepage-client"
+import { getRegion } from "@/lib/data/regions"
 import Hero from "../hero"
+import GamingHomepageClient from "./gaming-homepage-client"
 
 interface GamingHomepageProps {
   countryCode: string
 }
 
-export default async function GamingHomepage({ countryCode }: GamingHomepageProps) {
+export default async function GamingHomepage({
+  countryCode,
+}: GamingHomepageProps) {
   try {
     // Load region
     const region = await getRegion(countryCode)
@@ -27,22 +27,11 @@ export default async function GamingHomepage({ countryCode }: GamingHomepageProp
       fields: "*products",
     })
 
-    if (!collections?.length) {
-      return (
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-white text-xl">No collections found</div>
-        </div>
-      )
-    }
-
     return (
       <div className="min-h-screen">
         <Hero />
-        
-        <GamingHomepageClient
-          collections={collections}
-          region={region}
-        />
+
+        <GamingHomepageClient collections={collections} region={region} />
       </div>
     )
   } catch (error) {

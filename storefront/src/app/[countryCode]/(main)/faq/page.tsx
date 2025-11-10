@@ -1,5 +1,5 @@
-import { Metadata } from "next"
 import FAQTemplate from "@/modules/terms/templates/faq-template"
+import { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Terms Of Service",
@@ -7,7 +7,6 @@ export const metadata: Metadata = {
 }
 
 export default function FAQPage() {
-
   return (
     <div
       className="px-4 small:px-0 min-h-screen page-background pt-[200px]"
