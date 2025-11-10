@@ -4,6 +4,7 @@ import { useTranslation } from "@/hooks/use-translation"
 import { useTheme } from "@/lib/context/theme-context"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import Image from "next/image"
+import Link from "next/link"
 
 export default function Footer() {
   const { t } = useTranslation()
@@ -34,46 +35,34 @@ export default function Footer() {
           <span className="text-base font-bold mb-[6px]">
             Legal & Compliance Links
           </span>
-          <LocalizedClientLink
-            target="_blank"
-            href="/terms"
-            className="underline"
-          >
+          <Link target="_blank" href="/docs/TERMS OF SERVICE.pdf" className="underline">
             • Terms of Service
-          </LocalizedClientLink>
-          <a href="#" className="underline">
+          </Link>
+          <Link target="_blank" href="/docs/REFUND, DISPUTE & BUYER PROTECTION POLICY.pdf" className="underline">
             • Refund, Dispute & Buyer Protection Policy
-          </a>
-          <a href="#" className="underline">
+          </Link>
+          <Link target="_blank" href="/docs/DELIVERY & FULFILMENT POLICY.pdf" className="underline">
             • Delivery & Fulfilment Policy
-          </a>
-          <a href="#" className="underline">
+          </Link>
+          <Link target="_blank" href="/docs/RETURN & WARRANTY POLICY.pdf" className="underline">
             • Return & Warranty Policy
-          </a>
-          <a href="#" className="underline">
+          </Link>
+          <Link target="_blank" href="/docs/PROHIBITED ITEMS & RESTRICTED ACTIVITIES POLICY.pdf" className="underline">
             • Prohibited Items & Restricted Activities Policy
-          </a>
+          </Link>
           <a href="#" className="underline">
             • AML & CFT Policy (Statement Version)
           </a>
-          <a href="#" className="underline">
+          <Link target="_blank" href="/docs/SANCTIONS & FRAUD COMPLIANCE STATEMENT.pdf" className="underline">
             • Sanctions & Fraud Compliance Statement
-          </a>
-          <LocalizedClientLink
-            target="_blank"
-            href="/privacy-policy"
-            className="underline"
-          >
+          </Link>
+          <LocalizedClientLink target="_blank" href="/privacy-policy" className="underline">
             • Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)
           </LocalizedClientLink>
           <a href="#" className="underline">
             • User Instructions
           </a>
-          <LocalizedClientLink
-            target="_blank"
-            href="/faq"
-            className="underline"
-          >
+          <LocalizedClientLink target="_blank" href="/faq" className="underline">
             • Public FAQs
           </LocalizedClientLink>
         </div>
