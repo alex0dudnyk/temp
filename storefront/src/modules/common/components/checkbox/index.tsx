@@ -31,7 +31,7 @@ const CustomCheckbox: React.FC<CheckboxProps> = ({
       checked={checked}
       onChange={onChange}
       disabled={disabled}
-      className={`border w-5 h-5 rounded-md appearance-none checked:bg-[#00D05D] ${
+      className={`border w-5 h-5 rounded-md appearance-none checked:bg-[#00D05D] custom-input ${
         invalid ? "!border-red-500" : "border-[#00D05D]"
       } ${className}`}
       data-testid={dataTestId}

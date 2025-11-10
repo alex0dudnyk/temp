@@ -93,7 +93,7 @@ const RangeInput = ({
             debouncedOnChange(value)
           }
         }}
-        className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
+        className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4 custom-input"
         onMouseEnter={() =>
           setTooltipState((prev) => ({ ...prev, isHovered: true }))
         }
