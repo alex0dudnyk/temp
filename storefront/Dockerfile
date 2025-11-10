@@ -4,7 +4,7 @@ WORKDIR /store
 
 COPY package.json package-lock.json ./
 
-RUN npm ci --legacy-peer-deps --no-audit
+RUN npm i --legacy-peer-deps --no-audit
 
 
 
