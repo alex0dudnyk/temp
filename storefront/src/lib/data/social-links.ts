@@ -20,6 +20,7 @@ export const getSocialLinks = async (): Promise<SocialLinks | null> => {
 
   const next = {
     ...(await getCacheOptions("social-links")),
+    revalidate: 180,
   }
   // TODO: we should use the cache tag to invalidate the cache when the social links are updated
   try {
@@ -30,7 +31,7 @@ export const getSocialLinks = async (): Promise<SocialLinks | null> => {
         method: "GET",
         headers,
         next,
-        cache: "no-store",
+        cache: "force-cache",
       }
     )
 
