@@ -34,16 +34,26 @@ export default function Footer() {
           <span className="text-base font-bold mb-[6px]">
             Legal & Compliance Links
           </span>
-          {legalDocuments.map((doc) => (
-            <Link
-              key={doc.filename}
-              target="_blank"
-              href={getDocumentUrl(doc.filename)}
-              className="underline"
-            >
-              • {doc.label}
-            </Link>
-          ))}
+          <LocalizedClientLink target="_blank" href="/terms" className="underline">
+            • Terms of Service
+          </LocalizedClientLink>
+
+          {Object.entries(legalDocuments)
+            .filter(([key]) => key !== "terms" && key !== "privacy")
+            .map(([key, doc]) => (
+              <Link
+                key={key}
+                target="_blank"
+                href={getDocumentUrl(key)}
+                className="underline"
+              >
+                • {doc.label}
+              </Link>
+            ))}
+
+          <LocalizedClientLink target="_blank" href="/privacy-policy" className="underline">
+            • Privacy & Cookie Policy (incl. Exhibit 1 – Cookie Notice)
+          </LocalizedClientLink>
           <a href="#" className="underline">
             • User Instructions
           </a>
