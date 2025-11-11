@@ -3,6 +3,7 @@ import React, { useEffect, useImperativeHandle, useState } from "react"
 
 import Eye from "@/modules/common/icons/eye"
 import EyeOff from "@/modules/common/icons/eye-off"
+import { useLanguage } from "@/lib/context/language-context"
 
 type InputProps = Omit<
   Omit<React.InputHTMLAttributes<HTMLInputElement>, "size">,
@@ -34,6 +35,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputRef = React.useRef<HTMLInputElement>(null)
     const [showPassword, setShowPassword] = useState(false)
     const [inputType, setInputType] = useState(type)
+    const { isRTL } = useLanguage();
 
     useEffect(() => {
       if (type === "password" && showPassword) {
@@ -59,7 +61,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             placeholder=" "
             required={required}
             className={clx(
-              "pt-4 pb-1 block w-full h-9 px-4 mt-0 bg-ui-bg-field rounded-full appearance-none focus:outline-none focus:ring-0 focus:shadow-borders-interactive-with-active shadow-borders-base hover:bg-ui-bg-field-hover",
+              "pb-1 block w-full h-10 mt-0 bg-ui-bg-field rounded-[10px] appearance-none focus:outline-none focus:ring-0 focus:shadow-borders-interactive-with-active hover:bg-ui-bg-field-hover border border-black/10",
               className
             )}
             {...props}
@@ -68,7 +70,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <label
             htmlFor={name}
             onClick={() => inputRef.current?.focus()}
-            className="flex items-center justify-center mx-3 px-1 transition-all absolute duration-300 top-2 -z-1 origin-0 text-neutral-400"
+            className={`flex items-center justify-center mx-3 px-1 transition-all absolute duration-300 top-[0.65rem] ${isRTL ? "right-0" : "left-0"} -z-1 origin-0 text-neutral-400`}
           >
             {label}
             {required && <span className="text-rose-500">*</span>}
@@ -77,7 +79,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-ui-fg-subtle px-4 focus:outline-none transition-all duration-150 outline-none focus:text-ui-fg-base absolute right-0 top-2"
+              className={`text-ui-fg-subtle px-4 focus:outline-none transition-all duration-150 outline-none focus:text-ui-fg-base absolute ${
+                isRTL ? "left-0" : "right-0"
+              } top-[0.65rem]`}
             >
               {showPassword ? <Eye /> : <EyeOff />}
             </button>

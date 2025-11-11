@@ -17,7 +17,7 @@ export default function CollectionSwitcher({
   onCollectionChange,
 }: CollectionSwitcherProps) {
   const { t } = useTranslation()
-  const { setTheme, getThemeByCollection } = useTheme()
+  const { colors, setTheme, getThemeByCollection } = useTheme()
 
   const handleCollectionSelect = (collectionId: string) => {
     const selectedCollection = collections.find(c => c.id === collectionId)
@@ -35,9 +35,9 @@ export default function CollectionSwitcher({
 
   return (
     <div className="py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-5">
-          <h2 className="text-3xl font-bold sm:text-4xl mb-3">
+      <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
+        <div className="mb-6">
+          <h2 className="text-3xl font-bold sm:text-4xl" style={{ color: colors.primary }}>
             {t('whatAreYouInterestedIn')}
           </h2>
         </div>

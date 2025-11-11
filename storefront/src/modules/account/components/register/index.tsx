@@ -11,6 +11,9 @@ import { Checkbox, Label, RadioGroup, Select, Text } from "@medusajs/ui"
 import { ChangeEvent, useActionState, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslation } from "@/hooks/use-translation"
+import CustomCheckbox from "@/modules/common/components/checkbox"
+import ThemeButton from "@/modules/common/components/theme-button"
+import { useTheme } from "@/lib/context/theme-context"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -68,6 +71,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [formData, setFormData] = useState<FormData>(initialFormData)
   const router = useRouter()
+  const { colors } = useTheme();
 
   useEffect(() => {
     if (message === "success") {
@@ -119,33 +123,14 @@ const Register = ({ setCurrentView, regions }: Props) => {
 
   return (
     <div
-      className="max-w-sm flex flex-col items-start gap-2 my-8"
+      className="max-w-[40rem] w-full h-full flex flex-col justify-center items-center gap-8 my-auto mt-14"
       data-testid="register-page"
     >
-      <Text className="text-4xl text-neutral-950 text-left mb-4">
-        Create your
-        <br />
-        {isB2B ? "company" : "personal"} account.
+      <Text className="text-[2rem] text-primary font-semibold mb-2">
+        {t("registerCTA")}
       </Text>
-      <form className="w-full flex flex-col" action={formAction}>
-        <div className="flex flex-col w-full gap-y-4">
-          <div className="space-y-2">
-            <Label className="text-sm font-medium">Account Type</Label>
-            <RadioGroup
-              value={formData.customer_type}
-              onValueChange={handleSelectChange("customer_type")}
-              className="flex gap-4"
-            >
-              <div className="flex items-center gap-2">
-                <RadioGroup.Item value="B2C" id="b2c" />
-                <Label htmlFor="b2c" className="text-sm">Personal (B2C)</Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <RadioGroup.Item value="B2B" id="b2b" />
-                <Label htmlFor="b2b" className="text-sm">Business (B2B)</Label>
-              </div>
-            </RadioGroup>
-          </div>
+      <form className="w-full max-w-[25rem]" action={formAction}>
+        <div className="flex flex-col w-full gap-y-[10px] mb-20">
           <Input
             label={t('email')}
             name="email"
@@ -153,7 +138,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
             type="email"
             autoComplete="email"
             data-testid="email-input"
-            className="bg-white"
+            className="pt-4 px-4"
             value={formData.email}
             onChange={handleChange}
           />
@@ -163,7 +148,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
             required
             autoComplete="given-name"
             data-testid="first-name-input"
-            className="bg-white"
+            className="pt-4 px-4"
             value={formData.first_name}
             onChange={handleChange}
           />
@@ -173,7 +158,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
             required
             autoComplete="family-name"
             data-testid="last-name-input"
-            className="bg-white"
+            className="pt-4 px-4"
             value={formData.last_name}
             onChange={handleChange}
           />
@@ -184,7 +169,7 @@ const Register = ({ setCurrentView, regions }: Props) => {
               required
               autoComplete="organization"
               data-testid="company-name-input"
-              className="bg-white"
+              className="pt-4 px-4"
               value={formData.company_name}
               onChange={handleChange}
             />
@@ -196,139 +181,51 @@ const Register = ({ setCurrentView, regions }: Props) => {
             type="password"
             autoComplete="new-password"
             data-testid="password-input"
-            className="bg-white"
+            className="pt-4 px-4"
             value={formData.password}
             onChange={handleChange}
           />
-          {isB2B && (
-            <>
-              <Input
-                label={t('companyAddress')}
-                name="company_address"
-                required
-                autoComplete="address"
-                data-testid="company-address-input"
-                className="bg-white"
-                value={formData.company_address}
-                onChange={handleChange}
-              />
-              <Input
-                label={t('companyCity')}
-                name="company_city"
-                required
-                autoComplete="city"
-                data-testid="company-city-input"
-                className="bg-white"
-                value={formData.company_city}
-                onChange={handleChange}
-              />
-              <Input
-                label={t('companyState')}
-                name="company_state"
-                autoComplete="state"
-                data-testid="company-state-input"
-                className="bg-white"
-                value={formData.company_state}
-                onChange={handleChange}
-              />
-              <Input
-                label={t('companyZip')}
-                name="company_zip"
-                required
-                autoComplete="postal-code"
-                data-testid="company-zip-input"
-                className="bg-white"
-                value={formData.company_zip}
-                onChange={handleChange}
-              />
-              <Select
-                name="company_country"
-                required
-                autoComplete="country"
-                data-testid="company-country-input"
-                value={formData.company_country}
-                onValueChange={handleSelectChange("company_country")}
-              >
-                <Select.Trigger className="rounded-full h-10 px-4">
-                  <Select.Value
-                    placeholder={placeholder({
-                      placeholder: t('selectCountry'),
-                      required: true,
-                    })}
-                  />
-                </Select.Trigger>
-                <Select.Content>
-                  {countryNames?.map((country) => (
-                    <Select.Item key={country} value={country}>
-                      {country}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select>
-              <Select
-                name="currency_code"
-                required
-                autoComplete="currency"
-                data-testid="company-currency-input"
-                value={formData.currency_code}
-                onValueChange={handleSelectChange("currency_code")}
-              >
-                <Select.Trigger className="rounded-full h-10 px-4">
-                  <Select.Value
-                    placeholder={placeholder({
-                      placeholder: t('selectCurrency'),
-                      required: true,
-                    })}
-                  />
-                </Select.Trigger>
-                <Select.Content>
-                  {[...new Set(currencies)].map((currency) => (
-                    <Select.Item key={currency} value={currency}>
-                      {currency.toUpperCase()} ({currencySymbolMap[currency]})
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select>
-            </>
-          )}
         </div>
-        <div className="border-b border-neutral-200 my-6" />
+
         <ErrorMessage error={message === "success" ? null : message} data-testid="register-error" />
         <div className="flex items-center gap-2">
-          <Checkbox
+          <CustomCheckbox
             name="terms"
-            id="terms-checkbox"
             data-testid="terms-checkbox"
             checked={termsAccepted}
-            onCheckedChange={(checked) => setTermsAccepted(!!checked)}
-          ></Checkbox>
+            onChange={(checked) => setTermsAccepted(!termsAccepted)}
+            id="terms-checkbox"
+          ></CustomCheckbox>
           <Label
             id="terms-label"
             className="flex items-center text-ui-fg-base !text-xs hover:cursor-pointer !transform-none"
             htmlFor="terms-checkbox"
             data-testid="terms-label"
           >
-            I agree to the terms and conditions.
+            {t('agreement')}
           </Label>
         </div>
-        <SubmitButton
-          className="w-full mt-6"
-          data-testid="register-button"
+        <ThemeButton
+          data-testid="sign-in-button"
+          type="submit"
+          className="mt-[10px] w-full mb-[30px]"
           disabled={!isValid}
         >
-          Register
-        </SubmitButton>
-      </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Already a member?{" "}
-        <button
-          onClick={() => setCurrentView(LOGIN_VIEW.LOG_IN)}
-          className="underline"
-        >
-          Log in
+          {t("register")}
+        </ThemeButton>
+
+        <span className="text-sm" style={{ color: colors.text }} >
+        {t('alreadyMember')}{" "}
+          <button
+            onClick={() => setCurrentView(LOGIN_VIEW.LOG_IN)}
+            style={{color: colors.primaryLighter }}
+            className="underline font-bold"
+          >
+          {t('logIn')}
         </button>
         .
       </span>
+      </form>
     </div>
   )
 }

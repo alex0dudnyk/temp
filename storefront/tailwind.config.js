@@ -24,7 +24,7 @@ module.exports = {
         "2xlarge": "1920px",
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)"],
+        sans: ['Manrope', 'sans-serif'],
       },
       colors: {
         fifa: {

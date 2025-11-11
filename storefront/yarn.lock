@@ -312,6 +312,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/manrope@npm:^5.2.8":
+  version: 5.2.8
+  resolution: "@fontsource/manrope@npm:5.2.8"
+  checksum: 10/6d43bd768a90a283b4fea7318a5f0428e1959939ab1c34469dde328b354ba455949edd9ce475bf25c6a88e9c55b8179ad032b0d488ebb3bab86c043375d8127c
+  languageName: node
+  linkType: hard
+
 "@formatjs/ecma402-abstract@npm:2.3.4":
   version: 2.3.4
   resolution: "@formatjs/ecma402-abstract@npm:2.3.4"
@@ -7936,6 +7943,7 @@ __metadata:
   resolution: "medusa-next@workspace:."
   dependencies:
     "@babel/core": "npm:^7.17.5"
+    "@fontsource/manrope": "npm:^5.2.8"
     "@headlessui/react": "npm:^2.2.0"
     "@hookform/resolvers": "npm:^3.9.0"
     "@medusajs/icons": "npm:2.8.4"

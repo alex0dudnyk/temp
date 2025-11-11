@@ -1,11 +1,31 @@
 "use client"
 
-import { getVariantPrice } from "@/lib/util/get-variant-price"
-import { HttpTypes } from "@medusajs/types"
-import { useState, useEffect } from "react"
-import { useTheme } from "@/lib/context/theme-context"
-import { useQuantity } from "./quantity-context"
 import { useTranslation } from "@/hooks/use-translation"
+import { useTheme } from "@/lib/context/theme-context"
+import { debounce } from "lodash"
+import {
+  getCurrentCoinsPrice,
+  getVariantPrice,
+} from "@/lib/util/get-variant-price"
+import VariantQuantityRangeInput from "@/modules/common/components/variant-quantity-range-input"
+import { HttpTypes } from "@medusajs/types"
+import { useSearchParams } from "next/navigation"
+import { useEffect, useMemo, useState, useCallback, useRef } from "react"
+import { useQuantity } from "./quantity-context"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
+import {
+  GamingProductInfo_FormSchema,
+  gamingProductInfo_Schema,
+} from "@/lib/schemas"
+
+const formatQuantity = (quantity: number) => {
+  if (quantity >= 1000) {
+    return `${(quantity / 1000).toFixed(0)}K`
+  }
+  return quantity.toString()
+}
 
 interface GamingProductInfoProps {
   product: HttpTypes.StoreProduct
@@ -13,112 +33,97 @@ interface GamingProductInfoProps {
   variantId: string
 }
 
-export default function GamingProductInfo({ product, region, variantId, }: GamingProductInfoProps) {
+const popularAmounts = [30000, 70000, 90000, 100000]
+
+type SchemaType = z.infer<GamingProductInfo_FormSchema>
+
+export default function GamingProductInfo({
+  product,
+  region,
+  variantId,
+}: GamingProductInfoProps) {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const variant = product.variants?.find((v) => v.id === variantId)
-  if (!variant) return null
+  const searchParams = useSearchParams()
+  const quantityFromUrl = Number(searchParams.get("quantity"))
 
-  const variantPrice = getVariantPrice(variant)
-  const { selectedQuantity, setSelectedQuantity } = useQuantity()
-  const [selectedPrice, setSelectedPrice] = useState(0.1)
-
-  // Local input states and focus flags
-  const [inputPrice, setInputPrice] = useState(selectedPrice.toFixed(2))
-  const [inputQuantity, setInputQuantity] = useState(
-    selectedQuantity.toString()
+  const variant = useMemo(
+    () => product.variants?.find((v) => v.id === variantId),
+    [product.variants, variantId]
   )
-  const [isPriceFocused, setIsPriceFocused] = useState(false)
-  const [isQuantityFocused, setIsQuantityFocused] = useState(false)
 
-  const requiredQuantity =
-    typeof variant.metadata?.required_quantity === "number"
-      ? variant.metadata.required_quantity
-      : 1
+  if (!variant) {
+    return null
+  }
 
-  const minQuantity = 1
-  const maxQuantity = (variant.inventory_quantity || 0) * requiredQuantity
-  const popularAmounts = [300000, 700000, 900000, 10000000]
+  const maxQuantityPacks = variant?.inventory_quantity || 0
+  const variantPrice = useMemo(() => getVariantPrice(variant), [variant])
+  const packPrice = variantPrice?.calculated_price_number || 0
+  const requiredQuantity = (variant.metadata?.required_quantity as number) || 1
 
-  // Sync input fields with state when not focused and out of sync
+  const schema = gamingProductInfo_Schema({
+    minQuantity: requiredQuantity,
+    maxPacks: variant.inventory_quantity || 0,
+    priceForMinQuantity: variantPrice?.calculated_price_number || 0,
+  })
+
+  const {
+    register,
+    watch,
+    setValue,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SchemaType>({
+    resolver: zodResolver(schema),
+    mode: "onChange",
+    reValidateMode: "onChange",
+    defaultValues: {
+      price: getCurrentCoinsPrice({
+        selectedQuantity: quantityFromUrl || requiredQuantity,
+        variantPrice: variantPrice?.calculated_price_number,
+      }),
+      coins: quantityFromUrl * requiredQuantity || requiredQuantity,
+      packs: quantityFromUrl || 1,
+    },
+  })
+
+  const price = watch("price")
+  const coins = watch("coins")
+  const packs = watch("packs")
+
+  // ..... price ...... //
   useEffect(() => {
-    const priceStr = selectedPrice.toFixed(2)
-    if (!isPriceFocused && inputPrice !== priceStr) setInputPrice(priceStr)
-  }, [selectedPrice, isPriceFocused, inputPrice])
+    const newPacks = Math.round(price / packPrice)
+    const newCoins = newPacks * requiredQuantity
+    if (newPacks !== packs)
+      setValue("packs", Math.min(newPacks, maxQuantityPacks), {
+        shouldValidate: true,
+      })
+    if (newCoins !== coins)
+      setValue("coins", newCoins, { shouldValidate: true })
+  }, [price])
 
+  // ..... coins ...... //
   useEffect(() => {
-    const quantityStr = selectedQuantity.toString()
-    if (!isQuantityFocused && inputQuantity !== quantityStr)
-      setInputQuantity(quantityStr)
-  }, [selectedQuantity, isQuantityFocused, inputQuantity])
+    const newPacks = Math.round(coins / requiredQuantity)
+    const newPrice = newPacks * packPrice
+    if (newPacks !== packs)
+      setValue("packs", Math.min(newPacks, maxQuantityPacks), { shouldValidate: true })
+    if (newPrice !== price) setValue("price", newPrice, { shouldValidate: true })
+  }, [coins])
 
-  // Keep price in sync with quantity (but not while editing)
+  // ..... packs ...... //
   useEffect(() => {
-    if (!isQuantityFocused) {
-      const price = +(
-        variantPrice
-          ? (variantPrice.calculated_price_number / requiredQuantity) *
-            selectedQuantity
-          : 0
-      ).toFixed(2)
-      if (price !== selectedPrice) setSelectedPrice(price)
-    }
-    // eslint-disable-next-line
-  }, [selectedQuantity, variantPrice, requiredQuantity, isQuantityFocused])
+    const newPrice = packs * packPrice
+    const newCoins = packs * requiredQuantity
+    if (newPrice !== price)
+      setValue("price", newPrice, { shouldValidate: true })
+    if (newCoins !== coins) setValue("coins", newCoins, { shouldValidate: true })
+  }, [packs])
 
-  const handlePriceBlur = () => {
-    const value = Math.max(0.1, Number(inputPrice))
-    setSelectedPrice(+value.toFixed(2))
-    const calculatedQuantity = Math.max(
-      minQuantity,
-      Math.min(
-        maxQuantity,
-        Math.ceil(
-          value /
-            (variantPrice
-              ? variantPrice.calculated_price_number / requiredQuantity
-              : 1)
-        )
-      )
-    )
-    setSelectedQuantity(calculatedQuantity)
-  }
 
-  const handleQuantityBlur = () => {
-    const value = Math.max(
-      minQuantity,
-      Math.min(maxQuantity, Math.ceil(Number(inputQuantity)))
-    )
-    setSelectedQuantity(value)
-    setSelectedPrice(
-      +(
-        variantPrice
-          ? (variantPrice.calculated_price_number / requiredQuantity) * value
-          : 0
-      ).toFixed(2)
-    )
-  }
 
-  const handleSliderChange = (value: number) => {
-    const roundedValue = Math.max(
-      minQuantity,
-      Math.min(maxQuantity, Math.ceil(value))
-    )
-    setSelectedQuantity(roundedValue)
-    setSelectedPrice(
-      +(
-        variantPrice
-          ? (variantPrice.calculated_price_number / requiredQuantity) *
-            roundedValue
-          : 0
-      ).toFixed(2)
-    )
-  }
-
-  const formatQuantity = (quantity: number) => {
-    if (quantity >= 1000) return `${(quantity / 1000).toFixed(0)}K`
-    return quantity.toString()
-  }
+  const hasError = !!errors.price || !!errors.coins || !!errors.packs
 
   return (
     <div className="bg-gray-600/30 rounded-[20px] p-8 border border-gray-500 hover:border-blue-500 transition-colors duration-200 theme-card">
@@ -138,80 +143,59 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
             </p>
           </div>
 
+          <div className={`w-full mb-4 grid grid-cols-[7fr_10fr] text-center text-xl font-bold ${
+              hasError ? "text-red-600" : "text-[#2B4C3F]"
+          }`}>
+            <span>Price: $</span>
+            <span>Quantity: K</span>
+          </div>
+
+          {/* price */}
           <div className="w-full bg-[#D9F6E8] rounded-[20px] mb-6 grid grid-cols-[7fr_10fr] text-center text-xl font-semibold border border-[#C3DDD1]">
             <input
               type="number"
               min={0.1}
-              step={0.01}
-              value={inputPrice}
-              onChange={(e) => setInputPrice(e.target.value)}
-              onFocus={() => setIsPriceFocused(true)}
-              onBlur={() => {
-                setIsPriceFocused(false)
-                handlePriceBlur()
-              }}
+              {...register("price", { valueAsNumber: true })}
               className="
-                flex items-center justify-center text-center bg-transparent border-none outline-none
-                [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
-              "
+      flex items-center justify-center text-center bg-transparent border-none outline-none
+      [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
+    "
             />
+            {/* coins */}
             <div className="grid place-items-center bg-[#BDEFDB] outline outline-1 outline-[#9BC6B4] rounded-[20px] py-4">
-              <input
-                type="number"
-                min={minQuantity}
-                max={maxQuantity}
-                value={inputQuantity}
-                onChange={(e) => setInputQuantity(e.target.value)}
-                onFocus={() => setIsQuantityFocused(true)}
-                onBlur={() => {
-                  setIsQuantityFocused(false)
-                  handleQuantityBlur()
-                }}
-                className="
-                  flex items-center justify-center text-center bg-transparent border-none outline-none w-full
-                  [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
-                "
-              />
+              <div className="relative w-full">
+                <input
+                  type="number"
+                  {...register("coins", { valueAsNumber: true })}
+                  min={requiredQuantity}
+                  step={requiredQuantity}
+                  max={maxQuantityPacks * requiredQuantity}
+                  className="
+          flex items-center justify-center text-center bg-transparent border-none outline-none w-full pr-6
+          [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [appearance:textfield]
+        "
+                />
+              </div>
             </div>
           </div>
 
           <div className="mb-6">
             <div className="relative">
-              <input
-                type="range"
-                min={minQuantity}
-                max={maxQuantity}
-                value={selectedQuantity}
-                onChange={(e) => handleSliderChange(Number(e.target.value))}
-                className="w-full h-2 bg-gray-600/50 rounded-lg appearance-none cursor-pointer slider theme-slider mb-4"
-                style={{
-                  background:
-                    maxQuantity > minQuantity
-                      ? `linear-gradient(to right, var(--fc-accent, #10B981) 0%, var(--fc-accent, #10B981) ${
-                          ((selectedQuantity - minQuantity) /
-                            (maxQuantity - minQuantity)) *
-                          100
-                        }%, var(--fc-green-light, #D1FAE5) ${
-                          ((selectedQuantity - minQuantity) /
-                            (maxQuantity - minQuantity)) *
-                          100
-                        }%, var(--fc-green-light, #D1FAE5) 100%)`
-                      : "var(--fc-green-light, #D1FAE5)",
-                }}
+              <VariantQuantityRangeInput
+                variant={variant}
+                selectedQuantity={packs}
+                onChange={(value) => setValue("packs", value as number)}
               />
-              <div className="flex justify-between text-sm opacity-70 mb-2">
-                <span>
-                  {t("required")}: {formatQuantity(requiredQuantity)}
-                </span>
-                <span>
-                  {t("inStock")}:{" "}
-                  {formatQuantity(
-                    (variant.inventory_quantity || 0) * requiredQuantity
-                  )}
-                </span>
-              </div>
             </div>
           </div>
+
+          {errors.coins && (
+            <p className="text-red-500 text-sm mt-1">{errors.coins.message}</p>
+          )}
+
+          {errors.price && (
+            <p className="text-red-500 text-sm mt-1">{errors.price.message}</p>
+          )}
 
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
@@ -219,6 +203,9 @@ export default function GamingProductInfo({ product, region, variantId, }: Gamin
               {popularAmounts.map((amount, index) => (
                 <p
                   key={index}
+                  onClick={() => {
+                    setValue("coins", amount, { shouldValidate: true })
+                  }}
                   className="text-sm popular-price-badge rounded-full px-[6px] py-[2px]"
                 >
                   {formatQuantity(amount)}

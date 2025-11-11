@@ -227,8 +227,8 @@ export default function GamingHomepageClient({
           return option
         })}
       />
-      <div className="py-8 bg-gray-900 theme-product-list">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="pt-5 pb-10 bg-gray-900 theme-product-list">
+        <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-0">
           {loading ? (
             <div className="bg-gray-600/30 rounded-xl p-8 border border-gray-500">
               <div className="text-white text-center">

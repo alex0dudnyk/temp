@@ -99,9 +99,9 @@ body {
     @apply -translate-y-2 text-xsmall-regular;
   }
 
-  input:focus ~ label {
-    @apply left-0;
-  }
+  /*input:focus ~ label {*/
+  /*  @apply left-0;*/
+  /*}*/
 
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
@@ -269,7 +269,7 @@ body {
 
   /* Theme-aware text colors */
   .fc-theme .text-white {
-    color: var(--fc-text) !important;
+    color: var(--fc-text);
   }
 
   .wow-theme .text-white {
@@ -327,21 +327,21 @@ body {
   }
 
   /* Header styles */
-  .header-container {
-    background: white;
-    border-radius: 20px;
-    border: 1px solid var(--fc-accent);
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 15px 30px;
-    color: var(--fc-text);
-  }
+  /*.header-container {*/
+  /*  background: white;*/
+  /*  border-radius: 20px;*/
+  /*  border: 1px solid var(--fc-accent);*/
+  /*  max-width: 1300px;*/
+  /*  margin: 0 auto;*/
+  /*  padding: 15px 30px;*/
+  /*  color: var(--fc-text);*/
+  /*}*/
 
-  .wow-theme .header-container {
-    background: rgba(7, 22, 45, 0.9);
-    border-color: var(--wow-accent);
-    color: var(--wow-text);
-  }
+  /*.wow-theme .header-container {*/
+  /*  background: rgba(7, 22, 45, 0.9);*/
+  /*  border-color: var(--wow-accent);*/
+  /*  color: var(--wow-text);*/
+  /*}*/
 
   .nav-link {
     position: relative;
@@ -385,16 +385,16 @@ body {
     color: inherit;
   }
 
-  .header-container .nav-link {
-    text-decoration: none;
-    color: inherit;
-    font-weight: 500;
-    position: relative;
-  }
+  /*.header-container .nav-link {*/
+  /*  text-decoration: none;*/
+  /*  color: inherit;*/
+  /*  font-weight: 500;*/
+  /*  position: relative;*/
+  /*}*/
 
-  .header-container .nav-link:hover {
-    opacity: 0.8;
-  }
+  /*.header-container .nav-link:hover {*/
+  /*  opacity: 0.8;*/
+  /*}*/
 
   /* Account and Cart button styles */
   .header-container [data-testid="account-button"],
@@ -403,70 +403,70 @@ body {
   }
 
   /* Custom Account Button Styles */
-  .header-container .account-button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: inherit;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-  }
+  /*.header-container .account-button {*/
+  /*  background: none;*/
+  /*  border: none;*/
+  /*  cursor: pointer;*/
+  /*  color: inherit;*/
+  /*  font-weight: 500;*/
+  /*  display: flex;*/
+  /*  align-items: center;*/
+  /*  gap: 10px;*/
+  /*  padding: 8px 16px;*/
+  /*  border-radius: 8px;*/
+  /*  transition: all 0.2s ease;*/
+  /*}*/
 
-  .header-container .account-button:hover {
-    background: rgba(0, 0, 0, 0.05);
-  }
+  /*.header-container .account-button:hover {*/
+  /*  background: rgba(0, 0, 0, 0.05);*/
+  /*}*/
 
-  .wow-theme .header-container .account-button:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
+  /*.wow-theme .header-container .account-button:hover {*/
+  /*  background: rgba(255, 255, 255, 0.1);*/
+  /*}*/
 
   /* Active state for Account button */
   .header-container .nav-link.active .account-button {
     position: relative;
   }
 
-  .header-container .nav-link.active .account-button::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--fc-accent);
-  }
+  /*.header-container .nav-link.active .account-button::after {*/
+  /*  content: '';*/
+  /*  position: absolute;*/
+  /*  bottom: 2px;*/
+  /*  left: 0;*/
+  /*  right: 0;*/
+  /*  height: 2px;*/
+  /*  background: var(--fc-accent);*/
+  /*}*/
 
   .wow-theme .header-container .nav-link.active .account-button::after {
     background: var(--wow-accent);
   }
 
   /* Custom Cart Button Styles */
-  .header-container .cart-button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: inherit;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    position: relative;
-  }
+  /*.header-container .cart-button {*/
+  /*  background: none;*/
+  /*  border: none;*/
+  /*  cursor: pointer;*/
+  /*  color: inherit;*/
+  /*  font-weight: 500;*/
+  /*  display: flex;*/
+  /*  align-items: center;*/
+  /*  gap: 10px;*/
+  /*  padding: 8px 16px;*/
+  /*  border-radius: 8px;*/
+  /*  transition: all 0.2s ease;*/
+  /*  position: relative;*/
+  /*}*/
 
-  .header-container .cart-button:hover {
-    background: rgba(0, 0, 0, 0.05);
-  }
+  /*.header-container .cart-button:hover {*/
+  /*  background: rgba(0, 0, 0, 0.05);*/
+  /*}*/
 
-  .wow-theme .header-container .cart-button:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
+  /*.wow-theme .header-container .cart-button:hover {*/
+  /*  background: rgba(255, 255, 255, 0.1);*/
+  /*}*/
 
   /* Active state for Cart button */
   .header-container .nav-link.active .cart-button {
@@ -506,12 +506,6 @@ body {
   }
 
   /* Icon styles for header */
-  .header-container .account-button svg,
-  .header-container .cart-button svg {
-    width: 20px;
-    height: 20px;
-    color: inherit;
-  }
 
   /* Mobile responsive styles for header */
   @media (max-width: 768px) {
@@ -601,7 +595,7 @@ body {
   }
 
   /* Theme-aware product page background */
-  .fc-theme .product-page {
+  .fc-theme .page-background {
     background-image:
             linear-gradient(to bottom, hsl(from var(--fc-bg-hsl) h s l/0.5) 0%, var(--fc-bg) 400px),
             url('/hero-background-fifa.jpg');
@@ -960,8 +954,8 @@ body {
   
   /* Checkout page theme styles */
   .fc-theme .content-container {
-    background: var(--fc-bg) !important;
-    color: var(--fc-text) !important;
+    background: var(--fc-bg);
+    color: var(--fc-text);
   }
   
   .wow-theme .content-container {
@@ -1053,7 +1047,7 @@ body {
   
   /* Checkout form containers */
   .fc-theme .content-container .grid {
-    background: var(--fc-bg) !important;
+    background: var(--fc-bg);
   }
   
   .wow-theme .content-container .grid {
@@ -1062,7 +1056,7 @@ body {
   
   /* Checkout form headings */
   .fc-theme .content-container h2 {
-    color: var(--fc-text) !important;
+    color: var(--fc-text);
   }
   
   .wow-theme .content-container h2 {
@@ -1071,7 +1065,7 @@ body {
   
   /* Checkout form text */
   .fc-theme .content-container .text-small-regular {
-    color: var(--fc-text) !important;
+    color: var(--fc-text);
   }
   
   .wow-theme .content-container .text-small-regular {
@@ -1093,7 +1087,7 @@ body {
   
   /* General checkout page styling */
   .fc-theme .content-container {
-    background: var(--fc-bg) !important;
+    background: var(--fc-bg);
   }
   
   .wow-theme .content-container {
@@ -1125,7 +1119,7 @@ body {
   .fc-theme .content-container p,
   .fc-theme .content-container span,
   .fc-theme .content-container div {
-    color: var(--fc-text) !important;
+    color: var(--fc-text);
   }
   
   .wow-theme .content-container p,
